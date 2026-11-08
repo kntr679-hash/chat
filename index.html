@@ -126,7 +126,12 @@
   #callDbg { font-size: 11px; color: var(--sub); max-width: 240px; }
   #videoBox { position: fixed; inset: 0; z-index: 40; background: #000; }
   #remoteVideo { width: 100%; height: 100%; object-fit: contain; background: #000; }
-  #localVideo { position: absolute; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 28vw; max-width: 170px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .4); background: #222; transform: scaleX(-1); }
+  #selfWin { position: absolute; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 28vw; max-width: 170px; aspect-ratio: 3 / 4; touch-action: none; cursor: grab; z-index: 2; }
+  #localVideo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .4); background: #222; transform: scaleX(-1); }
+  #selfMin { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .5); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; }
+  #selfWin.min { width: 46px; max-width: none; aspect-ratio: 1; border-radius: 50%; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  #selfWin.min #localVideo, #selfWin.min #selfMin { display: none; }
+  #selfWin.min::after { content: "📷"; }
   #callBar { flex-wrap: wrap; justify-content: center; width: min(94vw, 440px); }
   #callText { flex: 1 1 100%; text-align: center; font-weight: 600; }
   #callDbg { flex: 1 1 100%; max-width: none; text-align: center; }
@@ -243,7 +248,7 @@
 <div id="callTab" style="display:none"><span id="callTabIco"></span><span id="callTabArrow"></span></div>
 <div id="videoBox" style="display:none">
   <video id="remoteVideo" autoplay playsinline></video>
-  <video id="localVideo" autoplay playsinline muted></video>
+  <div id="selfWin"><video id="localVideo" autoplay playsinline muted></video><button type="button" id="selfMin" title="自分の映像を小さくする">—</button></div>
 </div>
 <div id="callBar" style="display:none">
   <div id="callHead">
@@ -290,7 +295,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "10/20-fx2";
+const APP_VERSION = "10/20-fx3";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -994,6 +999,7 @@ async function sig(kind, data, to, id) {
 }
 const VIDEO = { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } };
 function showLocal(stream) {
+  selfPlace();
   $("localVideo").srcObject = stream;
   $("videoBox").style.display = "block";
 }
@@ -1123,6 +1129,7 @@ async function endCall(msg, tell = true, kind = "hangup") {
   $("callText").textContent = msg || "通話を終了しました";
   ["callAnswer", "callMute", "callCam", "callFlip", "callBlur", "callMosaic", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
   $("blurRow").style.display = "none";
+  $("callBar").style.width = ""; $("fxSlider").style.width = ""; $("fxSlider").style.flex = "";
   $("callX").style.display = "";
   undock(false);
   $("callBar").style.display = "flex";
@@ -1502,6 +1509,17 @@ function pyrBlur(c, v, ctx, w, h, px) {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.drawImage(ds[0], 0, 0, w, h);
 }
+function avgColor(c, v) {   // 映像の平均の色(6フレームに1回だけ調べる)
+  c.fr = (c.fr || 0) + 1;
+  if (!c.avg || c.fr % 6 === 0) {
+    const t = c.avgCv || (c.avgCv = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }));
+    const x = t.getContext("2d", { willReadFrequently: true });
+    x.drawImage(v, 0, 0, 1, 1);
+    const d = x.getImageData(0, 0, 1, 1).data;
+    c.avg = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
+  }
+  return c.avg;
+}
 function blurDraw(c) {
   const v = $("srcVideo");
   if (!v.videoWidth) return;
@@ -1523,11 +1541,20 @@ function blurDraw(c) {
   const px = Math.min(200, f * 48) * (w / 640);   // 画面の大きさが変わっても、同じぼけ具合になるようにそろえる
   if (px < 0.5) { ctx.drawImage(v, 0, 0, w, h); return; }
   if (CAN_FILTER) {
-    ctx.drawImage(v, 0, 0, w, h);                  // 下に元の映像を敷く(ぼかした縁が透けないように)
-    const pad = Math.min(px, w * 0.03);            // 縁を埋めるための拡大は、最大でも3%まで(拡大に見えないように)
-    ctx.filter = "blur(" + px.toFixed(1) + "px)";
-    ctx.drawImage(v, -pad, -pad, w + pad * 2, h + pad * 2);
-    ctx.filter = "none";
+    // 小さくしてからぼかして、大きく戻す(強いぼかしでも速い)。縁は、映像の平均色にとけて消える
+    const s = Math.max(1, px / 10);
+    const sw = Math.max(2, Math.round(w / s)), sh = Math.max(2, Math.round(h / s));
+    const sm = c.small2 || (c.small2 = document.createElement("canvas"));
+    sm.width = sw; sm.height = sh;
+    const sx = sm.getContext("2d");
+    sx.fillStyle = avgColor(c, v);
+    sx.fillRect(0, 0, sw, sh);
+    const pad = Math.min(px / s, sw * 0.04);
+    sx.filter = "blur(" + (px / s).toFixed(1) + "px)";
+    sx.drawImage(v, -pad, -pad, sw + pad * 2, sh + pad * 2);
+    sx.filter = "none";
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(sm, 0, 0, w, h);
   } else pyrBlur(c, v, ctx, w, h, px);
 }
 async function swapSender(c, track) {
@@ -1554,17 +1581,37 @@ $("callFlip").addEventListener("click", flipCam);
 // ===== 映像の加工(ぼかし / モザイク)と、強さのスライダー =====
 const FX_NAME = { blur: "ぼかし", mosaic: "モザイク" };
 const fxVal = (c) => (c.fx === "mosaic" ? c.mosaic : c.blur);
-const fxScale = (c) => (c.unlocked ? 200 : 100);   // ふだんは0〜100%。「破れる」と0〜200%
 function setFxVal(c, v) { if (c.fx === "mosaic") c.mosaic = v; else c.blur = v; }
+// スライダーの長さ(px)と、100%の位置。破れる前は100%が右端。破れたあとは、100%の位置はそのままで、右へ伸びる
+function fxGeo(c) {
+  if (!c.unlocked) { const w = $("fxSlider").clientWidth || 1; return { w100: w, total: w }; }
+  if (c.mode === "ext") return { w100: c.ws, total: c.ws + c.ext };
+  return { w100: c.ws / 2, total: c.ws };   // 横に広げる場所がないとき(スマホ)は、100%の位置が真ん中へ寄る
+}
+const fxV2X = (g, v) => (v <= 100 ? (v / 100) * g.w100 : g.w100 + ((v - 100) / 100) * (g.total - g.w100));
+const fxX2V = (g, x) => {
+  x = clampN(x, 0, g.total);
+  if (x <= g.w100) return (x / g.w100) * 100;
+  return g.total > g.w100 ? 100 + ((x - g.w100) / (g.total - g.w100)) * 100 : 100;
+};
+function layoutFx(c) {   // 破れたあとは、メニューも、スライダーについて横に広がる
+  const bar = $("callBar"), sl = $("fxSlider");
+  if (c.fx && c.unlocked && c.mode === "ext") {
+    sl.style.flex = "none"; sl.style.width = c.ws + c.ext + "px";
+    bar.style.width = c.barW0 + c.ext + "px";
+    const r = bar.getBoundingClientRect();
+    if (r.right > innerWidth - 4) bar.style.left = Math.max(4, innerWidth - 4 - r.width) + "px";
+  } else { sl.style.flex = ""; sl.style.width = ""; bar.style.width = ""; }
+}
 function paintFx(c, stretch = 0) {
-  const sl = $("fxSlider"), w = sl.clientWidth || 1, v = fxVal(c), sc = fxScale(c);
-  $("fxFill").style.width = (Math.min(v, 100) / sc) * 100 + "%";
-  $("fxFill2").style.left = (100 / sc) * 100 + "%";
-  $("fxFill2").style.width = (Math.max(0, v - 100) / sc) * 100 + "%";
+  const sl = $("fxSlider"), v = fxVal(c), g = fxGeo(c);
+  $("fxFill").style.width = fxV2X(g, Math.min(v, 100)) + "px";
+  $("fxFill2").style.left = g.w100 + "px";
+  $("fxFill2").style.width = Math.max(0, fxV2X(g, v) - g.w100) + "px";
   $("fxTick").style.display = c.unlocked ? "block" : "none";
-  $("fxTick").style.left = (100 / sc) * 100 + "%";
-  $("fxTrack").style.transform = stretch ? "scaleX(" + (1 + stretch / w) + ")" : "";
-  $("fxKnob").style.left = (v / sc) * w + stretch + "px";
+  $("fxTick").style.left = g.w100 + "px";
+  $("fxTrack").style.transform = stretch ? "scaleX(" + (1 + stretch / g.total) + ")" : "";
+  $("fxKnob").style.left = fxV2X(g, v) + stretch + "px";
   $("blurVal").textContent = v + "%";
   $("blurVal").classList.toggle("over", v > 100);
   $("fxName").textContent = FX_NAME[c.fx] + (c.unlocked ? "(上限解除)" : "");
@@ -1584,6 +1631,7 @@ function toggleFx(kind) {
   $("callBlur").textContent = c.fx === "blur" ? "🌫 ぼかしを外す" : "🌫 ぼかし";
   $("callMosaic").textContent = c.fx === "mosaic" ? "🔲 モザイクを外す" : "🔲 モザイク";
   $("blurRow").style.display = c.fx ? "flex" : "none";
+  layoutFx(c);
   if (c.fx) paintFx(c, 0);
 }
 $("callBlur").addEventListener("click", () => toggleFx("blur"));
@@ -1593,26 +1641,32 @@ $("fxSlider").addEventListener("pointerdown", (e) => {
   const c = callSt;
   if (!c || !c.fx) return;
   e.preventDefault();
-  const sl = $("fxSlider"), box = sl.getBoundingClientRect();
+  const sl = $("fxSlider");
   sl.setPointerCapture(e.pointerId);
   sl.classList.add("drag");
+  const edge = sl.getBoundingClientRect().left + fxGeo(c).w100;   // 100%の位置(画面上のx)
   let anchor = null, lastX = e.clientX, overSince = 0, holdTimer = 0, strainTimer = 0;
   const calc = (ev) => {
-    const sc = fxScale(c);
-    if (anchor) return clampN(anchor.v + ((ev.clientX - anchor.x) / box.width) * sc, 0, sc);   // 破れたあとは、そこからの動きの分だけ変える
-    return clampN((ev.clientX - box.left) / box.width, 0, 1) * sc;
+    const g = fxGeo(c);
+    if (anchor) return fxX2V(g, fxV2X(g, anchor.v) + (ev.clientX - anchor.x));   // 破れたあとは、指の動いた分だけ動かす
+    return fxX2V(g, ev.clientX - sl.getBoundingClientRect().left);
   };
   const cancelHold = () => { overSince = 0; clearTimeout(holdTimer); clearTimeout(strainTimer); sl.classList.remove("strain"); };
   const apply = (ev) => {
     lastX = ev.clientX;
     setFxVal(c, Math.round(calc(ev)));
-    const over = c.unlocked ? 0 : Math.max(0, ev.clientX - box.right);
+    const over = c.unlocked ? 0 : Math.max(0, ev.clientX - edge);
     if (over > 0) {
       if (!overSince) {
         overSince = performance.now();
         strainTimer = setTimeout(() => sl.classList.add("strain"), 350);
         holdTimer = setTimeout(() => {
+          const bar = $("callBar");
+          c.ws = sl.clientWidth; c.barW0 = bar.offsetWidth;
+          c.ext = Math.max(0, Math.min(c.ws, innerWidth - 8 - c.barW0));   // 伸ばせる長さ(画面に収まる分)
+          c.mode = c.ext >= 60 ? "ext" : "scale";
           c.unlocked = true;
+          layoutFx(c);
           anchor = { x: lastX, v: fxVal(c) };
           sl.classList.remove("strain"); sl.classList.add("tear");
           setTimeout(() => sl.classList.remove("tear"), 700);
@@ -1819,6 +1873,48 @@ $("callMin").addEventListener("click", () => {
   dockBar(Object.keys(d).sort((a, b) => d[a] - d[b])[0]);
 });
 addEventListener("resize", () => { if (dock) showTab(); else placeBar(); });
+
+// ===== 自分の映像の窓: 動かす / 小さくする =====
+function selfPlace() {
+  const w = $("selfWin");
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem("self-pos") || "null"); } catch (e) {}
+  if (!p) return;
+  w.style.right = "auto"; w.style.bottom = "auto";
+  w.style.left = clampN(p.x, 4, innerWidth - w.offsetWidth - 4) + "px";
+  w.style.top = clampN(p.y, 4, innerHeight - w.offsetHeight - 4) + "px";
+}
+function setSelfMin(on) {
+  $("selfWin").classList.toggle("min", on);
+  try { localStorage.setItem("self-min", on ? "1" : "0"); } catch (e) {}
+  selfPlace();
+}
+$("selfWin").addEventListener("pointerdown", (e) => {
+  if (e.target.id === "selfMin") return;
+  e.preventDefault();
+  const w = $("selfWin"), r = w.getBoundingClientRect();
+  const dx = e.clientX - r.left, dy = e.clientY - r.top, sx = e.clientX, sy = e.clientY;
+  let moved = false;
+  w.setPointerCapture(e.pointerId);
+  const move = (ev) => {
+    if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 5) moved = true;
+    if (!moved) return;
+    w.style.right = "auto"; w.style.bottom = "auto";
+    w.style.left = clampN(ev.clientX - dx, 4, innerWidth - w.offsetWidth - 4) + "px";
+    w.style.top = clampN(ev.clientY - dy, 4, innerHeight - w.offsetHeight - 4) + "px";
+  };
+  const up = () => {
+    w.removeEventListener("pointermove", move); w.removeEventListener("pointerup", up); w.removeEventListener("pointercancel", up);
+    if (moved) { try { localStorage.setItem("self-pos", JSON.stringify({ x: parseFloat(w.style.left), y: parseFloat(w.style.top) })); } catch (e) {} }
+    else if (w.classList.contains("min")) setSelfMin(false);   // 小さくしてあるときは、タップで戻る
+  };
+  w.addEventListener("pointermove", move);
+  w.addEventListener("pointerup", up);
+  w.addEventListener("pointercancel", up);
+});
+$("selfMin").addEventListener("click", () => setSelfMin(true));
+try { setSelfMin(localStorage.getItem("self-min") === "1"); } catch (e) {}
+addEventListener("resize", selfPlace);
 
 // ===== 左の一覧を最小化 =====
 function setMin(on) {

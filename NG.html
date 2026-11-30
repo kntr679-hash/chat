@@ -107,7 +107,10 @@ $("chpw").addEventListener("click", async () => {
   msg("パスワードを変えました");
 });
 $("lock").addEventListener("click", () => { try { sessionStorage.removeItem("ngpw"); } catch (e) {} location.reload(); });
-try { const p = sessionStorage.getItem("ngpw"); if (p) open_(p); } catch (e) {}
+// NG.html?id=パスワード で、パスワードを入れずに開く(開いたらすぐ、アドレスから消す)
+const qid = new URLSearchParams(location.search).get("id");
+if (qid) { history.replaceState(null, "", location.pathname); open_(qid); }
+else { try { const p = sessionStorage.getItem("ngpw"); if (p) open_(p); } catch (e) {} }
 </script>
 </body>
 </html>

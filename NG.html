@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>NG Word List</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root { --bg: #f3f5f2; --panel: #fff; --ink: #1d2623; --sub: #6b7872; --line: #222; --head: #8db3ff; --accent: #1f7a5c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141918; --panel: #1c2321; --ink: #e6ece9; --sub: #8fa098; --line: #667; --head: #36548f; --accent: #3fc08f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { color: var(--sub); font-size: 13px; line-height: 1.6; margin: 4px 0; }
+  .box { max-width: 760px; margin: 0 auto; }
+  #gate { max-width: 360px; margin: 18vh auto 0; background: var(--panel); padding: 24px; border-radius: 12px; border: 1px solid var(--line); }
+  input, button { font: inherit; color: inherit; }
+  input[type=password], td input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+  .primary { background: var(--accent); color: #fff; border: 0; }
+  #err { color: #d93a3a; font-size: 13px; min-height: 1.4em; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); margin-top: 12px; }
+  th, td { border: 1px solid var(--line); padding: 4px; }
+  th { background: var(--head); font-size: 18px; padding: 10px; }
+  td.x { width: 44px; text-align: center; }
+  td.x button { padding: 4px 10px; }
+  tr.add td { padding: 0; }
+  tr.add button { width: 100%; border: 0; border-radius: 0; padding: 14px; color: var(--sub); background: transparent; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+  #msg { font-size: 13px; color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="gate">
+  <h1>NG Word List</h1>
+  <p>パスワードを入れてね。</p>
+  <p><input type="password" id="pw" autocomplete="current-password" placeholder="パスワード"></p>
+  <p><button class="primary" id="go">開く</button></p>
+  <div id="err"></div>
+</div>
+
+<div class="box" id="main" style="display:none">
+  <h1>NG Word List</h1>
+  <p>左にワード、右に変換後を書く。変換後のところに、次のように書くと、動きが変わるよ。</p>
+  <p>・ふつうの言葉 … ワードが、その言葉に置きかわって送られる(例: Fuck → F**k。大文字・小文字は区別しない)</p>
+  <p>・<b>Null</b> … 送信できない。<b>Null,理由</b> と書くと、理由が、入力欄の真上に出る(例: Null,冷笑なので送信できません)</p>
+  <table>
+    <thead><tr><th>ワード</th><th>変換後</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+    <tbody><tr class="add"><td colspan="3"><button id="add">＋ ここを押すと追加</button></td></tr></tbody>
+  </table>
+  <div class="bar">
+    <button class="primary" id="save">保存</button>
+    <button id="chpw">パスワードを変える</button>
+    <button id="lock">ロック</button>
+    <span id="msg"></span>
+  </div>
+</div>
+
+<script>
+const sb = supabase.createClient("https://yhlldyozjcrwqltazcwz.supabase.co", "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt");
+const $ = (id) => document.getElementById(id);
+let pw = "";
+
+function addRow(w = "", r = "") {
+  const tr = document.createElement("tr");
+  tr.innerHTML = '<td><input class="w" placeholder="ワード"></td><td><input class="r" placeholder="変換後 / Null,理由"></td><td class="x"><button type="button" title="この行を消す">✕</button></td>';
+  tr.querySelector(".w").value = w;
+  tr.querySelector(".r").value = r;
+  tr.querySelector("button").addEventListener("click", () => tr.remove());
+  $("rows").append(tr);
+  return tr;
+}
+function msg(t) { $("msg").textContent = t; if (t) setTimeout(() => { if ($("msg").textContent === t) $("msg").textContent = ""; }, 4000); }
+
+async function open_(p) {
+  const { data, error } = await sb.rpc("ng_get", { pw: p });
+  if (error) {
+    $("err").textContent = /locked/.test(error.message) ? "間違いが続いたので、10分ほど開けません" : /bad password/.test(error.message) ? "パスワードが違います" : "開けませんでした: " + error.message;
+    return false;
+  }
+  pw = p;
+  try { sessionStorage.setItem("ngpw", p); } catch (e) {}
+  $("rows").textContent = "";
+  data.forEach((x) => addRow(x.word, x.repl));
+  $("gate").style.display = "none";
+  $("main").style.display = "";
+  return true;
+}
+$("go").addEventListener("click", () => open_($("pw").value));
+$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") open_($("pw").value); });
+$("add").addEventListener("click", () => addRow().querySelector(".w").focus());
+$("save").addEventListener("click", async () => {
+  const rows = [...$("rows").children].map((tr) => ({ word: tr.querySelector(".w").value, repl: tr.querySelector(".r").value }));
+  const { error } = await sb.rpc("ng_save", { pw, rows });
+  msg(error ? "保存できませんでした: " + error.message : "保存しました");
+});
+$("chpw").addEventListener("click", async () => {
+  const n = prompt("新しいパスワード(6文字以上)");
+  if (!n) return;
+  if (n !== prompt("もう一度入れてね")) return msg("2回の入力が合いません");
+  const { error } = await sb.rpc("ng_set_pw", { pw, newpw: n });
+  if (error) return msg("変えられませんでした: " + error.message);
+  pw = n;
+  try { sessionStorage.setItem("ngpw", n); } catch (e) {}
+  msg("パスワードを変えました");
+});
+$("lock").addEventListener("click", () => { try { sessionStorage.removeItem("ngpw"); } catch (e) {} location.reload(); });
+try { const p = sessionStorage.getItem("ngpw"); if (p) open_(p); } catch (e) {}
+</script>
+</body>
+</html>

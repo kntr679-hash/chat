@@ -143,7 +143,9 @@
   /* 左の一覧を最小化(PCのみ) */
   #side header { position: relative; }
   #minBtn { position: absolute; right: 8px; top: 10px; border: 0; background: none; cursor: pointer; color: var(--sub); font-size: 16px; }
-  .ini { display: none; }
+  .ini { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); align-items: center; justify-content: center; font-size: 15px; overflow: hidden; flex: none; border: 0; padding: 0; cursor: default; }
+  .ini img { width: 100%; height: 100%; object-fit: cover; }
+  #iconBtn { cursor: pointer; margin-right: 6px; vertical-align: middle; }
   @media (max-width: 640px) { #minBtn { display: none; } }
   @media (min-width: 641px) {
     #app.min { grid-template-columns: 64px 1fr; }
@@ -167,12 +169,12 @@
   #callMin { white-space: nowrap; font-size: 12px; }
   #callBar.anim { transition: left .26s ease, top .26s ease; }
   /* しまったバーの目印(端に出る小さなタブ)。そこから引っ張り出すと戻る */
-  #callTab { position: fixed; z-index: 55; align-items: center; justify-content: center; gap: 2px; background: rgba(255, 255, 255, .7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, .45); box-shadow: 0 2px 10px rgba(0, 0, 0, .3); color: var(--ink); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; font-size: 16px; }
-  @media (prefers-color-scheme: dark) { #callTab { background: rgba(28, 35, 33, .7); border-color: rgba(255, 255, 255, .18); } }
-  #callTab.e-left { left: 0; width: 34px; height: 64px; flex-direction: column; border-radius: 0 14px 14px 0; }
-  #callTab.e-right { right: 0; width: 34px; height: 64px; flex-direction: column; border-radius: 14px 0 0 14px; }
-  #callTab.e-top { top: 0; width: 64px; height: 34px; border-radius: 0 0 14px 14px; }
-  #callTab.e-bottom { bottom: 0; width: 64px; height: 34px; border-radius: 14px 14px 0 0; }
+  #callTab, #selfTab { position: fixed; z-index: 55; align-items: center; justify-content: center; gap: 2px; background: rgba(255, 255, 255, .7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, .45); box-shadow: 0 2px 10px rgba(0, 0, 0, .3); color: var(--ink); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; font-size: 16px; }
+  @media (prefers-color-scheme: dark) { #callTab, #selfTab { background: rgba(28, 35, 33, .7); border-color: rgba(255, 255, 255, .18); } }
+  #callTab.e-left, #selfTab.e-left { left: 0; width: 34px; height: 64px; flex-direction: column; border-radius: 0 14px 14px 0; }
+  #callTab.e-right, #selfTab.e-right { right: 0; width: 34px; height: 64px; flex-direction: column; border-radius: 14px 0 0 14px; }
+  #callTab.e-top, #selfTab.e-top { top: 0; width: 64px; height: 34px; border-radius: 0 0 14px 14px; }
+  #callTab.e-bottom, #selfTab.e-bottom { bottom: 0; width: 64px; height: 34px; border-radius: 14px 14px 0 0; }
   #callTabArrow { font-size: 13px; color: var(--accent); }
   #callBar { touch-action: none; cursor: grab; }
   #callBar button, #callBar input { cursor: pointer; }
@@ -191,6 +193,38 @@
   #blurVal.over { color: #e8590c; }
   @keyframes strain { from { top: 12px; } to { top: 14px; } }
   @keyframes tear { 0% { height: 4px; } 25% { height: 12px; background: #e8590c; } 100% { height: 4px; } }
+  #main header { flex-wrap: wrap; row-gap: 8px; padding: 10px 14px; }
+  #hdTop { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; }
+  #peerName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 55%; }
+  #peerState { white-space: nowrap; font-size: 12px; margin-right: 0 !important; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #hdActs { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; }
+  #hdActs button { white-space: nowrap; }
+  #hdActs #favBtn { margin-left: auto; }
+  @media (min-width: 641px) { #main header { flex-wrap: nowrap; } #hdTop { flex: 1 1 auto; } #hdActs { flex: 0 0 auto; } #hdActs #favBtn { margin-left: 0; } }
+  #selfWin.anim { transition: left .26s ease, top .26s ease; }
+  #selfTabArrow { font-size: 13px; color: var(--accent); }
+  #blurNum { width: 4.8em; padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  button, #hdActs, #peerState, #peerName, #callText { white-space: nowrap; writing-mode: horizontal-tb; }
+  #hdActs, #callBar, #sideFoot, #selbar, #fxBtns { flex-wrap: wrap; justify-content: flex-start; align-items: center; }
+  #hdActs #favBtn { margin-left: 0 !important; }
+  #callText { text-align: left !important; }
+  #ngMsg { display: none; margin: 0; padding: 4px 12px 0; font-size: 11px; color: var(--sub); background: var(--panel); }
+  .bt { user-select: text; -webkit-user-select: text; white-space: pre-wrap; }
+  .cp { background: #3b82c4; }
+  .row:not(.mine) .slide { justify-content: flex-start; }
+  .fc { display: block; margin: 2px 0 4px; padding: 6px 10px; border-radius: 8px; background: rgba(127, 127, 127, .15); color: inherit; text-decoration: none; word-break: break-all; }
+  .mv { display: block; max-width: min(260px, 100%); border-radius: 8px; margin-bottom: 4px; }
+  #attachBar { gap: 8px; overflow-x: auto; }
+  .chip { flex: none; display: flex; align-items: center; gap: 6px; max-width: 220px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .chip .ico { font-size: 22px; }
+  .chip .nm { font-size: 12px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+  .dev { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .dev .dn { flex: 1 1 100%; font-size: 13px; }
+  #emojiGrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  #emojiGrid button { font-size: 20px; padding: 4px; }
+  #fxBtns { flex: 1 1 100%; display: flex; gap: 6px; }
+  #fxBtns button { flex: 1; padding: 6px 0; }
+  #blurVal { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -209,7 +243,7 @@
 <div id="app" data-view="list">
   <aside id="side">
     <header>
-      <button type="button" id="minBtn" title="左の一覧を最小化 / 開く">◀ 最小化</button><b id="me"></b><button type="button" id="renameBtn" title="名前を変更">✎</button>
+      <button type="button" id="minBtn" title="左の一覧を最小化 / 開く">◀ 最小化</button><button type="button" id="iconBtn" class="ini" title="アイコンを変える"></button><b id="me"></b><button type="button" id="renameBtn" title="名前を変更">✎</button>
       <span id="status">接続中…</span>
     </header>
     <ul id="list"></ul>
@@ -217,26 +251,15 @@
     <div id="sideFoot"><button type="button" id="notifyBtn">🔔 通知 ON</button><button type="button" id="linkOpen">🔗 他の端末とつなぐ</button><button type="button" id="installBtn">📲 ホーム画面に追加</button><small id="ver" class="seen" style="width:100%;padding:0 6px"></small></div>
   </aside>
   <section id="main">
-    <header>
-      <button id="back" aria-label="一覧に戻る">←</button>
-      <b id="peerName">相手を選んでください</b>
-      <span id="peerState"></span>
-      <button type="button" id="callBtn" style="display:none" title="音声通話">📞</button>
-      <button type="button" id="vcallBtn" style="display:none" title="ビデオ通話">🎥</button>
-      <button type="button" id="favBtn" style="display:none">☆ フレンド追加</button>
-      <button type="button" id="selBtn">選択</button>
-    </header>
+    <header><div id="hdTop"><button id="back" aria-label="一覧に戻る">←</button><span id="peerAv" class="ini"></span><b id="peerName">相手を選んでください</b><span id="peerState"></span></div><div id="hdActs"><button type="button" id="callBtn" style="display:none" title="音声通話">📞</button><button type="button" id="vcallBtn" style="display:none" title="ビデオ通話">🎥</button><button type="button" id="favBtn" style="display:none">☆ フレンド追加</button><button type="button" id="selBtn">選択</button></div></header>
     <div id="msgs"><p class="hint">左の一覧から、話したい人をクリック</p></div>
     <div id="selbar"><span id="selCount">0件選択中</span><button type="button" id="selCancel">キャンセル</button><button type="button" id="selDel" class="danger" disabled>削除</button></div>
     <div id="editbar">編集中… <button type="button" id="cancelEdit">キャンセル</button></div>
-    <div id="attachBar">
-      <img id="attachThumb" alt="添付する画像">
-      <span id="attachName"></span>
-      <button type="button" id="attachX" aria-label="添付を外す">✕</button>
-    </div>
+    <div id="attachBar"></div>
+    <p id="ngMsg"></p>
     <form id="send">
-      <button type="button" id="attach" aria-label="画像を送る" disabled>📎</button>
-      <input type="file" id="file" accept="image/*" hidden>
+      <button type="button" id="attach" aria-label="ファイルを送る" disabled>📎</button>
+      <input type="file" id="file" multiple hidden>
       <textarea id="text" rows="1" maxlength="1000" placeholder="メッセージ" autocomplete="off" disabled></textarea>
       <button class="primary" type="submit" disabled>送信</button>
     </form>
@@ -248,7 +271,7 @@
 <div id="callTab" style="display:none"><span id="callTabIco"></span><span id="callTabArrow"></span></div>
 <div id="videoBox" style="display:none">
   <video id="remoteVideo" autoplay playsinline></video>
-  <div id="selfWin"><video id="localVideo" autoplay playsinline muted></video><button type="button" id="selfMin" title="自分の映像を小さくする">—</button></div>
+  <div id="selfWin"><video id="localVideo" autoplay playsinline muted></video><button type="button" id="selfMin" title="自分の映像を小さくする">—</button></div><div id="selfTab" style="display:none"><span>📷</span><span id="selfTabArrow"></span></div>
 </div>
 <div id="callBar" style="display:none">
   <div id="callHead">
@@ -264,11 +287,19 @@
   <button type="button" id="callFlip" style="display:none">🔄 カメラ切替</button>
   <button type="button" id="callBlur" style="display:none">🌫 ぼかし</button>
   <button type="button" id="callMosaic" style="display:none">🔲 モザイク</button>
-  <div id="blurRow" style="display:none"><span id="fxName">ぼかし</span><div id="fxSlider" class="sl"><div id="fxTrack"><div id="fxFill"></div><div id="fxFill2"></div><div id="fxTick"></div></div><div id="fxKnob"></div></div><b id="blurVal">50%</b></div>
+  <div id="blurRow" style="display:none"><span id="fxName">ぼかし</span><b id="blurVal" title="タップで数字を入力">100%</b><input type="number" id="blurNum" min="0" max="500" step="1" style="display:none"><div id="fxBtns"><button type="button" data-d="-10">−10</button><button type="button" data-d="-5">−5</button><button type="button" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button><button type="button" data-d="10">+10</button></div></div>
   <button type="button" id="callEnd" class="danger">切る</button>
 </div>
 <audio id="remoteAudio" autoplay playsinline></audio>
 <video id="srcVideo" autoplay playsinline muted style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none"></video>
+
+<dialog id="iconDlg">
+  <p><b>アイコン</b></p>
+  <div id="emojiGrid"></div>
+  <p><input id="emojiIn" maxlength="4" placeholder="好きな絵文字"> <button type="button" id="emojiSet">決定</button></p>
+  <p><button type="button" id="photoBtn">📷 写真を選ぶ</button><input type="file" id="photoIn" accept="image/*" hidden> <button type="button" id="iconClear">頭文字に戻す</button></p>
+  <div class="dlgBtns"><button type="button" id="iconClose">閉じる</button></div>
+</dialog>
 
 <dialog id="linkDlg">
   <p>別の端末(Webとホーム画面のアプリなど)を、同じアカウントにつなぎます。</p>
@@ -279,6 +310,7 @@
     <button type="button" id="pasteCode">貼り付けてつなぐ</button></p>
   <p><input id="codeIn" placeholder="または、ここにコードを貼り付け" maxlength="40"> <button type="button" id="useCode">つなぐ</button></p>
   <p id="linkMsg" class="seen"></p>
+  <div id="devList"></div>
   <p id="devInfo" class="seen"></p>
   <p><button type="button" id="unlinkOthers" style="display:none">この端末以外を外す</button></p>
   <div class="dlgBtns"><button type="button" id="linkClose">閉じる</button></div>
@@ -295,7 +327,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "10/20-fx3";
+const APP_VERSION = "11/25-d";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -335,6 +367,7 @@ let current = wantYou;
 let sb, channel, uid, online = new Set(), editingId = null, openEl = null, lastTyping = 0, ac = null;
 const logs = {};                                 // 相手の名前 -> メッセージ配列
 const typingUntil = {};
+const typingText = {};
 let selecting = false, offered = false, installEvt = null, notifyOn = false, pushActive = false, pushEndpoint = null, fgTok = "", callSt = null;
 try { notifyOn = localStorage.getItem("notify") === "1"; } catch (e) {}
 let friends = new Set();
@@ -431,6 +464,9 @@ function start() {
   $("app").style.display = "grid";
   $("me").textContent = myNick;
   connect();
+  sb.rpc("set_device_label", { l: deviceLabel() }).then(() => {});
+  sb.from("profiles").select("icon").eq("name", me).maybeSingle().then(({ data }) => { if (data && data.icon) { icons[me] = data.icon; paintMe(); } });
+  paintMe();
   if (current) openChat(current);
   paintNotify();
   if (notifyOn) enablePush(false);
@@ -441,7 +477,7 @@ function connect() {
   channel.on("presence", { event: "sync" }, () => {
     const prev = online;
     online = new Set(Object.keys(channel.presenceState()).filter((n) => n !== me));
-    for (const [id, ms] of Object.entries(channel.presenceState())) if (ms[0] && ms[0].nick) nicks[id] = ms[0].nick;
+    for (const [id, ms] of Object.entries(channel.presenceState())) if (ms[0]) { if (ms[0].nick) nicks[id] = ms[0].nick; if (ms[0].icon) icons[id] = ms[0].icon; }
     for (const id of prev) if (!online.has(id)) lastSeen[id] = Date.now();
     const before = current;
     resolveYou();
@@ -450,14 +486,15 @@ function connect() {
   });
   channel.on("broadcast", { event: "typing" }, ({ payload }) => {
     if (payload.to !== me) return;
-    typingUntil[payload.from] = Date.now() + 3000;
-    renderHead(); setTimeout(renderHead, 3100);
+    typingText[payload.from] = payload.text || "";
+    typingUntil[payload.from] = payload.text === "" ? 0 : Date.now() + 4000;   // 空になったら、すぐ消す
+    renderHead(); setTimeout(renderHead, 4100);
   });
   channel.on("postgres_changes", { event: "*", schema: "public", table: "messages" }, onChange);
   channel.on("postgres_changes", { event: "INSERT", schema: "public", table: "call_signals" }, onSignal);
   channel.subscribe(async (status) => {
     if (status === "SUBSCRIBED") {
-      await channel.track({ name: me, nick: myNick });
+      await channel.track({ name: me, nick: myNick, icon: icons[me] || "" });
       $("status").textContent = "接続済み";
       loadHistory();
     } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
@@ -539,9 +576,11 @@ function ago(t) {
 function renderHead() {
   $("peerName").textContent = current ? disp(current) : "相手を選んでください";
   $("peerState").textContent = !current ? ""
-    : (typingUntil[current] || 0) > Date.now() ? "✎ 入力中…"
+    : (typingUntil[current] || 0) > Date.now() ? "✎ 入力中…" + (typingText[current] ? "「" + typingText[current].slice(-24) + "」" : "")
     : online.has(current) ? "● オンライン"
     : lastSeen[current] ? "○ " + ago(lastSeen[current]) + "にオンライン" : "○ オフライン";
+  $("peerAv").style.display = current ? "" : "none";
+  if (current) setAv($("peerAv"), current);
   $("favBtn").style.display = current ? "" : "none";
   $("callBtn").style.display = current && !callSt ? "" : "none";
   $("vcallBtn").style.display = current && !callSt ? "" : "none";
@@ -574,7 +613,7 @@ function renderList() {
       label.append(sn);
     }
     const ini = document.createElement("span");
-    ini.className = "ini"; ini.textContent = [...disp(id)][0] || "?";
+    ini.className = "ini"; setAv(ini, id);
     b.title = disp(id);
     b.append(dot, ini, label);
     if (n) {
@@ -603,6 +642,7 @@ function openChat(id) {
 function renderMsgs(force) {
   const box = $("msgs");
   const stick = force || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const keep = box.scrollTop;   // 作り直しても、見ている位置を保つ
   box._stick = stick;
   box.textContent = "";
   openEl = null;
@@ -616,7 +656,7 @@ function renderMsgs(force) {
     box.append(p);
   }
   for (const m of log) box.append(row(m));
-  if (stick) box.scrollTop = box.scrollHeight;
+  box.scrollTop = stick ? box.scrollHeight : keep;
 }
 
 function btn(t, c, f) {
@@ -626,6 +666,24 @@ function btn(t, c, f) {
   return x;
 }
 
+const isImg = (t) => /^image\//.test(t || "");
+const isVid = (t) => /^video\//.test(t || "");
+const fmtSize = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1e3)) + "KB");
+function fileList(m) {   // 昔の画像(image_url)も、まとめて扱う
+  const l = Array.isArray(m.files) ? m.files.slice() : [];
+  if (m.image_url) l.unshift({ url: m.image_url, name: "画像", type: "image/jpeg" });
+  return l;
+}
+const filePaths = (m) => fileList(m).map((f) => String(f.url).split("/" + BUCKET + "/")[1]).filter(Boolean);
+async function copyMsg(bt, b, m) {
+  if (b.close) b.close();
+  try { await navigator.clipboard.writeText(m.body); $("status").textContent = "コピーしました"; }
+  catch (e) {   // コピーできないときは、自動で文字を選択する
+    const sel = getSelection(), rg = document.createRange();
+    rg.selectNodeContents(bt); sel.removeAllRanges(); sel.addRange(rg);
+    $("status").textContent = "コピーできなかったので、文字を選択しました(長押し / Ctrl+C でコピーできます)";
+  }
+}
 function row(m) {
   const mine = m.from_name === me;
   const r = document.createElement("div");
@@ -638,36 +696,54 @@ function row(m) {
   });
   const b = document.createElement("div");
   b.className = "m";
-  if (m.image_url) {
-    const im = document.createElement("img");
-    im.loading = "lazy"; im.alt = "画像"; im.src = m.image_url;
-    im.addEventListener("load", () => { const box = $("msgs"); if (box._stick) box.scrollTop = box.scrollHeight; });
-    im.addEventListener("click", () => { if (!selecting) window.open(m.image_url, "_blank"); });
-    b.append(im);
+  const fl = fileList(m);
+  for (const f of fl) {
+    if (isImg(f.type)) {
+      const im = document.createElement("img");
+      im.loading = "lazy"; im.alt = f.name || "画像"; im.src = f.url;
+      im.addEventListener("load", () => { const box = $("msgs"); if (box._stick) box.scrollTop = box.scrollHeight; });
+      im.addEventListener("click", () => { if (!selecting) window.open(f.url, "_blank"); });
+      b.append(im);
+    } else if (isVid(f.type)) {
+      const v = document.createElement("video");
+      v.src = f.url; v.controls = true; v.playsInline = true; v.preload = "metadata"; v.className = "mv";
+      b.append(v);
+    } else {
+      const a = document.createElement("a");
+      a.className = "fc"; a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.download = f.name || "";
+      a.textContent = "📄 " + (f.name || "ファイル") + (f.size ? "(" + fmtSize(f.size) + ")" : "");
+      a.addEventListener("click", (e) => { if (selecting) e.preventDefault(); });
+      b.append(a);
+    }
   }
-  if (m.body) b.append(...linkify(m.body));
+  let bt = null;
+  if (m.body) { bt = document.createElement("span"); bt.className = "bt"; bt.append(...linkify(m.body)); b.append(bt); }
   const s = document.createElement("small");
   s.textContent = fmtTime(new Date(m.created_at))
     + (m.edited ? " · 編集済み" : "") + (mine && m.read_at ? " · 既読" : "");
   b.append(s);
-  if (mine && !selecting) {
+  const acts = [];
+  if (m.body) acts.push(["コピー", "cp", () => copyMsg(bt, b, m)]);
+  if (mine) {
+    if (!fl.length) acts.push(["編集", "ed", () => startEdit(m)]);
+    acts.push(["削除", "del", () => remove(m)]);
+  }
+  if (acts.length && !selecting) {
     const sl = document.createElement("div");
     sl.className = "slide";
     const a = document.createElement("div");
     a.className = "acts";
-    if (!m.image_url) a.append(btn("編集", "ed", () => startEdit(m)));
-    a.append(btn("削除", "del", () => remove(m)));
+    a.style.width = acts.length * 64 + "px";
+    acts.forEach(([t, c, f]) => a.append(btn(t, c, f)));
     sl.append(b, a);
     r.append(sl);
-    swipe(b, sl);
+    swipe(b, sl, acts.length * 64);
     return r;
   }
   r.append(b);
   return r;
 }
-
-// 左にスワイプ(PCはドラッグ)で「編集」「削除」が出る
-function swipe(el, t) {
+function swipe(el, t, wd = W) {
   let sx = null, x = 0, base = 0, moved = false;
   const set = (v, anim) => { t.style.transition = anim ? "" : "none"; t.style.transform = v ? `translateX(${v}px)` : ""; x = v; };
   el.addEventListener("pointerdown", (e) => {
@@ -678,13 +754,13 @@ function swipe(el, t) {
   el.addEventListener("pointermove", (e) => {
     if (sx === null) return;
     if (Math.abs(e.clientX - sx) > 4) moved = true;
-    set(Math.max(-W, Math.min(0, base + e.clientX - sx)), false);
+    set(Math.max(-wd, Math.min(0, base + e.clientX - sx)), false);
   });
   const end = () => {
     if (sx === null) return;
     sx = null;
-    const open = !moved && base ? false : x < -W / 2;
-    set(open ? -W : 0, true);
+    const open = !moved && base ? false : x < -wd / 2;
+    set(open ? -wd : 0, true);
     openEl = open ? el : openEl === el ? null : openEl;
   };
   el.addEventListener("pointerup", end);
@@ -714,7 +790,7 @@ async function deleteMany(ids) {
     if (error) { err(error); break; }
     data.forEach((r) => done.add(r.id));
   }
-  const paths = targets.filter((m) => done.has(m.id) && m.image_url).map((m) => m.image_url.split("/" + BUCKET + "/")[1]);
+  const paths = targets.filter((m) => done.has(m.id)).flatMap(filePaths);
   if (paths.length) sb.storage.from(BUCKET).remove(paths);
   for (const k in logs) logs[k] = logs[k].filter((m) => !done.has(m.id));
   if (done.size < targets.length) $("status").textContent = (targets.length - done.size) + "件は消せませんでした";
@@ -743,13 +819,13 @@ $("selDel").addEventListener("click", async () => { await deleteMany(new Set(sel
 
 // 3日より前のメッセージを消すか聞く(聞くのは1日1回まで)
 function offerCleanup() {
-  const old = Object.values(logs).flat().filter((m) => m.from_name === me && daysAgo(new Date(m.created_at)) >= 3);
+  const old = Object.values(logs).flat().filter((m) => m.from_name === me && daysAgo(new Date(m.created_at)) >= 7);
   if (!old.length) return;
   const key = "cleanup-asked:" + me, today = new Date().toDateString();
   try { if (localStorage.getItem(key) === today) return; } catch (e) {}
   const cut = dayStart(new Date());
-  cut.setDate(cut.getDate() - 3);
-  $("cleanMsg").textContent = fmtDate(cut) + " 以前に送った、自分のメッセージが" + old.length + "件あります。消しますか?(相手の画面からも消えます。相手が送った分は残ります)";
+  cut.setDate(cut.getDate() - 7);
+  $("cleanMsg").textContent = "1週間以上前(" + fmtDate(cut) + " 以前)に送った、自分のメッセージが" + old.length + "件あります。消しますか?(相手の画面からも消えます。相手が送った分は残ります)";
   $("cleanYes").onclick = async () => { $("cleanDlg").close(); await deleteMany(new Set(old.map((m) => m.id))); };
   $("cleanNo").onclick = () => { try { localStorage.setItem(key, today); } catch (e) {} $("cleanDlg").close(); };
   $("cleanDlg").showModal();
@@ -759,7 +835,8 @@ async function remove(m) {
   if (editingId === m.id) { setEdit(null); setText(""); }
   const { error } = await sb.from("messages").delete().eq("id", m.id);
   if (error) return err(error);
-  if (m.image_url) sb.storage.from(BUCKET).remove([m.image_url.split("/" + BUCKET + "/")[1]]);
+  const ps = filePaths(m);
+  if (ps.length) sb.storage.from(BUCKET).remove(ps);
   for (const k in logs) logs[k] = logs[k].filter((x) => x.id !== m.id);
   renderMsgs(); renderList();
 }
@@ -773,10 +850,12 @@ async function send(fields) {
 $("send").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("text").value.trim();
-  if ((!text && !pendingImg) || !current) return;
+  if ((!text && !pendingFiles.length) || !current) return;
   if (editingId && !text) return;
-  if (text && hasNG(text)) { $("status").textContent = "NGワードが含まれているので送れません"; return; }
+  if (pendingFiles.some((p) => p.busy)) { $("status").textContent = "ファイルの準備中です。少し待ってね"; return; }
+  showNg("");
   setText("");
+  clearTimeout(typingTimer); sendTyping("");
   try {
     if (editingId) {
       const id = editingId;
@@ -785,20 +864,18 @@ $("send").addEventListener("submit", async (e) => {
       if (error) throw error;
       replace(data); renderMsgs();
     } else {
-      const img = pendingImg;
+      const list = pendingFiles.slice();
       const fields = { body: text };
-      if (img) {
-        $("status").textContent = "画像を送信中…";
-        const path = Date.now() + "-" + Math.random().toString(36).slice(2) + ".jpg";
-        const up = await sb.storage.from(BUCKET).upload(path, img.blob, { contentType: "image/jpeg" });
-        if (up.error) throw up.error;
-        fields.image_url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-      }
+      if (list.length) { $("status").textContent = "ファイルを送信中…"; fields.files = await Promise.all(list.map(uploadOne)); }
       await send(fields);
       clearAttach();
-      if (img) $("status").textContent = "接続済み";
+      if (list.length) $("status").textContent = "接続済み";
     }
-  } catch (e2) { setText(text); err(e2); }
+  } catch (e2) {
+    setText(text);
+    if (/^NG:/.test(e2.message || "")) showNg(e2.message.slice(3));   // 送れない理由を、入力欄の真上に出す
+    else err(e2);
+  }
 });
 
 function setText(v) { $("text").value = v; fitText(); }
@@ -815,10 +892,17 @@ $("text").addEventListener("keydown", (e) => {
   if ($("send").requestSubmit) $("send").requestSubmit();
   else $("send").dispatchEvent(new Event("submit", { cancelable: true }));
 });
+// いま打っている文字(最後の40文字まで)を、相手に見せる。0.25秒ごとにまとめて送る
+let typingTimer = 0;
+function showNg(t) { $("ngMsg").textContent = t; $("ngMsg").style.display = t ? "block" : "none"; }
+function sendTyping(t) {
+  if (!current || !channel) return;
+  channel.send({ type: "broadcast", event: "typing", payload: { from: me, to: current, text: t } });
+}
 $("text").addEventListener("input", () => {
-  if (!current || Date.now() - lastTyping < 2000) return;
-  lastTyping = Date.now();
-  channel.send({ type: "broadcast", event: "typing", payload: { from: me, to: current } });
+  showNg("");
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => sendTyping($("text").value.slice(-40).replace(/\n/g, " ⏎ ")), 250);
 });
 
 // 画像: 長辺1280pxに縮めてJPEGにしてから送る
@@ -833,28 +917,102 @@ async function shrink(f) {
   return new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.82));
 }
 $("attach").addEventListener("click", () => $("file").click());
-// 画像は、えらんだらすぐ送らずに「添付」として入力欄の上に出す。送信ボタンで、文字といっしょに送る
-let pendingImg = null;
+// ===== 添付: 画像・動画・そのほかのファイル(pdf, sb3 など)。1つのメッセージに、何個でも(最大10個) =====
+const pendingFiles = [];
+const MAX_FILES = 10, MAX_BYTES = 50e6;
 function clearAttach() {
-  if (pendingImg) URL.revokeObjectURL(pendingImg.url);
-  pendingImg = null;
-  $("attachBar").style.display = "none";
+  pendingFiles.forEach((p) => p.url && URL.revokeObjectURL(p.url));
+  pendingFiles.length = 0;
+  renderAttach();
 }
-$("attachX").addEventListener("click", clearAttach);
-$("file").addEventListener("change", async (e) => {
-  const f = e.target.files[0];
-  e.target.value = "";
-  if (!f || !current) return;
-  if (!f.type.startsWith("image/") || f.size > 20e6) { $("status").textContent = "画像(20MBまで)を選んでね"; return; }
+function renderAttach() {
+  const bar = $("attachBar");
+  bar.textContent = "";
+  bar.style.display = pendingFiles.length ? "flex" : "none";
+  for (const p of pendingFiles) {
+    const c = document.createElement("div");
+    c.className = "chip";
+    if (p.kind === "image" && p.url) { const im = document.createElement("img"); im.alt = ""; im.src = p.url; c.append(im); }
+    else { const ic = document.createElement("span"); ic.className = "ico"; ic.textContent = p.kind === "video" ? "🎞" : "📄"; c.append(ic); }
+    const t = document.createElement("span");
+    t.className = "nm";
+    t.textContent = p.name + (p.busy ? "(" + (p.msg || "準備中…") + ")" : "(" + fmtSize(p.size) + ")");
+    const x = document.createElement("button");
+    x.type = "button"; x.textContent = "✕"; x.title = "外す";
+    x.addEventListener("click", () => { if (p.url) URL.revokeObjectURL(p.url); pendingFiles.splice(pendingFiles.indexOf(p), 1); renderAttach(); });
+    c.append(t, x);
+    bar.append(c);
+  }
+}
+// 動画を、小さく(長辺640px・約0.8Mbps)作り直す。再生と同じ長さの時間がかかる
+async function compressVideo(file, onP) {
+  if (typeof MediaRecorder === "undefined") throw new Error("この端末では動画を圧縮できません");
+  const url = URL.createObjectURL(file);
   try {
-    const blob = await shrink(f);
-    clearAttach();
-    pendingImg = { blob, url: URL.createObjectURL(blob) };
-    $("attachThumb").src = pendingImg.url;
-    $("attachName").textContent = f.name + "(" + Math.round(blob.size / 1024) + "KB)";
-    $("attachBar").style.display = "flex";
-    $("text").focus();
-  } catch (e2) { err(e2); }
+    const v = document.createElement("video");
+    v.src = url; v.playsInline = true; v.preload = "auto";
+    await new Promise((ok, ng) => { v.onloadedmetadata = ok; v.onerror = () => ng(new Error("動画を読み込めません")); });
+    if (!isFinite(v.duration) || v.duration > 300) throw new Error("5分より長い動画は圧縮できません");
+    const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+    const w = Math.max(2, Math.round((v.videoWidth * k) / 2) * 2), h = Math.max(2, Math.round((v.videoHeight * k) / 2) * 2);
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d");
+    unlock();
+    try { await ac.resume(); } catch (e) {}
+    const dest = ac.createMediaStreamDestination();
+    ac.createMediaElementSource(v).connect(dest);   // 音声だけを取り出す(スピーカーには出さない)
+    const stream = new MediaStream([...cv.captureStream(24).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 800000, audioBitsPerSecond: 64000 } : {});
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise((ok) => { rec.onstop = ok; });
+    rec.start(500);
+    let raf = 0;
+    const draw = () => { ctx.drawImage(v, 0, 0, w, h); onP(Math.min(1, v.currentTime / v.duration)); raf = requestAnimationFrame(draw); };
+    v.onended = () => rec.stop();
+    try { await v.play(); } catch (e) { v.muted = true; await v.play(); }   // 音が出せないときは、音なしで
+    draw();
+    await stopped;
+    cancelAnimationFrame(raf);
+    return new Blob(chunks, { type: rec.mimeType || "video/webm" });
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addFiles(list) {
+  for (const f of list) {
+    if (pendingFiles.length >= MAX_FILES) { $("status").textContent = "1つのメッセージに付けられるのは" + MAX_FILES + "個までです"; break; }
+    const kind = /^image\//.test(f.type) ? "image" : /^video\//.test(f.type) ? "video" : "file";
+    const p = { name: f.name || "ファイル", kind, type: f.type || "application/octet-stream", size: f.size, busy: true, blob: null, url: null, msg: "" };
+    pendingFiles.push(p);
+    renderAttach();
+    try {
+      if (kind === "image" && !/gif|svg/.test(f.type)) { p.blob = await shrink(f); p.type = "image/jpeg"; p.name = p.name.replace(/\.[^.]+$/, "") + ".jpg"; }
+      else if (kind === "video" && f.size > 8e6) {
+        p.blob = await compressVideo(f, (x) => { p.msg = "圧縮中 " + Math.round(x * 100) + "%"; renderAttach(); });
+        p.type = p.blob.type || "video/webm";
+        p.name = p.name.replace(/\.[^.]+$/, "") + (/mp4/.test(p.type) ? ".mp4" : ".webm");
+      } else p.blob = f;
+      if (p.blob.size > MAX_BYTES) throw new Error("大きすぎます(50MBまで)");
+      p.size = p.blob.size; p.url = URL.createObjectURL(p.blob); p.busy = false;
+    } catch (e) {
+      if (kind === "video" && f.size <= MAX_BYTES) { p.blob = f; p.type = f.type; p.size = f.size; p.url = URL.createObjectURL(f); p.busy = false; }   // 圧縮できないときは、そのまま送る
+      else { pendingFiles.splice(pendingFiles.indexOf(p), 1); $("status").textContent = p.name + ": " + e.message; }
+    }
+    renderAttach();
+  }
+}
+async function uploadOne(p) {
+  const safe = p.name.replace(/[^\w.\-]+/g, "_").slice(-60);
+  const path = "files/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "-" + safe;
+  const up = await sb.storage.from(BUCKET).upload(path, p.blob, { contentType: p.type });
+  if (up.error) throw up.error;
+  return { url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, name: p.name, type: p.type, size: p.size };
+}
+$("file").addEventListener("change", (e) => {
+  const fs = [...e.target.files];
+  e.target.value = "";
+  if (fs.length && current) addFiles(fs);
 });
 
 function linkify(t) {
@@ -887,8 +1045,8 @@ function heartbeat() {
   if (!document.hidden) sb.from("profiles").update({ last_seen: new Date().toISOString() }).eq("name", me).then(() => {});
   const ids = [...new Set([...Object.keys(logs), ...friends, ...online])].filter((n) => n !== me);
   if (!ids.length) return;
-  sb.from("profiles").select("name, last_seen, nick").in("name", ids).then(({ data }) => {
-    (data || []).forEach((r) => { if (r.nick) nicks[r.name] = r.nick; if (r.last_seen) lastSeen[r.name] = new Date(r.last_seen).getTime(); });
+  sb.from("profiles").select("name, last_seen, nick, icon").in("name", ids).then(({ data }) => {
+    (data || []).forEach((r) => { if (r.nick) nicks[r.name] = r.nick; if (r.icon) icons[r.name] = r.icon; if (r.last_seen) lastSeen[r.name] = new Date(r.last_seen).getTime(); });
     renderList(); renderHead();
   });
 }
@@ -917,7 +1075,7 @@ async function enablePush(ask) {
     if (ask) reg.showNotification("通知をオンにしました", { body: "新着メッセージは、こんな形で届きます" });
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(VAPID_PUBLIC) });
     pushEndpoint = sub.endpoint;
-    const { error } = await sb.from("push_subs").upsert({ endpoint: sub.endpoint, owner_name: me, sub: sub.toJSON() }, { onConflict: "endpoint" });
+    const { error } = await sb.from("push_subs").upsert({ endpoint: sub.endpoint, owner_name: me, sub: sub.toJSON(), uid }, { onConflict: "endpoint" });
     if (error) throw error;
     pushActive = true;
     fgBeat();
@@ -999,6 +1157,7 @@ async function sig(kind, data, to, id) {
 }
 const VIDEO = { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } };
 function showLocal(stream) {
+  if (selfDock) selfUndock(false);
   selfPlace();
   $("localVideo").srcObject = stream;
   $("videoBox").style.display = "block";
@@ -1124,12 +1283,13 @@ async function endCall(msg, tell = true, kind = "hangup") {
   $("remoteVideo").srcObject = null;
   $("localVideo").srcObject = null;
   $("videoBox").style.display = "none";
+  selfDock = null; $("selfTab").style.display = "none"; $("selfWin").style.display = "";
   if (pairs) $("callDbg").textContent = Object.entries(c.cnt || {}).map(([k, v]) => k + (v > 1 ? "×" + v : "")).join(" ") + pairs;
   $("status").textContent = msg || "通話を終了しました";
   $("callText").textContent = msg || "通話を終了しました";
   ["callAnswer", "callMute", "callCam", "callFlip", "callBlur", "callMosaic", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
   $("blurRow").style.display = "none";
-  $("callBar").style.width = ""; $("fxSlider").style.width = ""; $("fxSlider").style.flex = "";
+  $("callBar").style.width = "";
   $("callX").style.display = "";
   undock(false);
   $("callBar").style.display = "flex";
@@ -1388,7 +1548,7 @@ $("renameBtn").addEventListener("click", async () => {
   myNick = n; nicks[me] = n;
   try { localStorage.setItem("chat-name", n); } catch (e) {}
   $("me").textContent = n;
-  channel.track({ name: me, nick: n });
+  channel.track({ name: me, nick: n, icon: icons[me] || "" });
 });
 
 // 他の端末とつなぐ(引き継ぎコード)
@@ -1396,13 +1556,7 @@ const openLink = async () => {
   $("codeOut").textContent = ""; $("linkMsg").textContent = ""; $("devInfo").textContent = "";
   $("unlinkOthers").style.display = "none"; $("copyCode").style.display = "none";
   $("linkDlg").showModal();
-  if (me) {
-    const { data } = await sb.rpc("device_count");
-    if (data) {
-      $("devInfo").textContent = "つながっている端末: " + data + "台";
-      if (data > 1) $("unlinkOthers").style.display = "";
-    }
-  }
+  if (me) loadDevices();
 };
 $("unlinkOthers").addEventListener("click", async () => {
   if (!confirm("この端末以外を、すべてアカウントから外します。よろしいですか?")) return;
@@ -1578,44 +1732,15 @@ function blurStop(c) {
   $("localVideo").srcObject = c.stream;
 }
 $("callFlip").addEventListener("click", flipCam);
-// ===== 映像の加工(ぼかし / モザイク)と、強さのスライダー =====
+// ===== 映像の加工(ぼかし / モザイク): 数字と、-10 -5 -1 +1 +5 +10 のボタン(最初は100%、0〜500%) =====
 const FX_NAME = { blur: "ぼかし", mosaic: "モザイク" };
 const fxVal = (c) => (c.fx === "mosaic" ? c.mosaic : c.blur);
 function setFxVal(c, v) { if (c.fx === "mosaic") c.mosaic = v; else c.blur = v; }
-// スライダーの長さ(px)と、100%の位置。破れる前は100%が右端。破れたあとは、100%の位置はそのままで、右へ伸びる
-function fxGeo(c) {
-  if (!c.unlocked) { const w = $("fxSlider").clientWidth || 1; return { w100: w, total: w }; }
-  if (c.mode === "ext") return { w100: c.ws, total: c.ws + c.ext };
-  return { w100: c.ws / 2, total: c.ws };   // 横に広げる場所がないとき(スマホ)は、100%の位置が真ん中へ寄る
-}
-const fxV2X = (g, v) => (v <= 100 ? (v / 100) * g.w100 : g.w100 + ((v - 100) / 100) * (g.total - g.w100));
-const fxX2V = (g, x) => {
-  x = clampN(x, 0, g.total);
-  if (x <= g.w100) return (x / g.w100) * 100;
-  return g.total > g.w100 ? 100 + ((x - g.w100) / (g.total - g.w100)) * 100 : 100;
-};
-function layoutFx(c) {   // 破れたあとは、メニューも、スライダーについて横に広がる
-  const bar = $("callBar"), sl = $("fxSlider");
-  if (c.fx && c.unlocked && c.mode === "ext") {
-    sl.style.flex = "none"; sl.style.width = c.ws + c.ext + "px";
-    bar.style.width = c.barW0 + c.ext + "px";
-    const r = bar.getBoundingClientRect();
-    if (r.right > innerWidth - 4) bar.style.left = Math.max(4, innerWidth - 4 - r.width) + "px";
-  } else { sl.style.flex = ""; sl.style.width = ""; bar.style.width = ""; }
-}
-function paintFx(c, stretch = 0) {
-  const sl = $("fxSlider"), v = fxVal(c), g = fxGeo(c);
-  $("fxFill").style.width = fxV2X(g, Math.min(v, 100)) + "px";
-  $("fxFill2").style.left = g.w100 + "px";
-  $("fxFill2").style.width = Math.max(0, fxV2X(g, v) - g.w100) + "px";
-  $("fxTick").style.display = c.unlocked ? "block" : "none";
-  $("fxTick").style.left = g.w100 + "px";
-  $("fxTrack").style.transform = stretch ? "scaleX(" + (1 + stretch / g.total) + ")" : "";
-  $("fxKnob").style.left = fxV2X(g, v) + stretch + "px";
+function paintFx(c) {
+  const v = fxVal(c);
   $("blurVal").textContent = v + "%";
   $("blurVal").classList.toggle("over", v > 100);
-  $("fxName").textContent = FX_NAME[c.fx] + (c.unlocked ? "(上限解除)" : "");
-  sl.classList.toggle("broken", !!c.unlocked);
+  $("fxName").textContent = FX_NAME[c.fx];
 }
 function toggleFx(kind) {
   const c = callSt;
@@ -1624,72 +1749,45 @@ function toggleFx(kind) {
   else {
     const was = c.blurOn;
     c.fx = kind; c.blurOn = true;
-    if (c.blur == null) c.blur = 50;     // 最初は50%
-    if (c.mosaic == null) c.mosaic = 50;
+    if (c.blur == null) c.blur = 100;
+    if (c.mosaic == null) c.mosaic = 100;
     if (!was) blurStart(c);
   }
   $("callBlur").textContent = c.fx === "blur" ? "🌫 ぼかしを外す" : "🌫 ぼかし";
   $("callMosaic").textContent = c.fx === "mosaic" ? "🔲 モザイクを外す" : "🔲 モザイク";
   $("blurRow").style.display = c.fx ? "flex" : "none";
-  layoutFx(c);
-  if (c.fx) paintFx(c, 0);
+  if (c.fx) paintFx(c);
 }
 $("callBlur").addEventListener("click", () => toggleFx("blur"));
 $("callMosaic").addEventListener("click", () => toggleFx("mosaic"));
-// スライダー: 右の端より先へ引っ張ると、ゴムのように少し伸びる。伸びたまま約1秒たつと「破れて」、100%を超えて設定できる
-$("fxSlider").addEventListener("pointerdown", (e) => {
+// ボタンを押し続けると、連続で変わる
+$("fxBtns").addEventListener("pointerdown", (e) => {
+  const b = e.target.closest("button[data-d]"), c = callSt;
+  if (!b || !c || !c.fx) return;
+  const d = +b.dataset.d;
+  const step = () => { setFxVal(c, clampN(fxVal(c) + d, 0, 500)); paintFx(c); };
+  step();
+  let iv = 0;
+  const t0 = setTimeout(() => { iv = setInterval(step, 90); }, 400);
+  const stop = () => { clearTimeout(t0); clearInterval(iv); removeEventListener("pointerup", stop); removeEventListener("pointercancel", stop); };
+  addEventListener("pointerup", stop);
+  addEventListener("pointercancel", stop);
+});
+// 数字をタップすると、直接入力できる(0〜500)
+$("blurVal").addEventListener("click", () => {
   const c = callSt;
   if (!c || !c.fx) return;
-  e.preventDefault();
-  const sl = $("fxSlider");
-  sl.setPointerCapture(e.pointerId);
-  sl.classList.add("drag");
-  const edge = sl.getBoundingClientRect().left + fxGeo(c).w100;   // 100%の位置(画面上のx)
-  let anchor = null, lastX = e.clientX, overSince = 0, holdTimer = 0, strainTimer = 0;
-  const calc = (ev) => {
-    const g = fxGeo(c);
-    if (anchor) return fxX2V(g, fxV2X(g, anchor.v) + (ev.clientX - anchor.x));   // 破れたあとは、指の動いた分だけ動かす
-    return fxX2V(g, ev.clientX - sl.getBoundingClientRect().left);
+  const n = $("blurNum");
+  n.value = fxVal(c);
+  $("blurVal").style.display = "none"; n.style.display = ""; n.focus(); n.select();
+  const done = () => {
+    n.removeEventListener("blur", done); n.removeEventListener("keydown", key);
+    const v = parseFloat(n.value);
+    if (isFinite(v)) setFxVal(c, Math.round(clampN(v, 0, 500)));
+    n.style.display = "none"; $("blurVal").style.display = ""; paintFx(c);
   };
-  const cancelHold = () => { overSince = 0; clearTimeout(holdTimer); clearTimeout(strainTimer); sl.classList.remove("strain"); };
-  const apply = (ev) => {
-    lastX = ev.clientX;
-    setFxVal(c, Math.round(calc(ev)));
-    const over = c.unlocked ? 0 : Math.max(0, ev.clientX - edge);
-    if (over > 0) {
-      if (!overSince) {
-        overSince = performance.now();
-        strainTimer = setTimeout(() => sl.classList.add("strain"), 350);
-        holdTimer = setTimeout(() => {
-          const bar = $("callBar");
-          c.ws = sl.clientWidth; c.barW0 = bar.offsetWidth;
-          c.ext = Math.max(0, Math.min(c.ws, innerWidth - 8 - c.barW0));   // 伸ばせる長さ(画面に収まる分)
-          c.mode = c.ext >= 60 ? "ext" : "scale";
-          c.unlocked = true;
-          layoutFx(c);
-          anchor = { x: lastX, v: fxVal(c) };
-          sl.classList.remove("strain"); sl.classList.add("tear");
-          setTimeout(() => sl.classList.remove("tear"), 700);
-          if (navigator.vibrate) navigator.vibrate(40);
-          paintFx(c, 0);
-        }, 1000);
-      }
-      paintFx(c, 26 * (1 - Math.exp(-over / 40)));   // 引っ張った分だけ、少し伸びる(だんだん伸びにくくなる)
-    } else {
-      if (overSince) cancelHold();
-      paintFx(c, 0);
-    }
-  };
-  const up = () => {
-    sl.removeEventListener("pointermove", apply); sl.removeEventListener("pointerup", up); sl.removeEventListener("pointercancel", up);
-    cancelHold();
-    sl.classList.remove("drag");
-    paintFx(c, 0);   // ゴムのように、元に戻る
-  };
-  sl.addEventListener("pointermove", apply);
-  sl.addEventListener("pointerup", up);
-  sl.addEventListener("pointercancel", up);
-  apply(e);
+  const key = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); n.blur(); } };
+  n.addEventListener("blur", done); n.addEventListener("keydown", key);
 });
 
 // ===== 通話バーを、動かす / 端へ投げてしまう(Slide Over のように) =====
@@ -1809,7 +1907,7 @@ function dragBar(e) {
     const dt = a && b ? a.t - b.t : 0;
     if (a && dt > 8 && performance.now() - a.t < 100) {
       const vx = (a.x - b.x) / dt, vy = (a.y - b.y) / dt;   // px/ms
-      if (Math.hypot(vx, vy) > 0.9) {
+      if (Math.hypot(vx, vy) > 0.6) {
         dockBar(Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? "left" : "right") : (vy < 0 ? "top" : "bottom"));
         return;
       }
@@ -1874,47 +1972,238 @@ $("callMin").addEventListener("click", () => {
 });
 addEventListener("resize", () => { if (dock) showTab(); else placeBar(); });
 
-// ===== 自分の映像の窓: 動かす / 小さくする =====
+// ===== 自分の映像の窓: メニューと同じ動き(動かす / はじいて端にしまう / 引っ張り出す / 真ん中には置けない) =====
+let selfDock = null;   // しまってあるとき: { edge, pos }
+function selfSetPos(x, y) { const w = $("selfWin"); w.style.right = "auto"; w.style.bottom = "auto"; w.style.left = x + "px"; w.style.top = y + "px"; }
+function selfSave() { const w = $("selfWin"); try { localStorage.setItem("self-pos", JSON.stringify({ x: parseFloat(w.style.left), y: parseFloat(w.style.top) })); } catch (e) {} }
 function selfPlace() {
   const w = $("selfWin");
   let p = null;
   try { p = JSON.parse(localStorage.getItem("self-pos") || "null"); } catch (e) {}
-  if (!p) return;
-  w.style.right = "auto"; w.style.bottom = "auto";
-  w.style.left = clampN(p.x, 4, innerWidth - w.offsetWidth - 4) + "px";
-  w.style.top = clampN(p.y, 4, innerHeight - w.offsetHeight - 4) + "px";
+  if (!p || selfDock) return;
+  selfSetPos(clampN(p.x, 4, innerWidth - w.offsetWidth - 4), clampN(p.y, 4, innerHeight - w.offsetHeight - 4));
+  selfAvoid(false);
 }
 function setSelfMin(on) {
   $("selfWin").classList.toggle("min", on);
   try { localStorage.setItem("self-min", on ? "1" : "0"); } catch (e) {}
   selfPlace();
 }
+function selfAvoid(animate) {   // 画面の真ん中(縦横30〜70%)には置けない。重なったら、いちばん近い外側へ寄せる
+  const w = $("selfWin");
+  if (w.style.display === "none") return;
+  const r = w.getBoundingClientRect(), W = innerWidth, H = innerHeight, m = 8;
+  const z = { l: W * 0.3, r: W * 0.7, t: H * 0.3, b: H * 0.7 };
+  if (r.right <= z.l || r.left >= z.r || r.bottom <= z.t || r.top >= z.b) return;
+  const best = [
+    { x: r.left, y: z.t - r.height - m }, { x: r.left, y: z.b + m },
+    { x: z.l - r.width - m, y: r.top }, { x: z.r + m, y: r.top },
+  ].filter((c) => c.x >= 4 && c.y >= 4 && c.x + r.width <= W - 4 && c.y + r.height <= H - 4)
+    .sort((a, b) => Math.hypot(a.x - r.left, a.y - r.top) - Math.hypot(b.x - r.left, b.y - r.top))[0]
+    || { x: clampN(r.left, 4, W - r.width - 4), y: 8 };
+  if (animate) w.classList.add("anim");
+  selfSetPos(best.x, best.y);
+  if (animate) setTimeout(() => w.classList.remove("anim"), 280);
+  selfSave();
+}
+function selfShowTab() {
+  const t = $("selfTab");
+  if (!selfDock) { t.style.display = "none"; return; }
+  const e = selfDock.edge, horiz = e === "left" || e === "right";
+  t.className = "e-" + e;
+  t.style.display = "flex";
+  t.style.top = ""; t.style.left = "";
+  if (horiz) t.style.top = clampN(selfDock.pos - 32, 10, innerHeight - 74) + "px";
+  else t.style.left = clampN(selfDock.pos - 32, 10, innerWidth - 74) + "px";
+  $("selfTabArrow").textContent = { left: "▶", right: "◀", top: "▼", bottom: "▲" }[e];
+}
+function selfDockTo(edge) {
+  const w = $("selfWin");
+  if (selfDock) return;
+  const r = w.getBoundingClientRect();
+  const pos = edge === "left" || edge === "right" ? r.top + r.height / 2 : r.left + r.width / 2;
+  const o = offSpot(edge, r.left, r.top, r.width, r.height);
+  selfSetPos(r.left, r.top);
+  w.getBoundingClientRect();
+  w.classList.add("anim");
+  selfSetPos(o.x, o.y);
+  setTimeout(() => { w.classList.remove("anim"); w.style.display = "none"; selfDock = { edge, pos }; selfShowTab(); }, 260);
+}
+function selfUndock(animate) {
+  if (!selfDock) return;
+  const w = $("selfWin"), d = selfDock;
+  selfDock = null;
+  $("selfTab").style.display = "none";
+  w.style.display = "";
+  const cw = w.offsetWidth, ch = w.offsetHeight, s = barSpot(d.edge, d.pos, cw, ch);
+  if (animate) {
+    const o = offSpot(d.edge, s.x, s.y, cw, ch);
+    selfSetPos(o.x, o.y);
+    w.getBoundingClientRect();
+    w.classList.add("anim");
+    selfSetPos(s.x, s.y);
+    setTimeout(() => { w.classList.remove("anim"); selfAvoid(true); }, 280);
+  } else { selfSetPos(s.x, s.y); selfAvoid(false); }
+  selfSave();
+}
+function selfPull(e) {   // しまったタブを、端から引っ張り出す(タップでも戻る)
+  if (!selfDock) return;
+  e.preventDefault();
+  const w = $("selfWin"), d = selfDock;
+  w.classList.remove("anim"); w.style.display = ""; $("selfTab").style.display = "none";
+  const cw = w.offsetWidth, ch = w.offsetHeight;
+  const s = barSpot(d.edge, d.pos, cw, ch), o = offSpot(d.edge, s.x, s.y, cw, ch);
+  selfSetPos(o.x, o.y);
+  const dist = (ev) => d.edge === "left" ? ev.clientX : d.edge === "right" ? innerWidth - ev.clientX : d.edge === "top" ? ev.clientY : innerHeight - ev.clientY;
+  const full = d.edge === "left" || d.edge === "right" ? cw + 10 : ch + 10;
+  const start = dist(e);
+  let moved = false, reveal = 0;
+  const move = (ev) => {
+    const p = dist(ev);
+    if (Math.abs(p - start) > 6) moved = true;
+    reveal = clampN(p, 0, full);
+    const k = reveal / full;
+    selfSetPos(o.x + (s.x - o.x) * k, o.y + (s.y - o.y) * k);
+  };
+  const up = () => {
+    removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+    w.classList.add("anim");
+    if (!moved || reveal >= full * 0.45) {
+      selfDock = null;
+      selfSetPos(s.x, s.y);
+      setTimeout(() => { w.classList.remove("anim"); selfSave(); selfAvoid(true); }, 280);
+    } else {
+      selfSetPos(o.x, o.y);
+      setTimeout(() => { w.classList.remove("anim"); w.style.display = "none"; selfShowTab(); }, 260);
+    }
+  };
+  addEventListener("pointermove", move);
+  addEventListener("pointerup", up);
+  addEventListener("pointercancel", up);
+}
+$("selfTab").addEventListener("pointerdown", selfPull);
 $("selfWin").addEventListener("pointerdown", (e) => {
   if (e.target.id === "selfMin") return;
   e.preventDefault();
   const w = $("selfWin"), r = w.getBoundingClientRect();
   const dx = e.clientX - r.left, dy = e.clientY - r.top, sx = e.clientX, sy = e.clientY;
   let moved = false;
+  const pts = [];
+  w.classList.remove("anim");
   w.setPointerCapture(e.pointerId);
   const move = (ev) => {
     if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 5) moved = true;
     if (!moved) return;
-    w.style.right = "auto"; w.style.bottom = "auto";
-    w.style.left = clampN(ev.clientX - dx, 4, innerWidth - w.offsetWidth - 4) + "px";
-    w.style.top = clampN(ev.clientY - dy, 4, innerHeight - w.offsetHeight - 4) + "px";
+    selfSetPos(clampN(ev.clientX - dx, 4, innerWidth - w.offsetWidth - 4), clampN(ev.clientY - dy, 4, innerHeight - w.offsetHeight - 4));
+    pts.push({ x: ev.clientX, y: ev.clientY, t: performance.now() });
+    if (pts.length > 8) pts.shift();
   };
   const up = () => {
     w.removeEventListener("pointermove", move); w.removeEventListener("pointerup", up); w.removeEventListener("pointercancel", up);
-    if (moved) { try { localStorage.setItem("self-pos", JSON.stringify({ x: parseFloat(w.style.left), y: parseFloat(w.style.top) })); } catch (e) {} }
-    else if (w.classList.contains("min")) setSelfMin(false);   // 小さくしてあるときは、タップで戻る
+    if (!moved) return;
+    const a = pts[pts.length - 1], b = a && pts.find((p) => a.t - p.t < 120), dt = a && b ? a.t - b.t : 0;
+    if (a && dt > 8 && performance.now() - a.t < 100) {
+      const vx = (a.x - b.x) / dt, vy = (a.y - b.y) / dt;   // px/ms
+      if (Math.hypot(vx, vy) > 0.6) { selfDockTo(Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? "left" : "right") : (vy < 0 ? "top" : "bottom")); return; }
+    }
+    selfSave();
+    selfAvoid(true);
   };
   w.addEventListener("pointermove", move);
   w.addEventListener("pointerup", up);
   w.addEventListener("pointercancel", up);
 });
-$("selfMin").addEventListener("click", () => setSelfMin(true));
-try { setSelfMin(localStorage.getItem("self-min") === "1"); } catch (e) {}
-addEventListener("resize", selfPlace);
+$("selfMin").addEventListener("click", () => {   // いちばん近い端にしまう(メニューの「しまう」と同じ)
+  const r = $("selfWin").getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const d = { left: cx, right: innerWidth - cx, top: cy, bottom: innerHeight - cy };
+  selfDockTo(Object.keys(d).sort((a, b) => d[a] - d[b])[0]);
+});
+addEventListener("resize", () => { if (selfDock) selfShowTab(); else selfPlace(); });
+
+// いま、いちばん下にいるかを、スクロールのたびに更新する(画像が遅れて読み込まれても、上へ見に行った人を、下へ戻さない)
+$("msgs").addEventListener("scroll", () => { const b = $("msgs"); b._stick = b.scrollHeight - b.scrollTop - b.clientHeight < 80; });
+
+// ===== アイコン(絵文字か、写真) =====
+const icons = {};
+function setAv(el, id) {
+  const ic = icons[id];
+  el.textContent = "";
+  if (ic && ic.startsWith(SUPABASE_URL)) { const im = new Image(); im.alt = ""; im.src = ic; el.append(im); }
+  else el.textContent = ic || [...disp(id)][0] || "?";
+}
+function paintMe() { setAv($("iconBtn"), me); renderList(); }
+async function saveIcon(v) {
+  const { error } = await sb.from("profiles").update({ icon: v }).eq("name", me);
+  if (error) return err(error);
+  if (v) icons[me] = v; else delete icons[me];
+  paintMe(); renderHead();
+  channel.track({ name: me, nick: myNick, icon: v });
+}
+"😀😎🤖👻🐱🐶🦊🐼🐸🐵🦄🐧🌸⭐🔥🍙🎮⚡🌙☕🎧🚀🍀🐙".match(/\p{Extended_Pictographic}\uFE0F?/gu).forEach((em) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = em;
+  b.addEventListener("click", () => { saveIcon(em); $("iconDlg").close(); });
+  $("emojiGrid").append(b);
+});
+$("iconBtn").addEventListener("click", () => $("iconDlg").showModal());
+$("iconClose").addEventListener("click", () => $("iconDlg").close());
+$("emojiSet").addEventListener("click", () => { const v = [...$("emojiIn").value.trim()].slice(0, 2).join(""); if (v) { saveIcon(v); $("iconDlg").close(); } });
+$("iconClear").addEventListener("click", () => { saveIcon(""); $("iconDlg").close(); });
+$("photoBtn").addEventListener("click", () => $("photoIn").click());
+$("photoIn").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f), s = Math.min(bmp.width, bmp.height);
+    const c = document.createElement("canvas");
+    c.width = c.height = 96;
+    c.getContext("2d").drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 96, 96);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+    const path = "avatars/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+    const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+    if (up.error) throw up.error;
+    await saveIcon(sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
+    $("iconDlg").close();
+  } catch (e2) { err(e2); }
+});
+
+// ===== つながっている端末(1台ずつ、テスト送信 / 削除) =====
+function deviceLabel() {
+  const u = navigator.userAgent;
+  const os = /iPhone|iPad/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "不明";
+  const br = /Edg\//.test(u) ? "Edge" : /Chrome\//.test(u) ? "Chrome" : /Safari\//.test(u) ? "Safari" : /Firefox\//.test(u) ? "Firefox" : "ブラウザ";
+  return br + " / " + os + (matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "(アプリ)" : "");
+}
+async function loadDevices() {
+  const box = $("devList");
+  box.textContent = "";
+  const { data, error } = await sb.rpc("my_devices");
+  if (error) { $("devInfo").textContent = "端末の一覧を読み込めませんでした: " + error.message; return; }
+  $("devInfo").textContent = "つながっている端末: " + data.length + "台";
+  $("unlinkOthers").style.display = data.length > 1 ? "" : "none";
+  for (const d of data) {
+    const row = document.createElement("div");
+    row.className = "dev";
+    const nm = document.createElement("span");
+    nm.className = "dn";
+    nm.textContent = (d.label || "名前なし") + (d.me ? "(この端末)" : "") + "  ID " + String(d.uid).slice(0, 8);
+    const test = btn("テスト送信", "", async () => {
+      const r = await sb.rpc("send_test_push", { t: d.uid });
+      $("linkMsg").textContent = r.error ? "送れませんでした: " + r.error.message
+        : d.subs ? "送りました(TEST 個別に送っているメッセージです)" : "この端末は通知が未登録です(その端末で、通知をオフ→オンにしてね)";
+    });
+    const del = btn("削除", "danger", async () => {
+      if (!confirm("この端末をアカウントから外しますか?\n" + nm.textContent)) return;
+      const r = await sb.rpc("remove_device", { t: d.uid });
+      $("linkMsg").textContent = r.error ? "削除できませんでした: " + r.error.message : "削除しました";
+      loadDevices();
+    });
+    if (d.me) del.disabled = true;
+    row.append(nm, test, del);
+    box.append(row);
+  }
+}
 
 // ===== 左の一覧を最小化 =====
 function setMin(on) {

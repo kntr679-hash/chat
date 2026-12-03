@@ -225,6 +225,15 @@
   #fxBtns { flex: 1 1 100%; display: flex; gap: 6px; }
   #fxBtns button { flex: 1; padding: 6px 0; }
   #blurVal { cursor: pointer; }
+  #peerAv { cursor: zoom-in; }
+  #avDlg { text-align: center; cursor: zoom-out; }
+  #avBig { width: min(70vw, 280px); height: min(70vw, 280px); margin: 0 auto; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: min(36vw, 140px); background: var(--bg); }
+  #avBig img { width: 100%; height: 100%; object-fit: cover; }
+  #avName { margin: 12px 0 0; font-weight: 600; }
+  .acts.l { left: auto; right: 100%; }   /* 相手のメッセージは、左の外にボタンを置く(右へスライドして出す) */
+  .who { display: block; font-weight: 600; font-size: 12px; color: var(--accent); margin-bottom: 2px; }
+  .gm { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+  #grpList { max-height: 42vh; overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -248,10 +257,10 @@
     </header>
     <ul id="list"></ul>
     <p id="empty">いまオンラインの人はいません。別のタブやスマホで開くと表示されます。</p>
-    <div id="sideFoot"><button type="button" id="notifyBtn">🔔 通知 ON</button><button type="button" id="linkOpen">🔗 他の端末とつなぐ</button><button type="button" id="installBtn">📲 ホーム画面に追加</button><small id="ver" class="seen" style="width:100%;padding:0 6px"></small></div>
+    <div id="sideFoot"><button type="button" id="notifyBtn">🔔 通知 ON</button><button type="button" id="grpOpen">👥 グループ</button><button type="button" id="linkOpen">🔗 他の端末とつなぐ</button><button type="button" id="installBtn">📲 ホーム画面に追加</button><small id="ver" class="seen" style="width:100%;padding:0 6px"></small></div>
   </aside>
   <section id="main">
-    <header><div id="hdTop"><button id="back" aria-label="一覧に戻る">←</button><span id="peerAv" class="ini"></span><b id="peerName">相手を選んでください</b><span id="peerState"></span></div><div id="hdActs"><button type="button" id="callBtn" style="display:none" title="音声通話">📞</button><button type="button" id="vcallBtn" style="display:none" title="ビデオ通話">🎥</button><button type="button" id="favBtn" style="display:none">☆ フレンド追加</button><button type="button" id="selBtn">選択</button></div></header>
+    <header><div id="hdTop"><button id="back" aria-label="一覧に戻る">←</button><span id="peerAv" class="ini"></span><b id="peerName">相手を選んでください</b><span id="peerState"></span></div><div id="hdActs"><button type="button" id="callBtn" style="display:none" title="音声通話">📞</button><button type="button" id="vcallBtn" style="display:none" title="ビデオ通話">🎥</button><button type="button" id="grpBtn" style="display:none">👥 メンバー</button><button type="button" id="favBtn" style="display:none">☆ フレンド追加</button><button type="button" id="selBtn">選択</button></div></header>
     <div id="msgs"><p class="hint">左の一覧から、話したい人をクリック</p></div>
     <div id="selbar"><span id="selCount">0件選択中</span><button type="button" id="selCancel">キャンセル</button><button type="button" id="selDel" class="danger" disabled>削除</button></div>
     <div id="editbar">編集中… <button type="button" id="cancelEdit">キャンセル</button></div>
@@ -293,6 +302,16 @@
 <audio id="remoteAudio" autoplay playsinline></audio>
 <video id="srcVideo" autoplay playsinline muted style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none"></video>
 
+<dialog id="avDlg"><div id="avBig"></div><p id="avName"></p></dialog>
+
+<dialog id="grpDlg">
+  <p><b id="grpTitle">グループを作る</b></p>
+  <p><input id="grpName" maxlength="30" placeholder="グループ名"></p>
+  <div id="grpList"></div>
+  <p id="grpMsg" class="seen"></p>
+  <div class="dlgBtns"><button type="button" id="grpLeave" class="danger" style="display:none">抜ける</button><button type="button" id="grpSave" class="ok">作る</button><button type="button" id="grpClose">閉じる</button></div>
+</dialog>
+
 <dialog id="iconDlg">
   <p><b>アイコン</b></p>
   <div id="emojiGrid"></div>
@@ -327,7 +346,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/25-d";
+const APP_VERSION = "11/26-a";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -376,7 +395,7 @@ const selected = new Set();
 const NG = [];   // 送れない言葉。例: ["ばか", "あほ"]
 const hasNG = (t) => NG.some((w) => w && t.includes(w));
 const q = (s) => '"' + s.replace(/(["\\])/g, "\\$1") + '"';
-const other = (r) => (r.from_name === me ? r.to_name : r.from_name);
+const other = (r) => (String(r.to_name).startsWith("g:") ? r.to_name : r.from_name === me ? r.to_name : r.from_name);
 
 // キーボードが出ても上のバー(オンライン表示)が画面の外に押し出されないよう、見えている範囲に高さを合わせる
 if (window.visualViewport) {
@@ -527,9 +546,10 @@ function err(e) { $("status").textContent = "エラー: " + e.message; }
 
 async function loadHistory() {
   const { data, error } = await sb.from("messages").select("*")
-    .or(`from_name.eq.${q(me)},to_name.eq.${q(me)}`)
+    .or(`from_name.eq.${q(me)},to_name.eq.${q(me)},to_name.like."g:*"`)
     .order("created_at", { ascending: false }).limit(500);
   if (error) return err(error);
+  await loadGroups();
   await loadFriends();
   for (const k in logs) delete logs[k];
   data.forEach((r) => add(r));
@@ -544,7 +564,8 @@ function onChange(p) {
     for (const k in logs) logs[k] = logs[k].filter((m) => m.id !== p.old.id);
   } else {
     const r = p.new;
-    if (r.from_name !== me && r.to_name !== me) return;
+    if (String(r.to_name).startsWith("g:") && !groups[r.to_name]) { loadGroups().then(loadHistory); return; }   // 新しく入ったグループ
+    if (r.from_name !== me && r.to_name !== me && !groups[r.to_name]) return;
     if (p.eventType === "UPDATE") replace(r);
     else if (add(r) && r.from_name !== me) { typingUntil[r.from_name] = 0; beep(); popup(r); }
   }
@@ -554,6 +575,7 @@ function onChange(p) {
 // いま開いている会話の、相手からの未読を「既読」にする
 function markRead() {
   if (!current || document.hidden) return;
+  if (groups[current]) { lastRead[current] = Date.now(); saveRead(); renderList(); return; }   // グループは、この端末で「どこまで読んだか」を覚える
   const l = logs[current] || [];
   const ids = l.filter((m) => m.to_name === me && !m.read_at).map((m) => m.id);
   if (!ids.length) return;
@@ -576,39 +598,40 @@ function ago(t) {
 function renderHead() {
   $("peerName").textContent = current ? disp(current) : "相手を選んでください";
   $("peerState").textContent = !current ? ""
+    : groups[current] ? "👥 " + groups[current].members.map(disp).join("、")
     : (typingUntil[current] || 0) > Date.now() ? "✎ 入力中…" + (typingText[current] ? "「" + typingText[current].slice(-24) + "」" : "")
     : online.has(current) ? "● オンライン"
     : lastSeen[current] ? "○ " + ago(lastSeen[current]) + "にオンライン" : "○ オフライン";
   $("peerAv").style.display = current ? "" : "none";
   if (current) setAv($("peerAv"), current);
-  $("favBtn").style.display = current ? "" : "none";
-  $("callBtn").style.display = current && !callSt ? "" : "none";
-  $("vcallBtn").style.display = current && !callSt ? "" : "none";
+  $("favBtn").style.display = current && !groups[current] ? "" : "none";
+  $("grpBtn").style.display = current && groups[current] ? "" : "none";
+  $("callBtn").style.display = current && !callSt && !groups[current] ? "" : "none";
+  $("vcallBtn").style.display = current && !callSt && !groups[current] ? "" : "none";
   $("favBtn").textContent = friends.has(current) ? "★ フレンド" : "☆ フレンド追加";
 }
 
 function renderList() {
-  const people = new Set([...online, ...friends, ...Object.keys(logs)]);
+  const people = new Set([...online, ...friends, ...Object.keys(logs), ...Object.keys(groups)]);   // 入っているグループは、いつも出す
   if (current) people.add(current);
   const ids = [...people].filter((n) => n !== me)
-    .sort((a, b) => online.has(b) - online.has(a) || friends.has(b) - friends.has(a) || a.localeCompare(b));
+    .sort((a, b) => isOn(b) - isOn(a) || friends.has(b) - friends.has(a) || a.localeCompare(b));
   $("empty").style.display = ids.length ? "none" : "block";
   const ul = $("list");
   ul.textContent = "";
   let total = 0;
   for (const id of ids) {
-    const n = id === current && !document.hidden ? 0
-      : (logs[id] || []).filter((m) => m.to_name === me && !m.read_at).length;
+    const n = id === current && !document.hidden ? 0 : unreadOf(id);
     total += n;
     const li = document.createElement("li");
     const b = document.createElement("button");
     b.type = "button";
     if (id === current) b.setAttribute("aria-current", "true");
     const dot = document.createElement("span");
-    dot.className = "dot" + (online.has(id) ? "" : " off");
+    dot.className = "dot" + (isOn(id) ? "" : " off");
     const label = document.createElement("span");
-    label.textContent = (friends.has(id) ? "★ " : "") + disp(id);
-    if (!online.has(id) && lastSeen[id]) {
+    label.textContent = (friends.has(id) ? "★ " : "") + disp(id) + (groups[id] ? "(" + groups[id].members.length + "人)" : "");
+    if (!isOn(id) && lastSeen[id]) {
       const sn = document.createElement("small"); sn.className = "seen"; sn.textContent = "  " + ago(lastSeen[id]);
       label.append(sn);
     }
@@ -651,6 +674,7 @@ function renderMsgs(force) {
     const p = document.createElement("p");
     p.className = "hint";
     p.textContent = !current ? "左の一覧から、話したい人をクリック"
+      : groups[current] ? disp(current) + " のチャットを始めよう"
       : online.has(current) ? disp(current) + " とのチャットを始めよう"
       : "まだいません。" + disp(current) + " の入室を待っています…";
     box.append(p);
@@ -696,6 +720,7 @@ function row(m) {
   });
   const b = document.createElement("div");
   b.className = "m";
+  if (!mine && String(m.to_name).startsWith("g:")) { const w = document.createElement("small"); w.className = "who"; w.textContent = disp(m.from_name); b.append(w); }   // グループでは、だれの発言か出す
   const fl = fileList(m);
   for (const f of fl) {
     if (isImg(f.type)) {
@@ -732,18 +757,18 @@ function row(m) {
     const sl = document.createElement("div");
     sl.className = "slide";
     const a = document.createElement("div");
-    a.className = "acts";
+    a.className = "acts" + (mine ? "" : " l");
     a.style.width = acts.length * 64 + "px";
     acts.forEach(([t, c, f]) => a.append(btn(t, c, f)));
     sl.append(b, a);
     r.append(sl);
-    swipe(b, sl, acts.length * 64);
+    swipe(b, sl, acts.length * 64, mine ? -1 : 1);
     return r;
   }
   r.append(b);
   return r;
 }
-function swipe(el, t, wd = W) {
+function swipe(el, t, wd = W, dir = -1) {   // dir: -1 = 左へ(自分のメッセージ) / +1 = 右へ(相手のメッセージ。真ん中のほうへ)
   let sx = null, x = 0, base = 0, moved = false;
   const set = (v, anim) => { t.style.transition = anim ? "" : "none"; t.style.transform = v ? `translateX(${v}px)` : ""; x = v; };
   el.addEventListener("pointerdown", (e) => {
@@ -754,13 +779,13 @@ function swipe(el, t, wd = W) {
   el.addEventListener("pointermove", (e) => {
     if (sx === null) return;
     if (Math.abs(e.clientX - sx) > 4) moved = true;
-    set(Math.max(-wd, Math.min(0, base + e.clientX - sx)), false);
+    set(dir < 0 ? Math.max(-wd, Math.min(0, base + e.clientX - sx)) : Math.min(wd, Math.max(0, base + e.clientX - sx)), false);
   });
   const end = () => {
     if (sx === null) return;
     sx = null;
-    const open = !moved && base ? false : x < -wd / 2;
-    set(open ? -wd : 0, true);
+    const open = !moved && base ? false : Math.abs(x) > wd / 2;
+    set(open ? dir * wd : 0, true);
     openEl = open ? el : openEl === el ? null : openEl;
   };
   el.addEventListener("pointerup", end);
@@ -855,7 +880,7 @@ $("send").addEventListener("submit", async (e) => {
   if (pendingFiles.some((p) => p.busy)) { $("status").textContent = "ファイルの準備中です。少し待ってね"; return; }
   showNg("");
   setText("");
-  clearTimeout(typingTimer); sendTyping("");
+  clearTimeout(typingTimer); typingSeq++; sendTyping("");
   try {
     if (editingId) {
       const id = editingId;
@@ -893,16 +918,24 @@ $("text").addEventListener("keydown", (e) => {
   else $("send").dispatchEvent(new Event("submit", { cancelable: true }));
 });
 // いま打っている文字(最後の40文字まで)を、相手に見せる。0.25秒ごとにまとめて送る
-let typingTimer = 0;
+let typingTimer = 0, typingSeq = 0;
+// 「入力中」に出す文字にも、NGワードの規制をかける(サーバーで言い換え。送れない言葉は「＊＊＊」に伏せる)
+async function typingPreview() {
+  const raw = $("text").value.slice(-200), seq = ++typingSeq;
+  if (!raw.trim()) return sendTyping("");
+  const { data, error } = await sb.rpc("ng_preview", { t: raw });
+  if (seq !== typingSeq) return;   // 古い結果は捨てる
+  sendTyping(error ? "…" : String(data).slice(-40).replace(/\n/g, " ⏎ "));
+}
 function showNg(t) { $("ngMsg").textContent = t; $("ngMsg").style.display = t ? "block" : "none"; }
 function sendTyping(t) {
-  if (!current || !channel) return;
+  if (!current || !channel || groups[current]) return;
   channel.send({ type: "broadcast", event: "typing", payload: { from: me, to: current, text: t } });
 }
 $("text").addEventListener("input", () => {
   showNg("");
   clearTimeout(typingTimer);
-  typingTimer = setTimeout(() => sendTyping($("text").value.slice(-40).replace(/\n/g, " ⏎ ")), 250);
+  typingTimer = setTimeout(typingPreview, 400);
 });
 
 // 画像: 長辺1280pxに縮めてJPEGにしてから送る
@@ -939,20 +972,21 @@ function renderAttach() {
     t.textContent = p.name + (p.busy ? "(" + (p.msg || "準備中…") + ")" : "(" + fmtSize(p.size) + ")");
     const x = document.createElement("button");
     x.type = "button"; x.textContent = "✕"; x.title = "外す";
-    x.addEventListener("click", () => { if (p.url) URL.revokeObjectURL(p.url); pendingFiles.splice(pendingFiles.indexOf(p), 1); renderAttach(); });
+    x.addEventListener("click", () => { p.cancel = true; if (p.url) URL.revokeObjectURL(p.url); const i = pendingFiles.indexOf(p); if (i >= 0) pendingFiles.splice(i, 1); renderAttach(); });
     c.append(t, x);
     bar.append(c);
   }
 }
 // 動画を、小さく(長辺640px・約0.8Mbps)作り直す。再生と同じ長さの時間がかかる
-async function compressVideo(file, onP) {
+async function compressVideo(file, p, onP) {
   if (typeof MediaRecorder === "undefined") throw new Error("この端末では動画を圧縮できません");
   const url = URL.createObjectURL(file);
+  let timer = 0, rec = null;
   try {
     const v = document.createElement("video");
     v.src = url; v.playsInline = true; v.preload = "auto";
-    await new Promise((ok, ng) => { v.onloadedmetadata = ok; v.onerror = () => ng(new Error("動画を読み込めません")); });
-    if (!isFinite(v.duration) || v.duration > 300) throw new Error("5分より長い動画は圧縮できません");
+    await new Promise((ok, ng) => { v.onloadedmetadata = ok; v.onerror = () => ng(new Error("動画を読み込めません")); setTimeout(() => ng(new Error("動画を読み込めません")), 8000); });
+    if (!isFinite(v.duration) || v.duration > 180 || !v.videoWidth) throw new Error("圧縮できない動画です(3分まで)");
     const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
     const w = Math.max(2, Math.round((v.videoWidth * k) / 2) * 2), h = Math.max(2, Math.round((v.videoHeight * k) / 2) * 2);
     const cv = document.createElement("canvas");
@@ -964,20 +998,29 @@ async function compressVideo(file, onP) {
     ac.createMediaElementSource(v).connect(dest);   // 音声だけを取り出す(スピーカーには出さない)
     const stream = new MediaStream([...cv.captureStream(24).getVideoTracks(), ...dest.stream.getAudioTracks()]);
     const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 800000, audioBitsPerSecond: 64000 } : {});
+    rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 800000, audioBitsPerSecond: 64000 } : {});
     const chunks = [];
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    const stopped = new Promise((ok) => { rec.onstop = ok; });
+    const finished = new Promise((ok) => { rec.onstop = ok; });
+    v.onended = () => { if (rec.state !== "inactive") rec.stop(); };
+    let last = performance.now(), lastT = -1, lastUi = 0, stalled = false;
     rec.start(500);
-    let raf = 0;
-    const draw = () => { ctx.drawImage(v, 0, 0, w, h); onP(Math.min(1, v.currentTime / v.duration)); raf = requestAnimationFrame(draw); };
-    v.onended = () => rec.stop();
+    timer = setInterval(() => {   // 見張り役: 8秒、動画が進まなかったら、あきらめる(画面が固まらないように)
+      if (p.cancel || stalled) { if (rec.state !== "inactive") rec.stop(); return; }
+      ctx.drawImage(v, 0, 0, w, h);
+      const now = performance.now();
+      if (v.currentTime !== lastT) { lastT = v.currentTime; last = now; } else if (now - last > 8000) stalled = true;
+      if (now - lastUi > 500) { lastUi = now; onP(Math.min(1, v.currentTime / v.duration)); }
+    }, 42);
     try { await v.play(); } catch (e) { v.muted = true; await v.play(); }   // 音が出せないときは、音なしで
-    draw();
-    await stopped;
-    cancelAnimationFrame(raf);
+    await finished;
+    if (p.cancel || stalled) throw new Error(p.cancel ? "取り消しました" : "圧縮できませんでした");
     return new Blob(chunks, { type: rec.mimeType || "video/webm" });
-  } finally { URL.revokeObjectURL(url); }
+  } finally {
+    clearInterval(timer);
+    if (rec && rec.state !== "inactive") rec.stop();
+    URL.revokeObjectURL(url);
+  }
 }
 async function addFiles(list) {
   for (const f of list) {
@@ -989,13 +1032,14 @@ async function addFiles(list) {
     try {
       if (kind === "image" && !/gif|svg/.test(f.type)) { p.blob = await shrink(f); p.type = "image/jpeg"; p.name = p.name.replace(/\.[^.]+$/, "") + ".jpg"; }
       else if (kind === "video" && f.size > 8e6) {
-        p.blob = await compressVideo(f, (x) => { p.msg = "圧縮中 " + Math.round(x * 100) + "%"; renderAttach(); });
+        p.blob = await compressVideo(f, p, (x) => { p.msg = "圧縮中 " + Math.round(x * 100) + "%"; renderAttach(); });
         p.type = p.blob.type || "video/webm";
         p.name = p.name.replace(/\.[^.]+$/, "") + (/mp4/.test(p.type) ? ".mp4" : ".webm");
       } else p.blob = f;
       if (p.blob.size > MAX_BYTES) throw new Error("大きすぎます(50MBまで)");
       p.size = p.blob.size; p.url = URL.createObjectURL(p.blob); p.busy = false;
     } catch (e) {
+      if (p.cancel) { renderAttach(); continue; }
       if (kind === "video" && f.size <= MAX_BYTES) { p.blob = f; p.type = f.type; p.size = f.size; p.url = URL.createObjectURL(f); p.busy = false; }   // 圧縮できないときは、そのまま送る
       else { pendingFiles.splice(pendingFiles.indexOf(p), 1); $("status").textContent = p.name + ": " + e.message; }
     }
@@ -1042,6 +1086,7 @@ $("favBtn").addEventListener("click", async () => {
 
 // 最後にオンラインだった時刻
 function heartbeat() {
+  loadGroups();
   if (!document.hidden) sb.from("profiles").update({ last_seen: new Date().toISOString() }).eq("name", me).then(() => {});
   const ids = [...new Set([...Object.keys(logs), ...friends, ...online])].filter((n) => n !== me);
   if (!ids.length) return;
@@ -2157,8 +2202,8 @@ $("photoIn").addEventListener("change", async (e) => {
   try {
     const bmp = await createImageBitmap(f), s = Math.min(bmp.width, bmp.height);
     const c = document.createElement("canvas");
-    c.width = c.height = 96;
-    c.getContext("2d").drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 96, 96);
+    c.width = c.height = 256;
+    c.getContext("2d").drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 256, 256);
     const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
     const path = "avatars/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
     const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
@@ -2166,6 +2211,99 @@ $("photoIn").addEventListener("change", async (e) => {
     await saveIcon(sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
     $("iconDlg").close();
   } catch (e2) { err(e2); }
+});
+
+// 相手のアイコンをタップすると、大きく表示する(もう一度タップで閉じる)
+$("peerAv").addEventListener("click", () => {
+  if (!current) return;
+  setAv($("avBig"), current);
+  $("avName").textContent = disp(current);
+  $("avDlg").showModal();
+});
+$("avDlg").addEventListener("click", () => $("avDlg").close());
+
+// ===== グループ(入っているものは、いつも一覧に出る) =====
+const groups = {};   // "g:..." → { name, members: [内部ID...] }
+const isOn = (id) => online.has(id) || !!groups[id];
+let lastRead = {};
+try { lastRead = JSON.parse(localStorage.getItem("grpread") || "{}"); } catch (e) {}
+const saveRead = () => { try { localStorage.setItem("grpread", JSON.stringify(lastRead)); } catch (e) {} };
+function unreadOf(id) {
+  const l = logs[id] || [];
+  if (groups[id]) { const t = lastRead[id] || 0; return l.filter((m) => m.from_name !== me && new Date(m.created_at).getTime() > t).length; }
+  return l.filter((m) => m.to_name === me && !m.read_at).length;
+}
+async function loadGroups() {
+  const { data, error } = await sb.rpc("group_list");
+  if (error) return;
+  for (const k of Object.keys(groups)) delete groups[k];
+  for (const g of data) {
+    groups[g.key] = { name: g.name, members: g.members };
+    nicks[g.key] = g.name; icons[g.key] = "👥";
+    if (!(g.key in lastRead)) { lastRead[g.key] = Date.now(); saveRead(); }
+  }
+  renderList(); renderHead();
+}
+let grpEdit = null;
+function openGrp(key) {
+  grpEdit = key;
+  const g = key && groups[key];
+  $("grpTitle").textContent = g ? "グループ: " + g.name : "グループを作る";
+  $("grpName").value = g ? g.name : "";
+  $("grpSave").textContent = g ? "保存" : "作る";
+  $("grpLeave").style.display = g ? "" : "none";
+  $("grpMsg").textContent = "";
+  const box = $("grpList");
+  box.textContent = "";
+  const cand = new Set([...online, ...friends, ...Object.keys(logs).filter((k) => !k.startsWith("g:")), ...(g ? g.members : [])]);
+  cand.delete(me);
+  for (const id of cand) {
+    const inG = !!(g && g.members.includes(id));
+    const lab = document.createElement("label");
+    lab.className = "gm";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.value = id; cb.checked = inG; cb.disabled = inG;
+    const av = document.createElement("span");
+    av.className = "ini"; setAv(av, id);
+    const nm = document.createElement("span");
+    nm.textContent = disp(id) + (inG ? "(メンバー)" : "");
+    lab.append(cb, av, nm);
+    box.append(lab);
+  }
+  if (!cand.size) $("grpMsg").textContent = "まだ、会話した人やフレンドがいません。先に、だれかと会話してね";
+  $("grpDlg").showModal();
+}
+$("grpOpen").addEventListener("click", () => openGrp(null));
+$("grpBtn").addEventListener("click", () => { if (current && groups[current]) openGrp(current); });
+$("grpClose").addEventListener("click", () => $("grpDlg").close());
+$("grpSave").addEventListener("click", async () => {
+  const name = $("grpName").value.trim();
+  const picked = [...$("grpList").querySelectorAll("input:checked:not(:disabled)")].map((x) => x.value);
+  if (!grpEdit) {
+    if (!name) { $("grpMsg").textContent = "グループ名を入れてね"; return; }
+    if (!picked.length) { $("grpMsg").textContent = "入れる人を、えらんでね"; return; }
+    const r = await sb.rpc("create_group", { gname: name, owner_id: me, members: picked });
+    if (r.error) { $("grpMsg").textContent = "作れませんでした: " + r.error.message; return; }
+    await loadGroups();
+    $("grpDlg").close();
+    openChat(r.data);
+  } else {
+    const gid = grpEdit.slice(2);
+    if (name && name !== groups[grpEdit].name) await sb.rpc("rename_group", { gid, gname: name });
+    if (picked.length) await sb.rpc("add_group_members", { gid, members: picked });
+    await loadGroups();
+    $("grpDlg").close();
+  }
+});
+$("grpLeave").addEventListener("click", async () => {
+  if (!grpEdit || !confirm("このグループから抜けますか?")) return;
+  const key = grpEdit;
+  const r = await sb.rpc("leave_group", { gid: key.slice(2) });
+  if (r.error) { $("grpMsg").textContent = "抜けられませんでした: " + r.error.message; return; }
+  delete logs[key]; delete groups[key];
+  if (current === key) current = null;
+  $("grpDlg").close();
+  renderList(); renderHead(); renderMsgs(true);
 });
 
 // ===== つながっている端末(1台ずつ、テスト送信 / 削除) =====

@@ -44,12 +44,18 @@
   <h1>NG Word List</h1>
   <p>左にワード、右に変換後を書く。変換後のところに、次のように書くと、動きが変わるよ。</p>
   <p>・ふつうの言葉 … ワードが、その言葉に置きかわって送られる(例: Fuck → F**k。大文字・小文字は区別しない)</p>
+  <p>・スペースや記号をはさんでも(F u c k、F.u.c.k)、全角・半角、大文字・小文字、ひらがな・カタカナの違いも、同じ言葉として見つけるよ</p>
   <p>・<b>Null</b> … 送信できない。<b>Null,理由</b> と書くと、理由が、入力欄の真上に出る(例: Null,冷笑なので送信できません)</p>
   <table>
     <thead><tr><th>ワード</th><th>変換後</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
     <tbody><tr class="add"><td colspan="3"><button id="add">＋ ここを押すと追加</button></td></tr></tbody>
   </table>
+  <div class="bar">
+    <input id="tryIn" placeholder="ためしに文を入れる(例: まじで! ああ F u ckだわ)" style="flex:1 1 260px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg);">
+    <button id="tryGo">試す</button>
+  </div>
+  <p id="tryOut"></p>
   <div class="bar">
     <button class="primary" id="save">保存</button>
     <button id="chpw">パスワードを変える</button>
@@ -106,6 +112,11 @@ $("chpw").addEventListener("click", async () => {
   try { sessionStorage.setItem("ngpw", n); } catch (e) {}
   msg("パスワードを変えました");
 });
+$("tryGo").addEventListener("click", async () => {
+  const { data, error } = await sb.rpc("ng_try", { pw, t: $("tryIn").value });
+  $("tryOut").textContent = error ? "試せませんでした: " + error.message : "→ " + data;
+});
+$("tryIn").addEventListener("keydown", (e) => { if (e.key === "Enter") $("tryGo").click(); });
 $("lock").addEventListener("click", () => { try { sessionStorage.removeItem("ngpw"); } catch (e) {} location.reload(); });
 // NG.html?id=パスワード で、パスワードを入れずに開く(開いたらすぐ、アドレスから消す)
 const qid = new URLSearchParams(location.search).get("id");

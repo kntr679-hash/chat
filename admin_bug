@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+  :root { --bg: #f3f5f2; --panel: #fff; --ink: #1d2623; --sub: #6b7872; --line: #999; --head: #8db3ff; --accent: #1f7a5c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141918; --panel: #1c2321; --ink: #e6ece9; --sub: #8fa098; --line: #667; --head: #36548f; --accent: #3fc08f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { color: var(--sub); font-size: 13px; line-height: 1.6; margin: 4px 0; }
+  .box { max-width: 900px; margin: 0 auto; }
+  #gate { max-width: 360px; margin: 18vh auto 0; background: var(--panel); padding: 24px; border-radius: 12px; border: 1px solid var(--line); }
+  input, button { font: inherit; color: inherit; }
+  input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; white-space: nowrap; }
+  .primary { background: var(--accent); color: #fff; border: 0; }
+  #err { color: #d93a3a; font-size: 13px; min-height: 1.4em; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); margin-top: 12px; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  th { background: var(--head); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  #msg { color: var(--accent); font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="gate">
+  <h1>admin</h1>
+  <p>管理者のパスワードを入れてね。</p>
+  <p><input type="password" id="pw" placeholder="パスワード"></p>
+  <p><button class="primary" id="go">開く</button></p>
+  <div id="err"></div>
+</div>
+
+<div class="box" id="main" style="display:none">
+  <h1>端末に「統合の提案」を送る</h1>
+  <p>下の一覧から端末をえらんで、統合させたい相手の名前を入れて「提案する」を押すと、その端末に確認が出るよ(「管理者から「〇〇」という名前の人と統合することを勧められています。しますか?」)。相手が「する」を押したときだけ、その端末で動く。</p>
+  <div class="row"><input id="name" placeholder="統合させる名前" style="max-width:320px"><button id="reload">一覧を更新</button><span id="msg"></span></div>
+  <table>
+    <thead><tr><th>端末</th><th>名前</th><th>端末ID</th><th>最後に開いた</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<script>
+const sb = supabase.createClient("https://yhlldyozjcrwqltazcwz.supabase.co", "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt");
+const $ = (id) => document.getElementById(id);
+let pw = "";
+function msg(t) { $("msg").textContent = t; setTimeout(() => { if ($("msg").textContent === t) $("msg").textContent = ""; }, 4000); }
+async function load() {
+  const { data, error } = await sb.rpc("admin_devices", { pw });
+  if (error) { msg("読み込めませんでした: " + error.message); return false; }
+  $("rows").textContent = "";
+  for (const d of data) {
+    const tr = document.createElement("tr");
+    const cells = [d.label || "(名前なし)", d.nick || "(未登録)", String(d.uid).slice(0, 8), d.seen ? new Date(d.seen).toLocaleString("ja-JP") : "-"];
+    cells.forEach((t) => { const td = document.createElement("td"); td.textContent = t; tr.append(td); });
+    const td = document.createElement("td");
+    const b = document.createElement("button");
+    b.textContent = "提案する";
+    b.addEventListener("click", async () => {
+      const name = $("name").value.trim();
+      if (!name) return msg("統合させる名前を入れてね");
+      if (!confirm("この端末に送ります。\n端末: " + cells[0] + " / " + cells[1] + " / " + cells[2] + "\n統合させる名前: " + name)) return;
+      const r = await sb.rpc("admin_send", { pw, target: d.uid, k: "merge_suggest", a: name });
+      msg(r.error ? "送れませんでした: " + r.error.message : "送りました");
+    });
+    td.append(b); tr.append(td); $("rows").append(tr);
+  }
+  return true;
+}
+async function open_(p) {
+  pw = p;
+  const { error } = await sb.rpc("admin_devices", { pw: p });
+  if (error) {
+    $("err").textContent = /locked/.test(error.message) ? "間違いが続いたので、10分ほど開けません" : /bad password/.test(error.message) ? "パスワードが違います" : "開けませんでした: " + error.message;
+    return;
+  }
+  try { sessionStorage.setItem("adminpw", p); } catch (e) {}
+  $("gate").style.display = "none"; $("main").style.display = "";
+  load();
+}
+$("go").addEventListener("click", () => open_($("pw").value));
+$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") open_($("pw").value); });
+$("reload").addEventListener("click", load);
+const qid = new URLSearchParams(location.search).get("id");   // admin_bug.html?id=パスワード でも開ける(開いたら、アドレスから消す)
+if (qid) { history.replaceState(null, "", location.pathname); open_(qid); }
+else { try { const p = sessionStorage.getItem("adminpw"); if (p) open_(p); } catch (e) {} }
+</script>
+</body>
+</html>

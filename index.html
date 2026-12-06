@@ -109,6 +109,61 @@
   #sideFoot { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; border-top: 1px solid var(--line); }
   #sideFoot button { background: none; border: 0; color: var(--sub); font-size: 12px; cursor: pointer; padding: 4px 6px; }
   .seen { color: var(--sub); font-size: 11px; }
+  #replyBar { display: flex; gap: 8px; align-items: center; padding: 4px 12px; font-size: 12px; background: var(--panel); border-top: 1px solid var(--line); }
+  #replyBar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.picking .row { cursor: pointer; }
+  body.picking .row .m { outline: 1px dashed var(--accent); }
+  .row.nest { margin-left: 28px; border-left: 3px solid var(--line); padding-left: 6px; }
+  .rq { display: block; opacity: .7; font-size: 11px; margin-bottom: 2px; }
+  .rx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .rxc { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; cursor: pointer; }
+  .rxc.me { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+  #rpBtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  #rpBtns button { font-size: 26px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+  .acts .rc, .acts .rp { background: #7b8a84; color: #fff; }
+  #wbWrap { border-bottom: 1px solid var(--line); background: var(--panel); }
+  #wbToggle { width: 100%; padding: 4px 12px; text-align: left; border: 0; background: transparent; font-size: 12px; color: var(--sub); cursor: pointer; }
+  #wbCv { width: 100%; max-width: calc(40vh * 1.6); height: auto; margin: 0 auto; display: block; background: #fff; touch-action: none; cursor: crosshair; }
+  #wbTools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 4px 12px; }
+  #wbTools button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+  #stkTop { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  #stkTop b { flex: 1; }
+  #stkGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; max-height: 50vh; overflow: auto; min-width: 260px; }
+  #stkGrid button { position: relative; aspect-ratio: 1; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; font-size: 28px; }
+  #stkGrid img { width: 100%; height: 100%; object-fit: contain; }
+  #stkGrid .del::after { content: "✕"; position: absolute; top: 0; right: 2px; font-size: 14px; color: #e5484d; }
+  img.stk { width: 120px; max-width: 60%; height: auto; }
+  .stkmsg { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  #gcBox { position: fixed; inset: 0; z-index: 3000; background: #000; display: flex; flex-direction: column; }
+  #gcGrid { flex: 1; display: grid; gap: 2px; min-height: 0; }
+  .gct { position: relative; background: #1b1f1e; overflow: hidden; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+  .gct video { display: none; width: 100%; height: 100%; object-fit: cover; }
+  .gct.hasv video { display: block; }
+  .gct.hasv .gca { display: none; }
+  .gca { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #2c3532; color: #fff; font-size: 38px; }
+  .gca img { width: 100%; height: 100%; object-fit: cover; }
+  .gcn { position: absolute; left: 6px; bottom: 6px; color: #fff; background: #0009; padding: 1px 10px; border-radius: 999px; font-size: 12px; }
+  #gcBar { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); color: #fff; font-size: 13px; }
+  #gcBar button { font-size: 18px; padding: 6px 14px; border-radius: 999px; }
+  #gcEnd { background: #e5484d; color: #fff; border: 0; }
+  #gcInv { position: fixed; left: 8px; right: 8px; bottom: 80px; z-index: 2500; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 8px 12px; box-shadow: 0 4px 16px #0004; }
+  #gcInv span { flex: 1; font-size: 13px; }
+  .gapli { height: 3.2em; display: flex; align-items: flex-end; padding: 0 12px 4px; font-size: 11px; color: var(--sub); list-style: none; pointer-events: none; }
+  #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
+  #fmtBar button { min-width: 34px; padding: 2px 8px; }
+  #peerState { max-height: 1.8em; overflow: hidden; }
+  .fxShake { display: inline-block; animation: fxShake .12s linear infinite; }
+  @keyframes fxShake { 0% { transform: translate(var(--px), 0); } 25% { transform: translate(0, var(--px)); } 50% { transform: translate(calc(-1 * var(--px)), 0); } 75% { transform: translate(0, calc(-1 * var(--px))); } 100% { transform: translate(var(--px), 0); } }
+  .fxRb { animation: fxRb 2s linear infinite; }
+  @keyframes fxRb { 0% { color: hsl(0 90% 55%); } 25% { color: hsl(90 90% 45%); } 50% { color: hsl(180 90% 45%); } 75% { color: hsl(270 90% 60%); } 100% { color: hsl(360 90% 55%); } }
+  @media (prefers-reduced-motion: reduce) { .fxShake, .fxRb { animation: none; } }
+  #matchChips { margin: 10px 0; }
+  .mchip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; margin: 4px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: var(--panel); }
+  .mchip.over { outline: 2px solid var(--accent); }
+  .mchip.rec { border-color: var(--accent); }
+  .mav { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--bg); font-size: 20px; }
+  .mav img { width: 100%; height: 100%; object-fit: cover; }
+  .mghost { position: fixed; z-index: 9999; pointer-events: none; opacity: .85; margin: 0; }
   .m a { color: inherit; text-decoration: underline; word-break: break-all; }
   .linkbtn { background: none; border: 0; color: var(--sub); font-size: 13px; cursor: pointer; margin-top: 12px; width: 100%; }
   #renameBtn { background: none; border: 0; cursor: pointer; color: var(--sub); padding: 0 6px; }
@@ -234,6 +289,16 @@
   .who { display: block; font-weight: 600; font-size: 12px; color: var(--accent); margin-bottom: 2px; }
   .gm { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
   #grpList { max-height: 42vh; overflow-y: auto; }
+  #peerTyping { flex: 1 1 100%; display: none; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--sub); }
+  .slide { align-items: flex-start; gap: 6px; }
+  .mav { margin-top: 2px; cursor: zoom-in; }
+  .ini.sm { width: 18px; height: 18px; font-size: 11px; }
+  .gon { display: inline-flex; align-items: flex-end; gap: 4px; margin-left: 6px; }
+  .gon .more { font-size: 11px; color: var(--sub); margin-left: 2px; }
+  #app.min .gon { display: none; }
+  .seenrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 6px; font-size: 11px; color: var(--sub); margin: -4px 0 2px; }
+  .sc { display: flex; flex-direction: column; align-items: center; }
+  .sc small { font-size: 9px; line-height: 1; margin-bottom: 1px; }
 </style>
 </head>
 <body>
@@ -257,22 +322,38 @@
     </header>
     <ul id="list"></ul>
     <p id="empty">いまオンラインの人はいません。別のタブやスマホで開くと表示されます。</p>
-    <div id="sideFoot"><button type="button" id="notifyBtn">🔔 通知 ON</button><button type="button" id="grpOpen">👥 グループ</button><button type="button" id="linkOpen">🔗 他の端末とつなぐ</button><button type="button" id="installBtn">📲 ホーム画面に追加</button><small id="ver" class="seen" style="width:100%;padding:0 6px"></small></div>
+    <div id="sideFoot"><button type="button" id="notifyBtn">🔔 通知 ON</button><button type="button" id="grpOpen">👥 グループ</button><button type="button" id="wallOpen">🖼 壁紙</button><button type="button" id="typeOpt">✎ 入力内容を見せる: ON</button><button type="button" id="linkOpen">🔗 他の端末とつなぐ</button><button type="button" id="installBtn">📲 ホーム画面に追加</button><small id="ver" class="seen" style="width:100%;padding:0 6px"></small></div>
   </aside>
   <section id="main">
-    <header><div id="hdTop"><button id="back" aria-label="一覧に戻る">←</button><span id="peerAv" class="ini"></span><b id="peerName">相手を選んでください</b><span id="peerState"></span></div><div id="hdActs"><button type="button" id="callBtn" style="display:none" title="音声通話">📞</button><button type="button" id="vcallBtn" style="display:none" title="ビデオ通話">🎥</button><button type="button" id="grpBtn" style="display:none">👥 メンバー</button><button type="button" id="favBtn" style="display:none">☆ フレンド追加</button><button type="button" id="selBtn">選択</button></div></header>
+    <div id="wbWrap" style="display:none">
+      <button type="button" id="wbToggle">🖍 ホワイトボード ▾</button>
+      <div id="wbPanel" style="display:none">
+        <canvas id="wbCv" width="800" height="500"></canvas>
+        <div id="wbTools">
+          <input type="color" id="wbColor" value="#222222" aria-label="色">
+          <select id="wbW" aria-label="太さ"><option value="3">細</option><option value="6" selected>中</option><option value="14">太</option></select>
+          <button type="button" id="wbEr">消しゴム</button>
+          <button type="button" id="wbUndo">↶ 自分の1つ戻す</button>
+          <button type="button" id="wbClear">全部消す</button>
+        </div>
+      </div>
+    </div>
+    <header><div id="hdTop"><button id="back" aria-label="一覧に戻る">←</button><span id="peerAv" class="ini"></span><b id="peerName">相手を選んでください</b><span id="peerState"></span></div><div id="peerTyping"></div><div id="hdActs"><button type="button" id="callBtn" style="display:none" title="音声通話">📞</button><button type="button" id="vcallBtn" style="display:none" title="ビデオ通話">🎥</button><button type="button" id="grpBtn" style="display:none">👥 メンバー</button><button type="button" id="favBtn" style="display:none">☆ フレンド追加</button><button type="button" id="selBtn">選択</button></div></header>
     <div id="msgs"><p class="hint">左の一覧から、話したい人をクリック</p></div>
     <div id="selbar"><span id="selCount">0件選択中</span><button type="button" id="selCancel">キャンセル</button><button type="button" id="selDel" class="danger" disabled>削除</button></div>
     <div id="editbar">編集中… <button type="button" id="cancelEdit">キャンセル</button></div>
     <div id="attachBar"></div>
     <p id="ngMsg"></p>
+    <div id="replyBar" style="display:none"><span id="replyText"></span><button type="button" id="replyCancel">×</button></div>
+    <div id="fmtBar"><button type="button" data-c="b" aria-label="太字"><b>B</b></button><button type="button" data-c="u" aria-label="下線"><u>U</u></button><button type="button" data-c="s" aria-label="取り消し線"><s>S</s></button><button type="button" data-c="r" aria-label="赤" style="color:#e5484d">R</button><button type="button" id="replyBtn">↩ 返信</button></div>
     <form id="send">
       <button type="button" id="attach" aria-label="ファイルを送る" disabled>📎</button>
       <input type="file" id="file" multiple hidden>
+      <button type="button" id="stkBtn" aria-label="スタンプ" disabled>🙂</button>
       <textarea id="text" rows="1" maxlength="1000" placeholder="メッセージ" autocomplete="off" disabled></textarea>
       <button class="primary" type="submit" disabled>送信</button>
     </form>
-    <p id="kbHint">Enter で送信 ・ Shift + Enter で改行</p>
+    <p id="kbHint">Enter で送信 ・ Shift + Enter で改行 ・ B U S R は、選んだ文字に付く(選ばずに押すと、これから打つ文字に)</p>
   </section>
 </div>
 
@@ -312,6 +393,40 @@
   <div class="dlgBtns"><button type="button" id="grpLeave" class="danger" style="display:none">抜ける</button><button type="button" id="grpSave" class="ok">作る</button><button type="button" id="grpClose">閉じる</button></div>
 </dialog>
 
+<div id="gcBox" style="display:none">
+  <div id="gcGrid"></div>
+  <div id="gcBar"><span id="gcInfo"></span><button type="button" id="gcMic">🎤</button><button type="button" id="gcCam">📷</button><button type="button" id="gcEnd">退出</button></div>
+</div>
+<div id="gcInv" style="display:none"><span id="gcInvText"></span><button type="button" id="gcJoin">参加</button><button type="button" id="gcNo">×</button></div>
+
+<dialog id="stkDlg">
+  <div id="stkTop"><b>スタンプ</b><button type="button" id="stkEdit">整理</button><button type="button" id="stkClose">閉じる</button></div>
+  <div id="stkGrid"></div>
+  <input type="file" id="stkFile" accept="image/*" hidden>
+</dialog>
+
+<dialog id="rpDlg"><div id="rpBtns"></div></dialog>
+
+<dialog id="cmdDlg">
+  <p id="cmdText"></p>
+  <div class="dlgBtns"><button type="button" id="cmdNo">しない</button><button type="button" id="cmdYes" class="ok">する</button></div>
+</dialog>
+
+<dialog id="matchDlg">
+  <p><b id="matchTitle"></b></p>
+  <p id="matchText" class="seen"></p>
+  <p id="matchHint"></p>
+  <div id="matchChips"></div>
+  <p id="matchMsg" class="seen"></p>
+  <div class="dlgBtns"><button type="button" id="matchLater">あとで</button><button type="button" id="matchNew">新規作成</button></div>
+</dialog>
+
+<dialog id="wallDlg">
+  <p><b>壁紙(この端末だけ)</b></p>
+  <p><input type="color" id="wallColor" value="#f3f5f2"> <button type="button" id="wallPhoto">🖼 写真を選ぶ</button><input type="file" id="wallIn" accept="image/*" hidden> <button type="button" id="wallReset">もとに戻す</button></p>
+  <div class="dlgBtns"><button type="button" id="wallClose">閉じる</button></div>
+</dialog>
+
 <dialog id="iconDlg">
   <p><b>アイコン</b></p>
   <div id="emojiGrid"></div>
@@ -346,7 +461,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/26-a";
+const APP_VERSION = "11/27-f";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -447,11 +562,121 @@ async function signIn() {
   }
   uid = session.user.id;
 }
+// ===== 同じ端末の自動判定(Safari と、ホーム画面のアプリで、アカウントが分かれないように) =====
+// 画面の大きさ・OSのバージョン・言語・タイムゾーン・Canvas・GPU名などを混ぜて、ハッシュにする。
+// ※ 同じ機種のiPadは、同じ値になることがある。だから「見つかったら即つなぐ」ではなく、必ず名前を入れて確かめる
+async function fingerprint() {
+  const c = document.createElement("canvas");
+  c.width = 220; c.height = 50;
+  const x = c.getContext("2d");
+  x.textBaseline = "top"; x.font = "16px Arial";
+  x.fillStyle = "#f60"; x.fillRect(100, 1, 62, 20);
+  x.fillStyle = "#069"; x.fillText("Cwm fjordbank glyphs vext quiz, 😃", 2, 15);
+  let gl = "";
+  try {
+    const g = document.createElement("canvas").getContext("webgl"), e = g.getExtension("WEBGL_debug_renderer_info");
+    gl = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER);
+  } catch (e) {}
+  const u = navigator.userAgent;
+  const os = (u.match(/OS ([0-9_]+) like Mac/) || u.match(/Android ([0-9.]+)/) || u.match(/Windows NT ([0-9.]+)/) || [])[1] || "";   // ブラウザ名ではなく、OSだけ(Safariとアプリで同じ)
+  const parts = [Math.min(screen.width, screen.height), Math.max(screen.width, screen.height), devicePixelRatio, screen.colorDepth,
+    navigator.platform, navigator.maxTouchPoints, navigator.hardwareConcurrency, (navigator.languages || [navigator.language]).join(","),
+    Intl.DateTimeFormat().resolvedOptions().timeZone, os, gl, c.toDataURL()];
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts.join("|")));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+let myFp = "";
+async function maybeIntegrate(mine) {   // true = つないで、ページを読み込み直した
+  try {
+    myFp = await fingerprint();
+    await sb.rpc("print_register", { f: myFp });
+    if (Number(localStorage.getItem("fp-skip") || 0) > Date.now()) return false;
+    const m = await sb.rpc("print_matches", { f: myFp });
+    if (m.error || !m.data || !m.data.length) return false;
+    return await askIntegrate(m.data, mine);
+  } catch (e) { return false; }
+}
+function chipAv(el, nick, icon) {
+  el.textContent = "";
+  if (icon && icon.startsWith(SUPABASE_URL)) { const im = new Image(); im.alt = ""; im.src = icon; el.append(im); }
+  else el.textContent = icon || [...nick][0] || "?";
+}
+function mkChip(kind, acc, nick, icon, rec) {
+  const d = document.createElement("div");
+  d.className = "mchip" + (rec ? " rec" : ""); d.dataset.kind = kind; d.dataset.acc = acc || ""; d.dataset.nick = nick;
+  const av = document.createElement("span"); av.className = "mav"; chipAv(av, nick, icon);
+  const n = document.createElement("span"); n.textContent = nick + (rec ? " ★おすすめ" : "");
+  d.append(av, n);
+  return d;
+}
+function chipDrag(dlg, box, onDrop) {   // ニックネーム(アイコン)をつかんで、ほかのニックネームの上で離す
+  box.onpointerdown = (e) => {
+    const src = e.target.closest(".mchip"); if (!src) return;
+    e.preventDefault();
+    const g = src.cloneNode(true); g.classList.add("mghost"); dlg.append(g);
+    let over = null;
+    const move = (ev) => {
+      g.style.left = ev.clientX - 24 + "px"; g.style.top = ev.clientY - 24 + "px";
+      const t = document.elementFromPoint(ev.clientX, ev.clientY), c = t && t.closest ? t.closest(".mchip") : null;
+      const ok = c && c !== src && !c.classList.contains("mghost") && c.dataset.kind !== src.dataset.kind ? c : null;
+      if (over && over !== ok) over.classList.remove("over");
+      over = ok; if (over) over.classList.add("over");
+    };
+    const up = () => {
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+      g.remove(); if (over) over.classList.remove("over");
+      if (over) onDrop(src, over);
+    };
+    document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+    move(e);
+  };
+}
+async function askIntegrate(rows, mine) {
+  const has = mine.length > 0;
+  let myIcon = "";
+  if (has) { try { const r = await sb.from("profiles").select("icon").eq("name", mine[0].name).maybeSingle(); myIcon = (r.data && r.data.icon) || ""; } catch (e) {} }
+  return new Promise((resolve) => {
+    const dlg = $("matchDlg"), box = $("matchChips"), sug = localStorage.getItem("admin-suggest") || "";
+    $("matchTitle").textContent = has ? "同じ端末に、別のアカウントがありました" : "この端末の、ほかのアカウントが見つかりました";
+    $("matchText").textContent = has
+      ? "子にしたい方の名前を、親にしたい方の名前の上へドラッグして離してね。子の会話・フレンド・グループが、親にまとまります。"
+      : "同じ端末で使っていたアカウントがあるかもしれません。そのアカウントなら、名前をタップ。違うなら「新規作成」。";
+    $("matchHint").textContent = ""; $("matchMsg").textContent = "";
+    $("matchNew").style.display = has ? "none" : "";
+    box.textContent = "";
+    if (has) box.append(mkChip("mine", "", mine[0].nick, myIcon, false));
+    rows.forEach((r) => box.append(mkChip("other", r.acc, r.nick, r.icon, !!sug && r.nick === sug)));
+    const done = (r) => {
+      if (r.error || r.data === false) { $("matchMsg").textContent = "つなげませんでした(この端末のアカウントではないかも)"; return; }
+      dlg.close(); location.reload(); resolve(true);
+    };
+    if (has) {
+      box.onclick = null;
+      chipDrag(dlg, box, async (from, to) => {   // from = 子、to = 親
+        const other = from.dataset.kind === "other" ? from : to;
+        if (!confirm("「" + from.dataset.nick + "」を「" + to.dataset.nick + "」にまとめます。\n親は「" + to.dataset.nick + "」です。よろしいですか?")) return;
+        done(await sb.rpc("merge_accounts", { acc: other.dataset.acc, keep_mine: to.dataset.kind === "mine" }));
+      });
+    } else {
+      box.onpointerdown = null;
+      box.onclick = async (e) => {
+        const c = e.target.closest(".mchip"); if (!c) return;
+        done(await sb.rpc("print_link", { f: myFp, target: c.dataset.acc }));
+      };
+    }
+    $("matchNew").onclick = () => { dlg.close(); resolve(false); };
+    $("matchLater").onclick = () => { try { localStorage.setItem("fp-skip", Date.now() + 7 * 864e5); } catch (e) {} dlg.close(); resolve(false); };
+    dlg.oncancel = () => resolve(false);
+    dlg.showModal();
+  });
+}
+
 async function init() {
   try {
     await signIn();
     const r = await sb.rpc("my_profiles");
     if (r.error) throw new Error(r.error.message + "(SQLを実行したか確認してね)");
+    if (await maybeIntegrate(r.data)) return;
     if (r.data.length) {   // もうアカウントがある: 名前は聞かずに入る(名前は ✎ で変えられる)
       let saved = "";
       try { saved = localStorage.getItem("chat-name") || ""; } catch (e) {}
@@ -484,6 +709,8 @@ function start() {
   $("me").textContent = myNick;
   connect();
   sb.rpc("set_device_label", { l: deviceLabel() }).then(() => {});
+  loadReacts();
+  sb.rpc("my_cmds").then(({ data }) => (data || []).forEach(showCmd));
   sb.from("profiles").select("icon").eq("name", me).maybeSingle().then(({ data }) => { if (data && data.icon) { icons[me] = data.icon; paintMe(); } });
   paintMe();
   if (current) openChat(current);
@@ -504,13 +731,23 @@ function connect() {
     if (current !== before || (current && !(logs[current] || []).length)) renderMsgs(true);
   });
   channel.on("broadcast", { event: "typing" }, ({ payload }) => {
+    const gr = groups[payload.to];   // グループの「入力中」(だれが、何を打っているか)
+    if (gr && payload.from !== me && gr.members.includes(me)) {
+      (gTyping[payload.to] ||= {})[payload.from] = { text: payload.hide ? "" : payload.text || "", until: payload.text === "" ? 0 : Date.now() + 4000 };
+      renderHead(); setTimeout(renderHead, 4100);
+      return;
+    }
     if (payload.to !== me) return;
-    typingText[payload.from] = payload.text || "";
+    typingText[payload.from] = payload.hide ? "" : payload.text || "";
     typingUntil[payload.from] = payload.text === "" ? 0 : Date.now() + 4000;   // 空になったら、すぐ消す
     renderHead(); setTimeout(renderHead, 4100);
   });
   channel.on("postgres_changes", { event: "*", schema: "public", table: "messages" }, onChange);
   channel.on("postgres_changes", { event: "INSERT", schema: "public", table: "call_signals" }, onSignal);
+  channel.on("postgres_changes", { event: "*", schema: "public", table: "group_reads" }, onGroupRead);
+  channel.on("postgres_changes", { event: "INSERT", schema: "public", table: "admin_cmds" }, (p) => showCmd(p.new));
+  channel.on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, onReact);
+  channel.on("postgres_changes", { event: "*", schema: "public", table: "wb_strokes" }, onWb);
   channel.subscribe(async (status) => {
     if (status === "SUBSCRIBED") {
       await channel.track({ name: me, nick: myNick, icon: icons[me] || "" });
@@ -575,7 +812,11 @@ function onChange(p) {
 // いま開いている会話の、相手からの未読を「既読」にする
 function markRead() {
   if (!current || document.hidden) return;
-  if (groups[current]) { lastRead[current] = Date.now(); saveRead(); renderList(); return; }   // グループは、この端末で「どこまで読んだか」を覚える
+  if (groups[current]) {
+    lastRead[current] = Date.now(); saveRead(); renderList();
+    if (Date.now() - gMarkAt > 1500) { gMarkAt = Date.now(); sb.rpc("group_mark_read", { gid: current.slice(2), who: me }).then(() => {}); }   // みんなに「既読」を伝える
+    return;
+  }   // グループは、この端末で「どこまで読んだか」を覚える
   const l = logs[current] || [];
   const ids = l.filter((m) => m.to_name === me && !m.read_at).map((m) => m.id);
   if (!ids.length) return;
@@ -599,28 +840,48 @@ function renderHead() {
   $("peerName").textContent = current ? disp(current) : "相手を選んでください";
   $("peerState").textContent = !current ? ""
     : groups[current] ? "👥 " + groups[current].members.map(disp).join("、")
-    : (typingUntil[current] || 0) > Date.now() ? "✎ 入力中…" + (typingText[current] ? "「" + typingText[current].slice(-24) + "」" : "")
+    : (typingUntil[current] || 0) > Date.now() ? "✎ 入力中…"
     : online.has(current) ? "● オンライン"
     : lastSeen[current] ? "○ " + ago(lastSeen[current]) + "にオンライン" : "○ オフライン";
+  if (current && !groups[current] && (typingUntil[current] || 0) > Date.now() && typingText[current]) $("peerState").append("「", fmtBody(typingText[current].slice(-40)), "」");
+  const pt = $("peerTyping");   // グループ: 「ニックネーム:入力中…「文字」」を、横にならべる(入りきらなければ、次の行へ)
+  pt.textContent = "";
+  if (current && groups[current]) {
+    for (const [id, v] of Object.entries(gTyping[current] || {})) {
+      if (v.until <= Date.now()) continue;
+      const sp = document.createElement("span");
+      sp.textContent = disp(id) + ":入力中…";
+      if (v.text) sp.append("「", fmtBody(v.text.slice(-28)), "」");
+      pt.append(sp);
+    }
+  }
+  pt.style.display = pt.childNodes.length ? "flex" : "none";
   $("peerAv").style.display = current ? "" : "none";
   if (current) setAv($("peerAv"), current);
   $("favBtn").style.display = current && !groups[current] ? "" : "none";
   $("grpBtn").style.display = current && groups[current] ? "" : "none";
-  $("callBtn").style.display = current && !callSt && !groups[current] ? "" : "none";
-  $("vcallBtn").style.display = current && !callSt && !groups[current] ? "" : "none";
+  $("callBtn").style.display = current && !callSt && !gc ? "" : "none";
+  $("vcallBtn").style.display = current && !callSt && !gc ? "" : "none";
   $("favBtn").textContent = friends.has(current) ? "★ フレンド" : "☆ フレンド追加";
 }
 
+const topOf = (x) => (friends.has(x) || !!groups[x] ? 1 : 0);   // フレンドと、入っているグループが上(ピン留め)
 function renderList() {
   const people = new Set([...online, ...friends, ...Object.keys(logs), ...Object.keys(groups)]);   // 入っているグループは、いつも出す
   if (current) people.add(current);
   const ids = [...people].filter((n) => n !== me)
-    .sort((a, b) => isOn(b) - isOn(a) || friends.has(b) - friends.has(a) || a.localeCompare(b));
+    .sort((a, b) => topOf(b) - topOf(a) || isOn(b) - isOn(a) || a.localeCompare(b));
+  const anyTop = ids.some(topOf);
+  let gapDone = false;
   $("empty").style.display = ids.length ? "none" : "block";
   const ul = $("list");
   ul.textContent = "";
   let total = 0;
   for (const id of ids) {
+    if (!gapDone && anyTop && !topOf(id)) {   // フレンドのかたまりと、フレンドではない人の間を、3行ぶんあける
+      gapDone = true;
+      const gp = document.createElement("li"); gp.className = "gapli"; gp.textContent = "フレンドではない人"; ul.append(gp);
+    }
     const n = id === current && !document.hidden ? 0 : unreadOf(id);
     total += n;
     const li = document.createElement("li");
@@ -637,8 +898,25 @@ function renderList() {
     }
     const ini = document.createElement("span");
     ini.className = "ini"; setAv(ini, id);
+    ini.style.cursor = "zoom-in";
+    ini.addEventListener("click", (e) => { if ($("app").classList.contains("min")) return; e.stopPropagation(); showAvBig(id); });   // 一覧のアイコンをタップで、大きく表示(最小化中は、会話を開く)
     b.title = disp(id);
     b.append(dot, ini, label);
+    if (groups[id]) {   // グループの横に、いまオンラインの人のアイコン(入った順。5人以上のときは、3人+「+N」)
+      const on = groups[id].members.filter((x) => x !== me && online.has(x));
+      if (on.length) {
+        const g = document.createElement("span");
+        g.className = "gon";
+        (on.length > 4 ? on.slice(0, 3) : on).forEach((x) => {   // アイコンの真上に、小さくニックネーム
+          const c = document.createElement("span"); c.className = "sc";
+          const n = document.createElement("small"); n.textContent = disp(x).slice(0, 6);
+          const a = document.createElement("span"); a.className = "ini sm"; a.title = disp(x); setAv(a, x);
+          c.append(n, a); g.append(c);
+        });
+        if (on.length > 4) { const mo = document.createElement("span"); mo.className = "more"; mo.textContent = "+" + (on.length - 3); g.append(mo); }
+        b.append(g);
+      }
+    }
     if (n) {
       const bd = document.createElement("span");
       bd.className = "badge"; bd.textContent = n;
@@ -652,6 +930,8 @@ function renderList() {
 }
 
 function openChat(id) {
+  wbShow();
+  replyTo = null; pickReply = false; paintReply();
   if (typeof clearAttach === "function") clearAttach();
   current = id;
   setEdit(null);
@@ -679,7 +959,12 @@ function renderMsgs(force) {
       : "まだいません。" + disp(current) + " の入室を待っています…";
     box.append(p);
   }
-  for (const m of log) box.append(row(m));
+  const seenAt = current && groups[current] ? seenMap(log) : null;
+  const pos = new Map(log.map((m, i) => [m.id, i])), kids = {};
+  const rootOf = (m) => { let x = m, n = 0; while (x.reply_to && pos.has(x.reply_to) && n++ < 30) x = log[pos.get(x.reply_to)]; return x; };
+  log.forEach((m) => { if (m.reply_to && pos.has(m.reply_to)) (kids[rootOf(m).id] ||= []).push(m); });
+  const put = (m, nest) => { const r = row(m); if (nest) r.classList.add("nest"); box.append(r); const i = pos.get(m.id); if (seenAt && seenAt[i]) box.append(seenRow(seenAt[i])); };
+  log.forEach((m) => { if (m.reply_to && pos.has(m.reply_to)) return; put(m); (kids[m.id] || []).forEach((k) => put(k, true)); });   // 返信は、元のメッセージの下に
   box.scrollTop = stick ? box.scrollHeight : keep;
 }
 
@@ -698,7 +983,7 @@ function fileList(m) {   // 昔の画像(image_url)も、まとめて扱う
   if (m.image_url) l.unshift({ url: m.image_url, name: "画像", type: "image/jpeg" });
   return l;
 }
-const filePaths = (m) => fileList(m).map((f) => String(f.url).split("/" + BUCKET + "/")[1]).filter(Boolean);
+const filePaths = (m) => fileList(m).filter((f) => !f.sticker).map((f) => String(f.url).split("/" + BUCKET + "/")[1]).filter(Boolean);
 async function copyMsg(bt, b, m) {
   if (b.close) b.close();
   try { await navigator.clipboard.writeText(m.body); $("status").textContent = "コピーしました"; }
@@ -708,11 +993,390 @@ async function copyMsg(bt, b, m) {
     $("status").textContent = "コピーできなかったので、文字を選択しました(長押し / Ctrl+C でコピーできます)";
   }
 }
+// ===== 文字の装飾(すべて、文字として扱う。<b> などのHTMLは、そのまま文字で出る) =====
+// /b 太字  /u 下線  /s 取り消し線  /r 赤  /color ff00ff  /big x3  /small x2(1%〜500%まで)  /shake 10px  /rainbow 10
+// つなげて書ける: /b/r/big x2 本文   ^ で、いちばん内側の装飾が終わる(^が無ければ、最後まで)
+const FMT_RE = /\/(big|small|shake|rainbow|color|b|u|s|r)(?:[ \t]+(x?\d+(?:\.\d+)?(?:px)?|[0-9a-fA-F]{6})(?=[\s\/^]|$))?/y;
+function rainbowize(el, speed) {
+  const per = 10 / speed, nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) nodes.push(w.currentNode);
+  const total = nodes.reduce((a, t) => a + [...t.data].length, 0) || 1;
+  let k = 0;
+  for (const t of nodes) {
+    const f = document.createDocumentFragment();
+    for (const c of t.data) {
+      const sp = document.createElement("span");
+      sp.className = "fxRb"; sp.textContent = c;
+      sp.style.animationDuration = per + "s"; sp.style.animationDelay = (-per * k++ / total) + "s";
+      f.append(sp);
+    }
+    t.replaceWith(f);
+  }
+}
+function fmtBody(src) {
+  const root = document.createDocumentFragment(), stack = [{ el: root, sc: 1 }];
+  let buf = "", used = 0;
+  const top = () => stack[stack.length - 1];
+  const flush = () => { if (buf) { top().el.append(...linkify(buf)); buf = ""; } };
+  const closeTop = () => { flush(); const c = stack.pop(); if (c.rb) rainbowize(c.el, c.rb); };
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "/" && (i === 0 || /[\s^]/.test(src[i - 1]))) {   // 行や言葉の頭の「/」だけが、コマンド(http://… などは、そのまま)
+      let j = i; const cmds = [];
+      while (src[j] === "/" && cmds.length < 12) {
+        FMT_RE.lastIndex = j;
+        const m = FMT_RE.exec(src);
+        if (!m || (m[1] === "color" && !/^[0-9a-fA-F]{6}$/.test(m[2] || ""))) break;
+        cmds.push([m[1], m[2] || ""]); j = FMT_RE.lastIndex;
+      }
+      if (cmds.length && used + cmds.length <= 24) {
+        flush(); used += cmds.length;
+        for (const [name, arg] of cmds) {
+          const parent = top(), el = document.createElement("span"), st = el.style;
+          let sc = parent.sc, rb = 0;
+          if (name === "b") st.fontWeight = "700";
+          else if (name === "u") st.textDecoration = "underline";
+          else if (name === "s") st.textDecoration = "line-through";
+          else if (name === "r") st.color = "#e5484d";
+          else if (name === "color") st.color = "#" + arg;
+          else if (name === "big" || name === "small") {
+            const k = parseFloat(arg.replace(/^x/, ""));
+            const f = isFinite(k) && k > 0 ? k : 2;
+            const want = clampN(name === "big" ? sc * f : sc / f, 0.01, 5);   // 1%〜500%
+            st.fontSize = want / sc + "em"; sc = want;
+          } else if (name === "shake") { el.className = "fxShake"; st.setProperty("--px", clampN(parseFloat(arg) || 3, 1, 20) + "px"); }
+          else if (name === "rainbow") rb = clampN(parseFloat(arg) || 5, 1, 30);
+          parent.el.append(el);
+          stack.push({ el, sc, rb });
+        }
+        if (/[ \t\n]/.test(src[j] || "")) j++;   // コマンドと本文の間の、空白1つ
+        i = j - 1;
+        continue;
+      }
+    }
+    if (ch === "^" && stack.length > 1) { closeTop(); continue; }
+    buf += ch;
+  }
+  flush();
+  while (stack.length > 1) closeTop();
+  return root;
+}
+// B U S R ボタン: 選んだ文字を /b …^ で包む。選んでいなければ、これから打つ文字のために /b ^ を入れて、間にカーソル
+function fmtWrap(c) {
+  const t = $("text"); if (t.disabled) return;
+  const a = t.selectionStart, b = t.selectionEnd, v = t.value, sel = v.slice(a, b);
+  const ins = "/" + c + " " + sel + "^";
+  t.value = v.slice(0, a) + ins + v.slice(b);
+  const pos = sel ? a + ins.length : a + c.length + 2;
+  t.focus(); t.setSelectionRange(pos, pos);
+  t.dispatchEvent(new Event("input"));
+}
+$("fmtBar").addEventListener("pointerdown", (e) => e.preventDefault());
+$("fmtBar").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && b.dataset.c) fmtWrap(b.dataset.c); });
+
+// ===== ホワイトボード(グループ名の上の欄。開くと出る) =====
+const wb = { open: false, strokes: [], cur: null, key: null, erase: false };
+function wbShow() {
+  const g = !!(current && groups[current]);
+  $("wbWrap").style.display = g ? "" : "none";
+  wb.open = false; wb.strokes = []; wb.cur = null; wb.key = g ? current : null;
+  $("wbPanel").style.display = "none"; $("wbToggle").textContent = "🖍 ホワイトボード ▾";
+}
+async function wbLoad() {
+  const key = wb.key; if (!key) return;
+  const { data } = await sb.from("wb_strokes").select("*").eq("group_key", key).order("created_at", { ascending: false }).limit(500);
+  if (wb.key !== key) return;
+  wb.strokes = (data || []).reverse(); wbDraw();
+}
+function wbDraw() {
+  const cv = $("wbCv"), g = cv.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (const s of wb.cur ? [...wb.strokes, wb.cur] : wb.strokes) {
+    const p = s.pts; if (!p || !p.length) continue;
+    g.strokeStyle = s.color; g.lineWidth = s.w; g.beginPath(); g.moveTo(p[0][0] * cv.width, p[0][1] * cv.height);
+    if (p.length === 1) g.lineTo(p[0][0] * cv.width + 0.1, p[0][1] * cv.height);
+    for (let i = 1; i < p.length; i++) g.lineTo(p[i][0] * cv.width, p[i][1] * cv.height);
+    g.stroke();
+  }
+}
+const wbPt = (e) => { const r = $("wbCv").getBoundingClientRect(); return [Math.round(clampN((e.clientX - r.left) / r.width, 0, 1) * 1000) / 1000, Math.round(clampN((e.clientY - r.top) / r.height, 0, 1) * 1000) / 1000]; };
+$("wbCv").addEventListener("pointerdown", (e) => {
+  e.preventDefault(); $("wbCv").setPointerCapture(e.pointerId);
+  wb.cur = { color: wb.erase ? "#ffffff" : $("wbColor").value, w: wb.erase ? 24 : +$("wbW").value, pts: [wbPt(e)] }; wbDraw();
+});
+$("wbCv").addEventListener("pointermove", (e) => {
+  if (!wb.cur) return;
+  const p = wbPt(e), l = wb.cur.pts[wb.cur.pts.length - 1];
+  if (Math.abs(p[0] - l[0]) + Math.abs(p[1] - l[1]) < 0.003 || wb.cur.pts.length >= 650) return;
+  wb.cur.pts.push(p); wbDraw();
+});
+async function wbEnd() {
+  const s = wb.cur; wb.cur = null; if (!s || !wb.key) return;
+  s.who = me; wb.strokes.push(s); wbDraw();   // 書いた線は、すぐ見せる(保存はそのあと)
+  const { data, error } = await sb.from("wb_strokes").insert({ group_key: wb.key, who: me, color: s.color, w: s.w, pts: s.pts }).select().single();
+  wb.strokes = wb.strokes.filter((x) => x !== s);
+  if (!error && !wb.strokes.some((x) => x.id === data.id)) wb.strokes.push(data);
+  wbDraw();
+  if (error) $("status").textContent = "ホワイトボードに保存できませんでした: " + error.message;
+}
+$("wbCv").addEventListener("pointerup", wbEnd);
+$("wbCv").addEventListener("pointercancel", wbEnd);
+function onWb(p) {
+  if (p.eventType === "INSERT") {
+    const r = p.new; if (r.group_key !== wb.key) return;
+    if (wb.open) { if (!wb.strokes.some((x) => x.id === r.id)) { wb.strokes.push(r); wbDraw(); } }
+    else if (r.who !== me) $("wbToggle").textContent = "🖍 ホワイトボード ●新しい書き込み ▾";
+  } else if (p.eventType === "DELETE" && wb.open && p.old && p.old.id) {
+    const n = wb.strokes.length; wb.strokes = wb.strokes.filter((x) => x.id !== p.old.id);
+    if (wb.strokes.length !== n) wbDraw();
+  }
+}
+$("wbToggle").addEventListener("click", () => {
+  wb.open = !wb.open;
+  $("wbPanel").style.display = wb.open ? "block" : "none";
+  $("wbToggle").textContent = wb.open ? "🖍 ホワイトボード ▴" : "🖍 ホワイトボード ▾";
+  if (wb.open) wbLoad();
+});
+$("wbEr").addEventListener("click", () => { wb.erase = !wb.erase; $("wbEr").classList.toggle("on", wb.erase); });
+$("wbUndo").addEventListener("click", async () => {
+  const i = wb.strokes.map((x) => x.who).lastIndexOf(me); if (i < 0) return;
+  const s = wb.strokes[i]; wb.strokes.splice(i, 1); wbDraw();
+  if (s.id) await sb.from("wb_strokes").delete().eq("id", s.id);
+});
+$("wbClear").addEventListener("click", async () => {
+  if (!wb.key || !confirm("ボードを全部消しますか?(みんなの分も消えます)")) return;
+  wb.strokes = []; wbDraw();
+  await sb.from("wb_strokes").delete().eq("group_key", wb.key);
+});
+
+// ===== スタンプ(自分の写真から作る。選ぶと、そのまま送れる) =====
+const stickers = []; let stkEditing = false;
+async function stkLoad() {
+  const { data } = await sb.from("stickers").select("*").order("created_at", { ascending: false }).limit(60);
+  stickers.length = 0; stickers.push(...(data || [])); stkPaint();
+}
+function stkPaint() {
+  const g = $("stkGrid"); g.textContent = "";
+  const add = document.createElement("button"); add.type = "button"; add.textContent = "＋"; add.title = "写真から追加";
+  add.addEventListener("click", () => $("stkFile").click()); g.append(add);
+  for (const s of stickers) {
+    const b = document.createElement("button"); b.type = "button"; if (stkEditing) b.className = "del";
+    const im = new Image(); im.alt = "スタンプ"; im.src = s.url; b.append(im);
+    b.addEventListener("click", async () => {
+      if (stkEditing) { await sb.from("stickers").delete().eq("id", s.id); stickers.splice(stickers.indexOf(s), 1); stkPaint(); return; }
+      $("stkDlg").close();
+      const f = { body: "", files: [{ url: s.url, name: "スタンプ", type: "image/png", sticker: true }] };
+      if (replyTo) f.reply_to = replyTo.id;
+      try { await send(f); setReply(null); } catch (e) { $("status").textContent = "送れませんでした: " + (e.message || e); }
+    });
+    g.append(b);
+  }
+}
+async function stkMake(file) {   // 写真を、長いほう256pxの透明対応PNGにして、スタンプにする
+  const url = URL.createObjectURL(file), im = new Image();
+  try {
+    await new Promise((ok, ng) => { im.onload = ok; im.onerror = ng; im.src = url; });
+    const k = Math.min(1, 256 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+    const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+    const up = await uploadOne({ name: "sticker.png", blob, type: "image/png", size: blob.size });
+    const { data, error } = await sb.from("stickers").insert({ owner: me, url: up.url }).select().single();
+    if (error) throw error;
+    stickers.unshift(data); stkPaint();
+  } finally { URL.revokeObjectURL(url); }
+}
+$("stkBtn").addEventListener("click", () => { if (!current) return; stkEditing = false; $("stkEdit").textContent = "整理"; stkPaint(); $("stkDlg").showModal(); stkLoad(); });
+$("stkEdit").addEventListener("click", () => { stkEditing = !stkEditing; $("stkEdit").textContent = stkEditing ? "完了" : "整理"; stkPaint(); });
+$("stkClose").addEventListener("click", () => $("stkDlg").close());
+$("stkDlg").addEventListener("click", (e) => { if (e.target === $("stkDlg")) $("stkDlg").close(); });
+$("stkFile").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (f) { try { await stkMake(f); } catch (er) { $("status").textContent = "スタンプにできませんでした: " + (er.message || er); } }
+});
+
+// ===== グループ通話(全員と直接つなぐ。人数ぶん、画面を等分) =====
+const GC_MAX = 6;
+let gc = null, gcInv = null;   // gc = { id, key, video, stream, peers: { 名前: { pc, tile } }, t0, poll }
+const gcOthers = (key) => (groups[key] ? groups[key].members : []).filter((x) => x !== me);
+function gcBtns() { const v = current && !callSt && !gc ? "" : "none"; $("callBtn").style.display = v; $("vcallBtn").style.display = v; }
+function gcLayout() {   // 2人=2等分、n人=n等分(縦の画面は縦に、横の画面は横に並べる)
+  const g = $("gcGrid"), n = Math.max(1, g.children.length), portrait = innerHeight >= innerWidth;
+  const big = n <= 3 ? n : Math.ceil(Math.sqrt(n)), small = Math.ceil(n / big);
+  g.style.gridTemplateColumns = "repeat(" + (portrait ? small : big) + ", 1fr)";
+  g.style.gridTemplateRows = "repeat(" + (portrait ? big : small) + ", 1fr)";
+}
+addEventListener("resize", () => { if (gc) gcLayout(); });
+function gcInfo() {
+  if (!gc) return;
+  const n = Object.keys(gc.peers).length + 1;
+  $("gcInfo").textContent = (groups[gc.key] ? groups[gc.key].name : "グループ") + " ・ " + n + "人" + (n < 2 ? "(ほかの人を待っています)" : "");
+}
+function gcTile(name, stream, self) {
+  const t = document.createElement("div"); t.className = "gct"; t.dataset.n = name;
+  const av = document.createElement("div"); av.className = "gca"; setAv(av, name);
+  const v = document.createElement("video"); v.autoplay = true; v.playsInline = true; v.muted = !!self;
+  const nm = document.createElement("span"); nm.className = "gcn"; nm.textContent = self ? "自分" : disp(name);
+  t.append(av, v, nm);
+  if (stream) { v.srcObject = stream; if (stream.getVideoTracks().length) t.classList.add("hasv"); }
+  return t;
+}
+async function startGroupCall(video) {
+  const key = current;
+  if (!groups[key] || gc) return;
+  const id = "g-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  if (!(await gcEnter(id, key, !!video))) return;
+  for (const to of gcOthers(key)) sig("g-invite", { key, nick: myNick, video: !!video, gname: groups[key].name }, to, id);
+}
+async function gcEnter(id, key, video) {
+  if (callSt || gc) { $("status").textContent = "いま、ほかの通話中です"; return false; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? VIDEO : false }); }
+  catch (e) {
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }   // カメラが使えないときは、音声だけで入る
+    catch (e2) { $("status").textContent = "マイクが使えません(" + e2.name + "): 許可を確認してね"; return false; }
+  }
+  gc = { id, key, video, stream, peers: {}, t0: Date.now() };
+  gcInv = null; $("gcInv").style.display = "none";
+  $("gcBox").style.display = "flex"; $("gcGrid").textContent = ""; $("gcGrid").append(gcTile(me, stream, true));
+  $("gcMic").textContent = "🎤"; $("gcCam").textContent = "📷"; $("gcCam").style.display = stream.getVideoTracks().length ? "" : "none";
+  gcLayout(); gcInfo(); gcBtns();
+  gc.poll = setInterval(gcPoll, 1500);
+  for (const to of gcOthers(key)) sig("g-join", { nick: myNick }, to, id);   // 入った合図
+  return true;
+}
+async function gcPoll() {
+  if (!gc) return;
+  const { data } = await sb.from("call_signals").select("*").eq("call_id", gc.id).eq("to_name", me).order("created_at");
+  (data || []).forEach((r) => onSignal({ new: r }));
+}
+const gcGather = (pc) => new Promise((ok) => {   // 経路の候補を、SDPに入れて送る(集め終わるまで、最大2.5秒)
+  if (pc.iceGatheringState === "complete") return ok();
+  const t = setTimeout(ok, 2500);
+  pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); ok(); } });
+});
+function gcPeer(name) {
+  if (!gc) return null;
+  if (gc.peers[name]) return gc.peers[name];
+  if (Object.keys(gc.peers).length + 1 >= GC_MAX) return null;
+  const pc = new RTCPeerConnection({ iceServers: STUN }), tile = gcTile(name, null, false), p = gc.peers[name] = { pc, tile };
+  gc.stream.getTracks().forEach((t) => pc.addTrack(t, gc.stream));
+  pc.ontrack = (e) => {
+    const v = tile.querySelector("video"); if (e.streams[0]) { v.srcObject = e.streams[0]; v.play().catch(() => {}); }
+    if (e.track.kind === "video") tile.classList.add("hasv");
+  };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" && gc && gc.peers[name] === p) gcDrop(name); };
+  $("gcGrid").append(tile); gcLayout(); gcInfo();
+  return p;
+}
+function gcDrop(name) {
+  if (!gc || !gc.peers[name]) return;
+  const p = gc.peers[name]; delete gc.peers[name];
+  try { p.pc.close(); } catch (e) {}
+  p.tile.remove(); gcLayout(); gcInfo();
+}
+async function gcOffer(name) {
+  const p = gcPeer(name); if (!p) return;
+  const pc = p.pc, id = gc.id;
+  await pc.setLocalDescription(await pc.createOffer()); await gcGather(pc);
+  if (gc && gc.id === id) sig("g-offer", { sdp: pc.localDescription.sdp }, name, id);
+}
+async function gcSignal(r) {
+  const k = r.kind, d = r.data || {}, from = r.from_name;
+  if (d.nick) nicks[from] = d.nick;
+  if (k === "g-invite") {
+    if (gc || gcInv || !groups[d.key] || Date.now() - new Date(r.created_at) > 90000) return;
+    gcInv = { id: r.call_id, key: d.key, from, video: !!d.video };
+    $("gcInvText").textContent = disp(from) + " が「" + (d.gname || "グループ") + "」で" + (d.video ? "ビデオ" : "音声") + "通話を始めました";
+    $("gcInv").style.display = "flex";
+    try { if (document.hidden && Notification.permission === "granted") new Notification(disp(from) + " がグループ通話を始めました"); } catch (e) {}
+    setTimeout(() => { if (gcInv && gcInv.id === r.call_id) { gcInv = null; $("gcInv").style.display = "none"; } }, 60000);
+    return;
+  }
+  if (!gc || r.call_id !== gc.id) return;
+  try {
+    if (k === "g-join") {   // お互いに知らせ合って、名前が小さいほうが offer を送る(同時に入っても、ぶつからない)
+      if (gc.peers[from] || !gcPeer(from)) return;
+      sig("g-join", { nick: myNick }, from, gc.id);
+      if (me < from) await gcOffer(from);
+    } else if (k === "g-offer") {
+      const p = gcPeer(from); if (!p) return;
+      await p.pc.setRemoteDescription({ type: "offer", sdp: d.sdp });
+      await p.pc.setLocalDescription(await p.pc.createAnswer()); await gcGather(p.pc);
+      if (gc) sig("g-answer", { sdp: p.pc.localDescription.sdp }, from, gc.id);
+    } else if (k === "g-answer") {
+      const p = gc.peers[from];
+      if (p && p.pc.signalingState === "have-local-offer") await p.pc.setRemoteDescription({ type: "answer", sdp: d.sdp });
+    } else if (k === "g-leave") gcDrop(from);
+  } catch (e) { $("status").textContent = "グループ通話: " + (e.message || e); }
+}
+async function gcLeave() {
+  const g = gc; if (!g) return;
+  gc = null; clearInterval(g.poll);
+  for (const to of gcOthers(g.key)) sig("g-leave", null, to, g.id).then(() => {}, () => {});
+  Object.values(g.peers).forEach((p) => { try { p.pc.close(); } catch (e) {} });
+  g.stream.getTracks().forEach((t) => t.stop());
+  $("gcBox").style.display = "none"; $("gcGrid").textContent = ""; gcBtns();
+}
+$("gcEnd").addEventListener("click", gcLeave);
+addEventListener("pagehide", () => { if (gc) gcLeave(); });
+$("gcMic").addEventListener("click", () => { const t = gc && gc.stream.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $("gcMic").textContent = t.enabled ? "🎤" : "🔇"; });
+$("gcCam").addEventListener("click", () => { const t = gc && gc.stream.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; $("gcCam").textContent = t.enabled ? "📷" : "🚫"; });
+$("gcJoin").addEventListener("click", async () => {
+  const iv = gcInv; if (!iv) return;
+  gcInv = null; $("gcInv").style.display = "none";
+  if (groups[iv.key]) await gcEnter(iv.id, iv.key, iv.video);
+});
+$("gcNo").addEventListener("click", () => { gcInv = null; $("gcInv").style.display = "none"; });
+
+// ===== リアクション(Teams風) と 返信 =====
+const REACTS = ["😊", "👍", "❤️", "😂", "😮", "😢", "😠"];   // ニッコリ グッド ハート 笑い びっくり 悲しい 怒り
+const reacts = {};   // メッセージID → [{ who, emoji }]
+function addReact(r) { const l = (reacts[r.msg_id] ||= []); if (!l.some((x) => x.who === r.who && x.emoji === r.emoji)) l.push({ who: r.who, emoji: r.emoji }); }
+function delReact(r) { if (reacts[r.msg_id]) reacts[r.msg_id] = reacts[r.msg_id].filter((x) => !(x.who === r.who && x.emoji === r.emoji)); }
+async function loadReacts() {
+  const { data } = await sb.from("reactions").select("msg_id,who,emoji").order("created_at", { ascending: false }).limit(1000);
+  (data || []).forEach(addReact); renderMsgs();
+}
+function onReact(p) {
+  if (p.eventType === "DELETE") delReact(p.old); else addReact(p.new);
+  renderMsgs();
+}
+async function toggleReact(m, emoji) {
+  const had = (reacts[m.id] || []).some((x) => x.who === me && x.emoji === emoji), r = { msg_id: m.id, who: me, emoji };
+  if (had) delReact(r); else addReact(r);
+  renderMsgs();
+  const { error } = had ? await sb.from("reactions").delete().eq("msg_id", m.id).eq("who", me).eq("emoji", emoji) : await sb.from("reactions").insert(r);
+  if (error && error.code !== "23505") { if (had) addReact(r); else delReact(r); renderMsgs(); err(error); }
+}
+function openReact(m) {
+  const box = $("rpBtns"); box.textContent = "";
+  for (const e of REACTS) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = e;
+    b.addEventListener("click", () => { $("rpDlg").close(); toggleReact(m, e); });
+    box.append(b);
+  }
+  $("rpDlg").showModal();
+}
+$("rpDlg").addEventListener("click", (e) => { if (e.target === $("rpDlg")) $("rpDlg").close(); });
+
+let replyTo = null, pickReply = false;
+function paintReply() {
+  $("replyBar").style.display = pickReply || replyTo ? "flex" : "none";
+  $("replyText").textContent = pickReply ? "返信するメッセージを、タップしてね" : replyTo ? "↪ 返信先: " + disp(replyTo.from_name) + "「" + String(replyTo.body || "ファイル").slice(0, 24) + "」" : "";
+  document.body.classList.toggle("picking", pickReply);
+}
+function setReply(m) { replyTo = m || null; pickReply = false; paintReply(); if (m) $("text").focus(); }
+$("replyBtn").addEventListener("click", () => { if (!current) return; pickReply = !pickReply; if (pickReply) replyTo = null; paintReply(); });
+$("replyCancel").addEventListener("click", () => setReply(null));
+
 function row(m) {
   const mine = m.from_name === me;
   const r = document.createElement("div");
   r.className = "row" + (mine ? " mine" : "") + (selected.has(m.id) ? " sel" : "");
   r.addEventListener("click", () => {
+    if (pickReply) { setReply(m); return; }   // 「↩ 返信」を押したあと、タップしたメッセージが返信先
     if (!selecting || !mine) return;   // 選べるのは自分のメッセージだけ
     if (selected.has(m.id)) selected.delete(m.id); else selected.add(m.id);
     r.classList.toggle("sel");
@@ -721,11 +1385,16 @@ function row(m) {
   const b = document.createElement("div");
   b.className = "m";
   if (!mine && String(m.to_name).startsWith("g:")) { const w = document.createElement("small"); w.className = "who"; w.textContent = disp(m.from_name); b.append(w); }   // グループでは、だれの発言か出す
+  if (m.reply_to) {
+    const pm = (logs[current] || []).find((x) => x.id === m.reply_to);
+    if (pm) { const q = document.createElement("small"); q.className = "rq"; q.textContent = "↪ " + disp(pm.from_name) + "「" + String(pm.body || "ファイル").slice(0, 14) + "」"; b.append(q); }
+  }
   const fl = fileList(m);
   for (const f of fl) {
     if (isImg(f.type)) {
       const im = document.createElement("img");
       im.loading = "lazy"; im.alt = f.name || "画像"; im.src = f.url;
+      if (f.sticker) { im.className = "stk"; b.classList.add("stkmsg"); }
       im.addEventListener("load", () => { const box = $("msgs"); if (box._stick) box.scrollTop = box.scrollHeight; });
       im.addEventListener("click", () => { if (!selecting) window.open(f.url, "_blank"); });
       b.append(im);
@@ -735,44 +1404,66 @@ function row(m) {
       b.append(v);
     } else {
       const a = document.createElement("a");
-      a.className = "fc"; a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.download = f.name || "";
+      a.className = "fc"; a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer";   // download属性を付けない → PDFなどは、プレビューで開く
       a.textContent = "📄 " + (f.name || "ファイル") + (f.size ? "(" + fmtSize(f.size) + ")" : "");
       a.addEventListener("click", (e) => { if (selecting) e.preventDefault(); });
       b.append(a);
     }
   }
   let bt = null;
-  if (m.body) { bt = document.createElement("span"); bt.className = "bt"; bt.append(...linkify(m.body)); b.append(bt); }
+  if (m.body) { bt = document.createElement("span"); bt.className = "bt"; bt.append(fmtBody(m.body)); b.append(bt); }
   const s = document.createElement("small");
   s.textContent = fmtTime(new Date(m.created_at))
     + (m.edited ? " · 編集済み" : "") + (mine && m.read_at ? " · 既読" : "");
   b.append(s);
+  const rl = reacts[m.id] || [];
+  if (rl.length) {   // リアクション(押すと、自分の分を付ける/外す)
+    const rx = document.createElement("div"); rx.className = "rx";
+    const by = {}; rl.forEach((x) => (by[x.emoji] ||= []).push(x.who));
+    for (const e of REACTS) if (by[e]) {
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "rxc" + (by[e].includes(me) ? " me" : ""); c.textContent = e + " " + by[e].length; c.title = by[e].map(disp).join("、");
+      c.addEventListener("click", (ev) => { ev.stopPropagation(); if (!selecting && !pickReply) toggleReact(m, e); });
+      rx.append(c);
+    }
+    b.append(rx);
+  }
   const acts = [];
   if (m.body) acts.push(["コピー", "cp", () => copyMsg(bt, b, m)]);
   if (mine) {
     if (!fl.length) acts.push(["編集", "ed", () => startEdit(m)]);
     acts.push(["削除", "del", () => remove(m)]);
   }
+  if (!selecting) {
+    acts.push(["😊", "rc", () => { if (b.close) b.close(); openReact(m); }]);
+    acts.push(["↩", "rp", () => { if (b.close) b.close(); setReply(m); }]);
+  }
+  const av = document.createElement("span");   // LINEのように、発言ごとにアイコン(吹き出しは、丸い長方形のまま)
+  av.className = "ini mav";
+  setAv(av, m.from_name);
+  av.addEventListener("click", (ev) => { ev.stopPropagation(); if (!selecting) showAvBig(m.from_name); });
+  const sl = document.createElement("div");
+  sl.className = "slide";
+  if (mine) sl.append(b, av); else sl.append(av, b);
   if (acts.length && !selecting) {
-    const sl = document.createElement("div");
-    sl.className = "slide";
     const a = document.createElement("div");
     a.className = "acts" + (mine ? "" : " l");
-    a.style.width = acts.length * 64 + "px";
+    const aw = acts.length > 3 ? 52 : 64;
+    a.style.width = acts.length * aw + "px";
     acts.forEach(([t, c, f]) => a.append(btn(t, c, f)));
-    sl.append(b, a);
+    sl.append(a);
     r.append(sl);
-    swipe(b, sl, acts.length * 64, mine ? -1 : 1);
+    swipe(b, sl, acts.length * aw, mine ? -1 : 1);
     return r;
   }
-  r.append(b);
+  r.append(sl);
   return r;
 }
 function swipe(el, t, wd = W, dir = -1) {   // dir: -1 = 左へ(自分のメッセージ) / +1 = 右へ(相手のメッセージ。真ん中のほうへ)
   let sx = null, x = 0, base = 0, moved = false;
   const set = (v, anim) => { t.style.transition = anim ? "" : "none"; t.style.transform = v ? `translateX(${v}px)` : ""; x = v; };
   el.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a")) return;   // リンクのタップはスワイプにしない
+    if (e.target.closest("a, .rxc")) return;   // リンク・リアクションのタップはスワイプにしない
     if (openEl && openEl !== el) openEl.close();
     sx = e.clientX; base = x; moved = false; el.setPointerCapture(e.pointerId);
   });
@@ -891,8 +1582,10 @@ $("send").addEventListener("submit", async (e) => {
     } else {
       const list = pendingFiles.slice();
       const fields = { body: text };
+      if (replyTo) fields.reply_to = replyTo.id;
       if (list.length) { $("status").textContent = "ファイルを送信中…"; fields.files = await Promise.all(list.map(uploadOne)); }
       await send(fields);
+      setReply(null);
       clearAttach();
       if (list.length) $("status").textContent = "接続済み";
     }
@@ -919,18 +1612,21 @@ $("text").addEventListener("keydown", (e) => {
 });
 // いま打っている文字(最後の40文字まで)を、相手に見せる。0.25秒ごとにまとめて送る
 let typingTimer = 0, typingSeq = 0;
+let typingShare = true;
+try { typingShare = localStorage.getItem("typing-share") !== "0"; } catch (e) {}
 // 「入力中」に出す文字にも、NGワードの規制をかける(サーバーで言い換え。送れない言葉は「＊＊＊」に伏せる)
 async function typingPreview() {
   const raw = $("text").value.slice(-200), seq = ++typingSeq;
   if (!raw.trim()) return sendTyping("");
+  if (!typingShare) return sendTyping("…", true);   // 内容は見せず、「入力中…」だけ
   const { data, error } = await sb.rpc("ng_preview", { t: raw });
   if (seq !== typingSeq) return;   // 古い結果は捨てる
-  sendTyping(error ? "…" : String(data).slice(-40).replace(/\n/g, " ⏎ "));
+  sendTyping(error ? "…" : String(data).slice(-80).replace(/\n/g, " ⏎ "));
 }
 function showNg(t) { $("ngMsg").textContent = t; $("ngMsg").style.display = t ? "block" : "none"; }
-function sendTyping(t) {
-  if (!current || !channel || groups[current]) return;
-  channel.send({ type: "broadcast", event: "typing", payload: { from: me, to: current, text: t } });
+function sendTyping(t, hide) {
+  if (!current || !channel) return;
+  channel.send({ type: "broadcast", event: "typing", payload: { from: me, to: current, text: t, hide: !!hide } });
 }
 $("text").addEventListener("input", () => {
   showNg("");
@@ -1208,7 +1904,8 @@ function showLocal(stream) {
   $("videoBox").style.display = "block";
 }
 async function startCall(video) {
-  if (callSt || !current) return;
+  if (callSt || gc || !current) return;
+  if (groups[current]) return startGroupCall(video);
   const c = callSt = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), peer: current, caller: true, pending: [], video: !!video };
   $("callDbg").textContent = "";
   $("callCam").textContent = "📷 カメラ停止"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("blurRow").style.display = "none";
@@ -1350,9 +2047,10 @@ async function onSignal(p) {
   if (r.to_name !== me) return;
   if (sigSeen.has(r.id)) return;
   sigSeen.add(r.id);
+  if (String(r.kind).startsWith("g-")) return gcSignal(r);
   const k = r.kind, d = r.data || {};
   if (k === "invite") {
-    if (callSt) { sig("busy", null, r.from_name, r.call_id); return; }
+    if (callSt || gc) { sig("busy", null, r.from_name, r.call_id); return; }
     if (d.nick) nicks[r.from_name] = d.nick;
     callSt = { id: r.call_id, peer: r.from_name, caller: false, pending: [], video: !!d.video };
     $("callCam").textContent = "📷 カメラ停止"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("blurRow").style.display = "none";
@@ -2214,16 +2912,48 @@ $("photoIn").addEventListener("change", async (e) => {
 });
 
 // 相手のアイコンをタップすると、大きく表示する(もう一度タップで閉じる)
-$("peerAv").addEventListener("click", () => {
-  if (!current) return;
-  setAv($("avBig"), current);
-  $("avName").textContent = disp(current);
+function showAvBig(id) {
+  setAv($("avBig"), id);
+  $("avName").textContent = disp(id);
   $("avDlg").showModal();
-});
+}
+$("peerAv").addEventListener("click", () => { if (current) showAvBig(current); });
 $("avDlg").addEventListener("click", () => $("avDlg").close());
 
 // ===== グループ(入っているものは、いつも一覧に出る) =====
-const groups = {};   // "g:..." → { name, members: [内部ID...] }
+const groups = {};   // "g:..." → { name, members: [内部ID...。入った順] }
+const gTyping = {};      // グループ → { 内部ID: { text, until } }
+const groupReads = {};   // グループ → { 内部ID: どこまで読んだか(ms) }
+let gMarkAt = 0;
+function onGroupRead(p) {
+  const r = p.new;
+  if (!r) return;
+  (groupReads["g:" + r.group_id] ||= {})[r.member] = new Date(r.read_at).getTime();
+  if (current === "g:" + r.group_id) renderMsgs();
+}
+// 「既読: (名前の小さい文字の下に、アイコン)」を、その人が読んだところの下に出す
+function seenMap(log) {
+  const out = {}, gr = groupReads[current] || {};
+  for (const id of groups[current].members) {
+    if (id === me || !gr[id]) continue;
+    let k = -1;
+    log.forEach((m, i) => { if (new Date(m.created_at).getTime() <= gr[id]) k = i; });
+    if (k >= 0) (out[k] ||= []).push(id);
+  }
+  return out;
+}
+function seenRow(ids) {
+  const d = document.createElement("div");
+  d.className = "seenrow";
+  d.append("既読:");
+  for (const id of ids) {
+    const c = document.createElement("span"); c.className = "sc";
+    const n = document.createElement("small"); n.textContent = disp(id).slice(0, 6);
+    const a = document.createElement("span"); a.className = "ini sm"; setAv(a, id);
+    c.append(n, a); d.append(c);
+  }
+  return d;
+}
 const isOn = (id) => online.has(id) || !!groups[id];
 let lastRead = {};
 try { lastRead = JSON.parse(localStorage.getItem("grpread") || "{}"); } catch (e) {}
@@ -2242,6 +2972,8 @@ async function loadGroups() {
     nicks[g.key] = g.name; icons[g.key] = "👥";
     if (!(g.key in lastRead)) { lastRead[g.key] = Date.now(); saveRead(); }
   }
+  const rr = await sb.from("group_reads").select("*");
+  (rr.data || []).forEach((r) => { (groupReads["g:" + r.group_id] ||= {})[r.member] = new Date(r.read_at).getTime(); });
   renderList(); renderHead();
 }
 let grpEdit = null;
@@ -2305,6 +3037,73 @@ $("grpLeave").addEventListener("click", async () => {
   $("grpDlg").close();
   renderList(); renderHead(); renderMsgs(true);
 });
+
+// ===== 管理者からの提案(決まった動きだけ。任意のJSは、実行しない) =====
+// 管理者ページ(admin_bug.html)から、この端末に「〇〇という名前の人と統合しませんか?」が届く。
+// 「する」を押したときだけ、次の2つを実行する: localStorage.setItem("chat-name", 名前); location.reload();
+const seenCmd = new Set(), cmdQueue = [];
+let cmdBusy = false;
+function showCmd(c) {
+  if (!c || c.kind !== "merge_suggest" || seenCmd.has(c.id)) return;
+  seenCmd.add(c.id);
+  cmdQueue.push(c);
+  nextCmd();
+}
+function nextCmd() {
+  if (cmdBusy || !cmdQueue.length) return;
+  const c = cmdQueue.shift();
+  const name = String(c.arg || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 20);   // 名前として使える文字だけ
+  if (!name) { sb.rpc("cmd_done", { cid: c.id, ok: false }).then(() => {}); return nextCmd(); }
+  cmdBusy = true;
+  $("cmdText").textContent = "管理者から「" + name + "」という名前の人と統合することを勧められています。しますか?";
+  const close = () => { $("cmdDlg").close(); cmdBusy = false; nextCmd(); };
+  $("cmdYes").onclick = async () => {
+    await sb.rpc("cmd_done", { cid: c.id, ok: true });
+    try { localStorage.setItem("chat-name", name); localStorage.setItem("admin-suggest", name); localStorage.removeItem("fp-skip"); } catch (e) {}
+    location.reload();
+  };
+  $("cmdNo").onclick = async () => { await sb.rpc("cmd_done", { cid: c.id, ok: false }); close(); };
+  $("cmdDlg").oncancel = async () => { await sb.rpc("cmd_done", { cid: c.id, ok: false }); cmdBusy = false; nextCmd(); };
+  $("cmdDlg").showModal();
+}
+
+// ===== 壁紙(この端末だけ) =====
+function applyWall() {
+  let w = null;
+  try { w = JSON.parse(localStorage.getItem("wall") || "null"); } catch (e) {}
+  $("msgs").style.background = w ? (w.img ? "url(" + w.img + ") center / cover" : w.color) : "";
+}
+function saveWall(w) {
+  try { if (w) localStorage.setItem("wall", JSON.stringify(w)); else localStorage.removeItem("wall"); } catch (e) { $("status").textContent = "壁紙を保存できませんでした(大きすぎます)"; }
+  applyWall();
+}
+$("wallOpen").addEventListener("click", () => $("wallDlg").showModal());
+$("wallClose").addEventListener("click", () => $("wallDlg").close());
+$("wallColor").addEventListener("input", (e) => saveWall({ color: e.target.value }));
+$("wallReset").addEventListener("click", () => saveWall(null));
+$("wallPhoto").addEventListener("click", () => $("wallIn").click());
+$("wallIn").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    saveWall({ img: c.toDataURL("image/jpeg", 0.7) });
+  } catch (e2) { err(e2); }
+});
+applyWall();
+
+// ===== 入力内容を見せる ON / OFF =====
+function paintTypeOpt() { $("typeOpt").textContent = "✎ 入力内容を見せる: " + (typingShare ? "ON" : "OFF"); }
+$("typeOpt").addEventListener("click", () => {
+  typingShare = !typingShare;
+  try { localStorage.setItem("typing-share", typingShare ? "1" : "0"); } catch (e) {}
+  paintTypeOpt();
+});
+paintTypeOpt();
 
 // ===== つながっている端末(1台ずつ、テスト送信 / 削除) =====
 function deviceLabel() {

@@ -7,8 +7,8 @@
 <title>admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-  :root { --bg: #f3f5f2; --panel: #fff; --ink: #1d2623; --sub: #6b7872; --line: #999; --head: #8db3ff; --accent: #1f7a5c; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #141918; --panel: #1c2321; --ink: #e6ece9; --sub: #8fa098; --line: #667; --head: #36548f; --accent: #3fc08f; } }
+  :root { --bg: #f3f5f2; --panel: #fff; --ink: #1d2623; --sub: #6b7872; --line: #999; --accent: #1f7a5c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141918; --panel: #1c2321; --ink: #e6ece9; --sub: #8fa098; --line: #667; --accent: #3fc08f; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif; padding: 16px; }
   h1 { font-size: 20px; margin: 0 0 8px; }
@@ -17,14 +17,18 @@
   #gate { max-width: 360px; margin: 18vh auto 0; background: var(--panel); padding: 24px; border-radius: 12px; border: 1px solid var(--line); }
   input, button { font: inherit; color: inherit; }
   input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
-  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; white-space: nowrap; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; }
   .primary { background: var(--accent); color: #fff; border: 0; }
   #err { color: #d93a3a; font-size: 13px; min-height: 1.4em; }
-  table { width: 100%; border-collapse: collapse; background: var(--panel); margin-top: 12px; font-size: 13px; }
-  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
-  th { background: var(--head); }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
-  #msg { color: var(--accent); font-size: 13px; }
+  #msg { color: var(--accent); font-size: 13px; margin-left: 8px; }
+  #chips { margin-top: 12px; }
+  .mchip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; margin: 5px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: var(--panel); }
+  .mchip.over { outline: 2px solid var(--accent); }
+  .mav { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--bg); font-size: 22px; flex: none; }
+  .mav img { width: 100%; height: 100%; object-fit: cover; }
+  .mt { display: flex; flex-direction: column; line-height: 1.25; }
+  .mt small { color: var(--sub); font-size: 11px; }
+  .mghost { position: fixed; z-index: 9999; pointer-events: none; opacity: .85; margin: 0; }
 </style>
 </head>
 <body>
@@ -37,42 +41,66 @@
 </div>
 
 <div class="box" id="main" style="display:none">
-  <h1>端末に「統合の提案」を送る</h1>
-  <p>下の一覧から端末をえらんで、統合させたい相手の名前を入れて「提案する」を押すと、その端末に確認が出るよ(「管理者から「〇〇」という名前の人と統合することを勧められています。しますか?」)。相手が「する」を押したときだけ、その端末で動く。</p>
-  <div class="row"><input id="name" placeholder="統合させる名前" style="max-width:320px"><button id="reload">一覧を更新</button><span id="msg"></span></div>
-  <table>
-    <thead><tr><th>端末</th><th>名前</th><th>端末ID</th><th>最後に開いた</th><th></th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
+  <h1>統合を提案する</h1>
+  <p>子にしたい端末の名前を、親にしたい名前の上へドラッグして離してね。ドラッグした端末に「管理者から「(親の名前)」という名前の人と統合することを勧められています。しますか?」と出て、「する」を押したときだけ、その端末が動く。</p>
+  <p><button id="reload">一覧を更新</button><span id="msg"></span></p>
+  <div id="chips"></div>
 </div>
 
 <script>
-const sb = supabase.createClient("https://yhlldyozjcrwqltazcwz.supabase.co", "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt");
+const URL_ = "https://yhlldyozjcrwqltazcwz.supabase.co";
+const sb = supabase.createClient(URL_, "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt");
 const $ = (id) => document.getElementById(id);
 let pw = "";
-function msg(t) { $("msg").textContent = t; setTimeout(() => { if ($("msg").textContent === t) $("msg").textContent = ""; }, 4000); }
+function msg(t) { $("msg").textContent = t; setTimeout(() => { if ($("msg").textContent === t) $("msg").textContent = ""; }, 5000); }
+
+function mkChip(d) {
+  const c = document.createElement("div");
+  c.className = "mchip"; c.dataset.uid = d.uid; c.dataset.nick = d.nick || ""; c.dataset.acc = d.account || "";
+  const av = document.createElement("span"); av.className = "mav";
+  if (d.icon && d.icon.startsWith(URL_)) { const im = new Image(); im.alt = ""; im.src = d.icon; av.append(im); }
+  else av.textContent = d.icon || [...(d.nick || "?")][0];
+  const t = document.createElement("span"); t.className = "mt";
+  const n = document.createElement("span"); n.textContent = d.nick || "(未登録)";
+  const sm = document.createElement("small");
+  sm.textContent = (d.label || "端末") + " · " + String(d.uid).slice(0, 6) + (d.seen ? " · " + new Date(d.seen).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
+  t.append(n, sm); c.append(av, t);
+  return c;
+}
 async function load() {
   const { data, error } = await sb.rpc("admin_devices", { pw });
   if (error) { msg("読み込めませんでした: " + error.message); return false; }
-  $("rows").textContent = "";
-  for (const d of data) {
-    const tr = document.createElement("tr");
-    const cells = [d.label || "(名前なし)", d.nick || "(未登録)", String(d.uid).slice(0, 8), d.seen ? new Date(d.seen).toLocaleString("ja-JP") : "-"];
-    cells.forEach((t) => { const td = document.createElement("td"); td.textContent = t; tr.append(td); });
-    const td = document.createElement("td");
-    const b = document.createElement("button");
-    b.textContent = "提案する";
-    b.addEventListener("click", async () => {
-      const name = $("name").value.trim();
-      if (!name) return msg("統合させる名前を入れてね");
-      if (!confirm("この端末に送ります。\n端末: " + cells[0] + " / " + cells[1] + " / " + cells[2] + "\n統合させる名前: " + name)) return;
-      const r = await sb.rpc("admin_send", { pw, target: d.uid, k: "merge_suggest", a: name });
-      msg(r.error ? "送れませんでした: " + r.error.message : "送りました");
-    });
-    td.append(b); tr.append(td); $("rows").append(tr);
-  }
+  $("chips").textContent = "";
+  data.forEach((d) => $("chips").append(mkChip(d)));
   return true;
 }
+
+$("chips").onpointerdown = (e) => {   // つかんだ端末 = 子、のせた先 = 親
+  const src = e.target.closest(".mchip"); if (!src) return;
+  e.preventDefault();
+  const g = src.cloneNode(true); g.classList.add("mghost"); document.body.append(g);
+  let over = null;
+  const move = (ev) => {
+    g.style.left = ev.clientX - 24 + "px"; g.style.top = ev.clientY - 24 + "px";
+    const t = document.elementFromPoint(ev.clientX, ev.clientY), c = t && t.closest ? t.closest(".mchip") : null;
+    const ok = c && c !== src && !c.classList.contains("mghost") && c.dataset.acc !== src.dataset.acc ? c : null;   // 同じアカウント同士は、まとめない
+    if (over && over !== ok) over.classList.remove("over");
+    over = ok; if (over) over.classList.add("over");
+  };
+  const up = async () => {
+    document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+    g.remove(); if (over) over.classList.remove("over");
+    if (!over) return;
+    const child = src.dataset.nick, parent = over.dataset.nick;
+    if (!parent) return msg("親の名前がありません");
+    if (!confirm("「" + child + "」の端末(" + String(src.dataset.uid).slice(0, 6) + ")に、\n「" + parent + "」と統合する提案を送ります。\n親は「" + parent + "」です。よろしいですか?")) return;
+    const r = await sb.rpc("admin_send", { pw, target: src.dataset.uid, k: "merge_suggest", a: parent });
+    msg(r.error ? "送れませんでした: " + r.error.message : "送りました");
+  };
+  document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  move(e);
+};
+
 async function open_(p) {
   pw = p;
   const { error } = await sb.rpc("admin_devices", { pw: p });

@@ -121,11 +121,6 @@
   #rpBtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   #rpBtns button { font-size: 26px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
   .acts .rc, .acts .rp { background: #7b8a84; color: #fff; }
-  #wbWrap { border-bottom: 1px solid var(--line); background: var(--panel); }
-  #wbToggle { width: 100%; padding: 4px 12px; text-align: left; border: 0; background: transparent; font-size: 12px; color: var(--sub); cursor: pointer; }
-  #wbCv { width: 100%; max-width: calc(40vh * 1.6); height: auto; margin: 0 auto; display: block; background: #fff; touch-action: none; cursor: crosshair; }
-  #wbTools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 4px 12px; }
-  #wbTools button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
   #stkTop { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
   #stkTop b { flex: 1; }
   #stkGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; max-height: 50vh; overflow: auto; min-width: 260px; }
@@ -155,6 +150,7 @@
   #gcInv { position: fixed; left: 8px; right: 8px; bottom: 80px; z-index: 2500; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 8px 12px; box-shadow: 0 4px 16px #0004; }
   #gcInv span { flex: 1; font-size: 13px; }
   .gapli { height: 3.2em; display: flex; align-items: flex-end; padding: 0 12px 4px; font-size: 11px; color: var(--sub); list-style: none; pointer-events: none; }
+  #gcJoinBtn { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--panel)); cursor: pointer; white-space: nowrap; }
   #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
   #fmtBar button { min-width: 34px; padding: 2px 8px; }
   #peerState { max-height: 1.8em; overflow: hidden; }
@@ -305,6 +301,11 @@
   .seenrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 6px; font-size: 11px; color: var(--sub); margin: -4px 0 2px; }
   .sc { display: flex; flex-direction: column; align-items: center; }
   .sc small { font-size: 9px; line-height: 1; margin-bottom: 1px; }
+  /* ボタンを長押ししても、文字が選ばれたり、メニューが出たりしない(iPhone / iPad) */
+  button, #blurVal, #gcFxVal, #fxBtns, #gcFxBtns, #callBar, #gcBar, #gcFx, #fmtBar, #stkGrid, .rxc, .acts {
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  }
+  input, textarea { -webkit-user-select: text; user-select: text; }
 </style>
 </head>
 <body>
@@ -331,20 +332,7 @@
     <div id="sideFoot"><button type="button" id="notifyBtn">🔔 通知 ON</button><button type="button" id="grpOpen">👥 グループ</button><button type="button" id="wallOpen">🖼 壁紙</button><button type="button" id="typeOpt">✎ 入力内容を見せる: ON</button><button type="button" id="linkOpen">🔗 他の端末とつなぐ</button><button type="button" id="installBtn">📲 ホーム画面に追加</button><small id="ver" class="seen" style="width:100%;padding:0 6px"></small></div>
   </aside>
   <section id="main">
-    <div id="wbWrap" style="display:none">
-      <button type="button" id="wbToggle">🖍 ホワイトボード ▾</button>
-      <div id="wbPanel" style="display:none">
-        <canvas id="wbCv" width="800" height="500"></canvas>
-        <div id="wbTools">
-          <input type="color" id="wbColor" value="#222222" aria-label="色">
-          <select id="wbW" aria-label="太さ"><option value="3">細</option><option value="6" selected>中</option><option value="14">太</option></select>
-          <button type="button" id="wbEr">消しゴム</button>
-          <button type="button" id="wbUndo">↶ 自分の1つ戻す</button>
-          <button type="button" id="wbClear">全部消す</button>
-        </div>
-      </div>
-    </div>
-    <header><div id="hdTop"><button id="back" aria-label="一覧に戻る">←</button><span id="peerAv" class="ini"></span><b id="peerName">相手を選んでください</b><span id="peerState"></span></div><div id="peerTyping"></div><div id="hdActs"><button type="button" id="callBtn" style="display:none" title="音声通話">📞</button><button type="button" id="vcallBtn" style="display:none" title="ビデオ通話">🎥</button><button type="button" id="grpBtn" style="display:none">👥 メンバー</button><button type="button" id="favBtn" style="display:none">☆ フレンド追加</button><button type="button" id="selBtn">選択</button></div></header>
+    <header><div id="hdTop"><button id="back" aria-label="一覧に戻る">←</button><span id="peerAv" class="ini"></span><b id="peerName">相手を選んでください</b><span id="peerState"></span></div><div id="peerTyping"></div><div id="hdActs"><button type="button" id="callBtn" style="display:none" title="音声通話">📞</button><button type="button" id="vcallBtn" style="display:none" title="ビデオ通話">🎥</button><button type="button" id="gcJoinBtn" style="display:none"></button><button type="button" id="grpBtn" style="display:none">👥 メンバー</button><button type="button" id="favBtn" style="display:none">☆ フレンド追加</button><button type="button" id="selBtn">選択</button></div></header>
     <div id="msgs"><p class="hint">左の一覧から、話したい人をクリック</p></div>
     <div id="selbar"><span id="selCount">0件選択中</span><button type="button" id="selCancel">キャンセル</button><button type="button" id="selDel" class="danger" disabled>削除</button></div>
     <div id="editbar">編集中… <button type="button" id="cancelEdit">キャンセル</button></div>
@@ -476,7 +464,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-g";
+const APP_VERSION = "11/27-j";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -762,7 +750,6 @@ function connect() {
   channel.on("postgres_changes", { event: "*", schema: "public", table: "group_reads" }, onGroupRead);
   channel.on("postgres_changes", { event: "INSERT", schema: "public", table: "admin_cmds" }, (p) => showCmd(p.new));
   channel.on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, onReact);
-  channel.on("postgres_changes", { event: "*", schema: "public", table: "wb_strokes" }, onWb);
   channel.subscribe(async (status) => {
     if (status === "SUBSCRIBED") {
       await channel.track({ name: me, nick: myNick, icon: icons[me] || "" });
@@ -945,7 +932,8 @@ function renderList() {
 }
 
 function openChat(id) {
-  wbShow();
+  $("gcJoinBtn").style.display = "none";
+  if (groups[id] && !gc) gcFindRoom(id).then(() => { if (current === id) gcPaintJoin(); }).catch(() => {});
   replyTo = null; pickReply = false; paintReply();
   if (typeof clearAttach === "function") clearAttach();
   current = id;
@@ -1008,6 +996,10 @@ async function copyMsg(bt, b, m) {
     $("status").textContent = "コピーできなかったので、文字を選択しました(長押し / Ctrl+C でコピーできます)";
   }
 }
+document.addEventListener("selectstart", (e) => {   // ボタンまわりの長押しで、選択が始まらないように
+  const el = e.target && e.target.nodeType === 3 ? e.target.parentElement : e.target;
+  if (el && el.closest && el.closest("button, #fxBtns, #gcFxBtns, #callBar, #gcBar, #gcFx, #fmtBar, #stkGrid, .acts") && !el.closest("input, textarea")) e.preventDefault();
+});
 // ===== 文字の装飾(すべて、文字として扱う。<b> などのHTMLは、そのまま文字で出る) =====
 // /b 太字  /u 下線  /s 取り消し線  /r 赤  /color ff00ff  /big x3  /small x2(1%〜500%まで)  /shake 10px  /rainbow 10
 // つなげて書ける: /b/r/big x2 本文   ^ で、いちばん内側の装飾が終わる(^が無ければ、最後まで)
@@ -1089,82 +1081,6 @@ function fmtWrap(c) {
 $("fmtBar").addEventListener("pointerdown", (e) => e.preventDefault());
 $("fmtBar").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && b.dataset.c) fmtWrap(b.dataset.c); });
 
-// ===== ホワイトボード(グループ名の上の欄。開くと出る) =====
-const wb = { open: false, strokes: [], cur: null, key: null, erase: false };
-function wbShow() {
-  const g = !!(current && groups[current]);
-  $("wbWrap").style.display = g ? "" : "none";
-  wb.open = false; wb.strokes = []; wb.cur = null; wb.key = g ? current : null;
-  $("wbPanel").style.display = "none"; $("wbToggle").textContent = "🖍 ホワイトボード ▾";
-}
-async function wbLoad() {
-  const key = wb.key; if (!key) return;
-  const { data } = await sb.from("wb_strokes").select("*").eq("group_key", key).order("created_at", { ascending: false }).limit(500);
-  if (wb.key !== key) return;
-  wb.strokes = (data || []).reverse(); wbDraw();
-}
-function wbDraw() {
-  const cv = $("wbCv"), g = cv.getContext("2d");
-  g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
-  g.lineCap = "round"; g.lineJoin = "round";
-  for (const s of wb.cur ? [...wb.strokes, wb.cur] : wb.strokes) {
-    const p = s.pts; if (!p || !p.length) continue;
-    g.strokeStyle = s.color; g.lineWidth = s.w; g.beginPath(); g.moveTo(p[0][0] * cv.width, p[0][1] * cv.height);
-    if (p.length === 1) g.lineTo(p[0][0] * cv.width + 0.1, p[0][1] * cv.height);
-    for (let i = 1; i < p.length; i++) g.lineTo(p[i][0] * cv.width, p[i][1] * cv.height);
-    g.stroke();
-  }
-}
-const wbPt = (e) => { const r = $("wbCv").getBoundingClientRect(); return [Math.round(clampN((e.clientX - r.left) / r.width, 0, 1) * 1000) / 1000, Math.round(clampN((e.clientY - r.top) / r.height, 0, 1) * 1000) / 1000]; };
-$("wbCv").addEventListener("pointerdown", (e) => {
-  e.preventDefault(); $("wbCv").setPointerCapture(e.pointerId);
-  wb.cur = { color: wb.erase ? "#ffffff" : $("wbColor").value, w: wb.erase ? 24 : +$("wbW").value, pts: [wbPt(e)] }; wbDraw();
-});
-$("wbCv").addEventListener("pointermove", (e) => {
-  if (!wb.cur) return;
-  const p = wbPt(e), l = wb.cur.pts[wb.cur.pts.length - 1];
-  if (Math.abs(p[0] - l[0]) + Math.abs(p[1] - l[1]) < 0.003 || wb.cur.pts.length >= 650) return;
-  wb.cur.pts.push(p); wbDraw();
-});
-async function wbEnd() {
-  const s = wb.cur; wb.cur = null; if (!s || !wb.key) return;
-  s.who = me; wb.strokes.push(s); wbDraw();   // 書いた線は、すぐ見せる(保存はそのあと)
-  const { data, error } = await sb.from("wb_strokes").insert({ group_key: wb.key, who: me, color: s.color, w: s.w, pts: s.pts }).select().single();
-  wb.strokes = wb.strokes.filter((x) => x !== s);
-  if (!error && !wb.strokes.some((x) => x.id === data.id)) wb.strokes.push(data);
-  wbDraw();
-  if (error) $("status").textContent = "ホワイトボードに保存できませんでした: " + error.message;
-}
-$("wbCv").addEventListener("pointerup", wbEnd);
-$("wbCv").addEventListener("pointercancel", wbEnd);
-function onWb(p) {
-  if (p.eventType === "INSERT") {
-    const r = p.new; if (r.group_key !== wb.key) return;
-    if (wb.open) { if (!wb.strokes.some((x) => x.id === r.id)) { wb.strokes.push(r); wbDraw(); } }
-    else if (r.who !== me) $("wbToggle").textContent = "🖍 ホワイトボード ●新しい書き込み ▾";
-  } else if (p.eventType === "DELETE" && wb.open && p.old && p.old.id) {
-    const n = wb.strokes.length; wb.strokes = wb.strokes.filter((x) => x.id !== p.old.id);
-    if (wb.strokes.length !== n) wbDraw();
-  }
-}
-$("wbToggle").addEventListener("click", () => {
-  wb.open = !wb.open;
-  $("wbPanel").style.display = wb.open ? "block" : "none";
-  $("wbToggle").textContent = wb.open ? "🖍 ホワイトボード ▴" : "🖍 ホワイトボード ▾";
-  if (wb.open) wbLoad();
-});
-$("wbEr").addEventListener("click", () => { wb.erase = !wb.erase; $("wbEr").classList.toggle("on", wb.erase); });
-$("wbUndo").addEventListener("click", async () => {
-  const i = wb.strokes.map((x) => x.who).lastIndexOf(me); if (i < 0) return;
-  const s = wb.strokes[i]; wb.strokes.splice(i, 1); wbDraw();
-  if (s.id) await sb.from("wb_strokes").delete().eq("id", s.id);
-});
-$("wbClear").addEventListener("click", async () => {
-  if (!wb.key || !confirm("ボードを全部消しますか?(みんなの分も消えます)")) return;
-  wb.strokes = []; wbDraw();
-  await sb.from("wb_strokes").delete().eq("group_key", wb.key);
-});
-
 // ===== スタンプ(自分の写真から作る。選ぶと、そのまま送れる) =====
 const stickers = []; let stkEditing = false;
 async function stkLoad() {
@@ -1213,9 +1129,10 @@ $("stkFile").addEventListener("change", async (e) => {
 
 // ===== グループ通話(全員と直接つなぐ。人数ぶん、画面を等分) =====
 const GC_MAX = 6;
+const gcRooms = {};   // グループ → いま通話している部屋 { id, key, present(いる人) }
 let gc = null, gcInv = null;   // gc = { id, key, video, stream, peers: { 名前: { pc, tile } }, t0, poll }
 const gcOthers = (key) => (groups[key] ? groups[key].members : []).filter((x) => x !== me);
-function gcBtns() { const v = current && !callSt && !gc ? "" : "none"; $("callBtn").style.display = v; $("vcallBtn").style.display = v; }
+function gcBtns() { const v = current && !callSt && !gc ? "" : "none"; $("callBtn").style.display = v; $("vcallBtn").style.display = v; gcPaintJoin(); }
 function gcLayout() {   // 2人=2等分、n人=n等分(縦の画面は縦に、横の画面は横に並べる)
   const g = $("gcGrid"), n = Math.max(1, g.children.length), portrait = innerHeight >= innerWidth;
   const big = n <= 3 ? n : Math.ceil(Math.sqrt(n)), small = Math.ceil(n / big);
@@ -1237,9 +1154,55 @@ function gcTile(name, stream, self) {
   if (stream) { v.srcObject = stream; if (stream.getVideoTracks().length) t.classList.add("hasv"); }
   return t;
 }
-async function startGroupCall(video) {
+function gcTrack(r) {   // どの部屋に、だれがいるかを覚えておく(ボタンを押したとき、部屋があれば入るため)
+  const d = r.data || {}, k = r.kind, key = d.key;
+  if (!key || !groups[key]) return;
+  let x = gcRooms[key];
+  if (!x || x.id !== r.call_id) { if (k === "g-leave") return; x = gcRooms[key] = { id: r.call_id, key, present: new Set(), video: false, host: "" }; }
+  if (k === "g-invite") { x.host = x.host || r.from_name; x.video = !!d.video; }
+  if (k === "g-leave") { x.present.delete(r.from_name); if (!x.present.size) delete gcRooms[key]; }
+  else x.present.add(r.from_name);
+  gcPaintJoin();
+}
+function gcPaintJoin() {   // 通話ボタンの隣: 1人でも入っていたら「主催者:〇〇 に参加する」
+  const b = $("gcJoinBtn"), r = current && groups[current] ? gcRooms[current] : null;
+  if (!r || !r.present.size || gc || callSt) { b.style.display = "none"; return; }
+  const host = r.host || [...r.present][0];
+  b.textContent = "主催者:" + disp(host) + " に参加する(" + r.present.size + "人)";
+  b.style.display = "";
+}
+async function gcJoinRoom(room) {   // 部屋に入る(入っても、だれもつながらなければ、5秒後にみんなを呼び直す)
+  const key = room.key || current;
+  if (!groups[key] || gc) return;
+  if (!(await gcEnter(room.id, key, !!room.video))) return;
+  setTimeout(() => {
+    if (gc && gc.id === room.id && !Object.keys(gc.peers).length)
+      for (const to of gcOthers(key)) sig("g-invite", { key, nick: myNick, video: !!room.video, gname: groups[key].name }, to, room.id);
+  }, 5000);
+}
+$("gcJoinBtn").addEventListener("click", () => { const r = current && gcRooms[current]; if (r) gcJoinRoom(r); });
+async function gcFindRoom(key) {   // このグループで、いま通話している部屋(なければ null)
+  const known = gcRooms[key];
+  if (known && known.present.size) return known;
+  const since = new Date(Date.now() - 2 * 3600e3).toISOString();   // アプリを開いていなかった間のぶんも、調べる
+  const { data } = await sb.from("call_signals").select("*").eq("to_name", me).like("kind", "g-%").gte("created_at", since).order("created_at");
+  const rooms = {};
+  for (const r of data || []) {
+    const d = r.data || {}, x = (rooms[r.call_id] ||= { id: r.call_id, key: null, present: new Set(), t: 0, host: "", video: false });
+    if (d.key) x.key = d.key;
+    if (r.kind === "g-invite") { x.host = x.host || r.from_name; x.video = !!d.video; }
+    if (r.kind === "g-leave") x.present.delete(r.from_name); else x.present.add(r.from_name);
+    x.t = Date.parse(r.created_at);
+  }
+  const live = Object.values(rooms).filter((x) => x.key === key && x.present.size).sort((a, b) => b.t - a.t)[0];
+  if (live) { gcRooms[key] = live; gcPaintJoin(); }
+  return live || null;
+}
+async function startGroupCall(video) {   // すでに部屋があれば、そこに入る。なければ、新しく始める
   const key = current;
   if (!groups[key] || gc) return;
+  const room = await gcFindRoom(key);
+  if (room) return gcJoinRoom({ ...room, key, video: !!video });
   const id = "g-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
   if (!(await gcEnter(id, key, !!video))) return;
   for (const to of gcOthers(key)) sig("g-invite", { key, nick: myNick, video: !!video, gname: groups[key].name }, to, id);
@@ -1262,7 +1225,7 @@ async function gcEnter(id, key, video) {
   ["gcCam", "gcFlip", "gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = hasV ? "" : "none"));
   gcLayout(); gcInfo(); gcBtns();
   gc.poll = setInterval(gcPoll, 1500);
-  for (const to of gcOthers(key)) sig("g-join", { nick: myNick }, to, id);   // 入った合図
+  for (const to of gcOthers(key)) sig("g-join", { nick: myNick, key }, to, id);   // 入った合図
   return true;
 }
 async function gcPoll() {
@@ -1304,6 +1267,7 @@ async function gcOffer(name) {
 async function gcSignal(r) {
   const k = r.kind, d = r.data || {}, from = r.from_name;
   if (d.nick) nicks[from] = d.nick;
+  gcTrack(r);
   if (k === "g-invite") {
     if (gc || gcInv || !groups[d.key] || Date.now() - new Date(r.created_at) > 90000) return;
     gcInv = { id: r.call_id, key: d.key, from, video: !!d.video };
@@ -1317,7 +1281,7 @@ async function gcSignal(r) {
   try {
     if (k === "g-join") {   // お互いに知らせ合って、名前が小さいほうが offer を送る(同時に入っても、ぶつからない)
       if (gc.peers[from] || !gcPeer(from)) return;
-      sig("g-join", { nick: myNick }, from, gc.id);
+      sig("g-join", { nick: myNick, key: gc.key }, from, gc.id);
       if (me < from) await gcOffer(from);
     } else if (k === "g-offer") {
       const p = gcPeer(from); if (!p) return;
@@ -1335,7 +1299,7 @@ async function gcLeave() {
   gc = null; clearInterval(g.poll); clearInterval(g.blurTimer);
   if (g.blurTrack) { try { g.blurTrack.stop(); } catch (e) {} }
   $("gcSrc").srcObject = null; $("gcFx").style.display = "none";
-  for (const to of gcOthers(g.key)) sig("g-leave", null, to, g.id).then(() => {}, () => {});
+  for (const to of gcOthers(g.key)) sig("g-leave", { key: g.key }, to, g.id).then(() => {}, () => {});
   Object.values(g.peers).forEach((p) => { try { p.pc.close(); } catch (e) {} });
   g.stream.getTracks().forEach((t) => t.stop());
   $("gcBox").style.display = "none"; $("gcGrid").textContent = ""; gcBtns();

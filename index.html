@@ -143,9 +143,15 @@
   .gca { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #2c3532; color: #fff; font-size: 38px; }
   .gca img { width: 100%; height: 100%; object-fit: cover; }
   .gcn { position: absolute; left: 6px; bottom: 6px; color: #fff; background: #0009; padding: 1px 10px; border-radius: 999px; font-size: 12px; }
-  #gcBar { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); color: #fff; font-size: 13px; }
+  #gcBar { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); color: #fff; font-size: 13px; }
   #gcBar button { font-size: 18px; padding: 6px 14px; border-radius: 999px; }
   #gcEnd { background: #e5484d; color: #fff; border: 0; }
+  #gcFx { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; color: #fff; font-size: 13px; padding: 4px 8px; }
+  #gcFxBtns { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  #gcFxBtns button { padding: 3px 8px; font-size: 13px; }
+  #gcFxVal { min-width: 3.4em; text-align: center; cursor: pointer; }
+  #gcFxVal.over { color: #ff7b7b; }
+  #gcFxNum { width: 4.5em; font-size: 14px; padding: 2px 4px; }
   #gcInv { position: fixed; left: 8px; right: 8px; bottom: 80px; z-index: 2500; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 8px 12px; box-shadow: 0 4px 16px #0004; }
   #gcInv span { flex: 1; font-size: 13px; }
   .gapli { height: 3.2em; display: flex; align-items: flex-end; padding: 0 12px 4px; font-size: 11px; color: var(--sub); list-style: none; pointer-events: none; }
@@ -395,7 +401,16 @@
 
 <div id="gcBox" style="display:none">
   <div id="gcGrid"></div>
-  <div id="gcBar"><span id="gcInfo"></span><button type="button" id="gcMic">🎤</button><button type="button" id="gcCam">📷</button><button type="button" id="gcEnd">退出</button></div>
+  <video id="gcSrc" muted playsinline style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
+  <div id="gcFx" style="display:none">
+    <b id="gcFxName"></b>
+    <div id="gcFxBtns">
+      <button type="button" data-d="-10">−10</button><button type="button" data-d="-5">−5</button><button type="button" data-d="-1">−1</button>
+      <b id="gcFxVal">100%</b><input id="gcFxNum" type="number" min="0" max="500" style="display:none">
+      <button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button><button type="button" data-d="10">+10</button>
+    </div>
+  </div>
+  <div id="gcBar"><span id="gcInfo"></span><button type="button" id="gcMic">🎤</button><button type="button" id="gcCam">📷</button><button type="button" id="gcFlip">🔄</button><button type="button" id="gcBlur">🌫 ぼかし</button><button type="button" id="gcMosaic">🔲 モザイク</button><button type="button" id="gcEnd">退出</button></div>
 </div>
 <div id="gcInv" style="display:none"><span id="gcInvText"></span><button type="button" id="gcJoin">参加</button><button type="button" id="gcNo">×</button></div>
 
@@ -461,7 +476,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-f";
+const APP_VERSION = "11/27-g";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1239,8 +1254,12 @@ async function gcEnter(id, key, video) {
   }
   gc = { id, key, video, stream, peers: {}, t0: Date.now() };
   gcInv = null; $("gcInv").style.display = "none";
-  $("gcBox").style.display = "flex"; $("gcGrid").textContent = ""; $("gcGrid").append(gcTile(me, stream, true));
-  $("gcMic").textContent = "🎤"; $("gcCam").textContent = "📷"; $("gcCam").style.display = stream.getVideoTracks().length ? "" : "none";
+  const hasV = stream.getVideoTracks().length > 0;
+  gc.self = gcTile(me, stream, true); gc.srcEl = $("gcSrc"); gc.facing = "user";
+  gc.self.querySelector("video").style.transform = "scaleX(-1)";   // 内カメだけ鏡のように反転
+  $("gcBox").style.display = "flex"; $("gcGrid").textContent = ""; $("gcGrid").append(gc.self);
+  $("gcMic").textContent = "🎤"; $("gcCam").textContent = "📷"; $("gcBlur").textContent = "🌫 ぼかし"; $("gcMosaic").textContent = "🔲 モザイク"; $("gcFx").style.display = "none";
+  ["gcCam", "gcFlip", "gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = hasV ? "" : "none"));
   gcLayout(); gcInfo(); gcBtns();
   gc.poll = setInterval(gcPoll, 1500);
   for (const to of gcOthers(key)) sig("g-join", { nick: myNick }, to, id);   // 入った合図
@@ -1261,7 +1280,7 @@ function gcPeer(name) {
   if (gc.peers[name]) return gc.peers[name];
   if (Object.keys(gc.peers).length + 1 >= GC_MAX) return null;
   const pc = new RTCPeerConnection({ iceServers: STUN }), tile = gcTile(name, null, false), p = gc.peers[name] = { pc, tile };
-  gc.stream.getTracks().forEach((t) => pc.addTrack(t, gc.stream));
+  gc.stream.getTracks().forEach((t) => pc.addTrack(t.kind === "video" && gc.blurOn && gc.blurTrack ? gc.blurTrack : t, gc.stream));   // 加工中に入ってきた人にも、加工した映像を送る
   pc.ontrack = (e) => {
     const v = tile.querySelector("video"); if (e.streams[0]) { v.srcObject = e.streams[0]; v.play().catch(() => {}); }
     if (e.track.kind === "video") tile.classList.add("hasv");
@@ -1313,12 +1332,100 @@ async function gcSignal(r) {
 }
 async function gcLeave() {
   const g = gc; if (!g) return;
-  gc = null; clearInterval(g.poll);
+  gc = null; clearInterval(g.poll); clearInterval(g.blurTimer);
+  if (g.blurTrack) { try { g.blurTrack.stop(); } catch (e) {} }
+  $("gcSrc").srcObject = null; $("gcFx").style.display = "none";
   for (const to of gcOthers(g.key)) sig("g-leave", null, to, g.id).then(() => {}, () => {});
   Object.values(g.peers).forEach((p) => { try { p.pc.close(); } catch (e) {} });
   g.stream.getTracks().forEach((t) => t.stop());
   $("gcBox").style.display = "none"; $("gcGrid").textContent = ""; gcBtns();
 }
+// --- 1対1と同じ: カメラ切り替え / ぼかし / モザイク(0〜500%、最初は100%) ---
+async function gcSwap(track) {   // 全員に送っている映像を、差し替える
+  if (!gc || !track) return;
+  for (const p of Object.values(gc.peers)) {
+    const s = p.pc.getSenders().find((x) => x.track && x.track.kind === "video");
+    if (s) { try { await s.replaceTrack(track); } catch (e) {} }
+  }
+}
+function gcFxStart(c) {
+  const src = $("gcSrc"); src.srcObject = new MediaStream(c.stream.getVideoTracks()); src.play().catch(() => {});
+  if (!c.cv) { c.cv = document.createElement("canvas"); c.cv.width = 640; c.cv.height = 480; }
+  if (!c.blurTrack) c.blurTrack = c.cv.captureStream(24).getVideoTracks()[0];
+  clearInterval(c.blurTimer); c.blurTimer = setInterval(() => blurDraw(c), 42);
+  gcSwap(c.blurTrack);
+  c.self.querySelector("video").srcObject = new MediaStream([c.blurTrack]);   // 自分の画面も、みんなに見えている通りにする
+}
+function gcFxStop(c) {
+  clearInterval(c.blurTimer);
+  gcSwap(c.stream.getVideoTracks()[0]);
+  c.self.querySelector("video").srcObject = c.stream;
+}
+function gcPaintFx(c) {
+  const v = fxVal(c);
+  $("gcFxVal").textContent = v + "%"; $("gcFxVal").classList.toggle("over", v > 100); $("gcFxName").textContent = FX_NAME[c.fx];
+}
+function gcToggleFx(kind) {
+  const c = gc; if (!c || !c.stream.getVideoTracks().length) return;
+  if (c.fx === kind) { c.fx = null; c.blurOn = false; gcFxStop(c); }
+  else {
+    const was = c.blurOn;
+    c.fx = kind; c.blurOn = true;
+    if (c.blur == null) c.blur = 100;
+    if (c.mosaic == null) c.mosaic = 100;
+    if (!was) gcFxStart(c);
+  }
+  $("gcBlur").textContent = c.fx === "blur" ? "🌫 外す" : "🌫 ぼかし";
+  $("gcMosaic").textContent = c.fx === "mosaic" ? "🔲 外す" : "🔲 モザイク";
+  $("gcFx").style.display = c.fx ? "flex" : "none";
+  if (c.fx) gcPaintFx(c);
+}
+$("gcBlur").addEventListener("click", () => gcToggleFx("blur"));
+$("gcMosaic").addEventListener("click", () => gcToggleFx("mosaic"));
+$("gcFxBtns").addEventListener("pointerdown", (e) => {   // 押し続けると、連続で変わる
+  const b = e.target.closest("button[data-d]"), c = gc;
+  if (!b || !c || !c.fx) return;
+  const d = +b.dataset.d, step = () => { setFxVal(c, clampN(fxVal(c) + d, 0, 500)); gcPaintFx(c); };
+  step();
+  let iv = 0;
+  const t0 = setTimeout(() => { iv = setInterval(step, 90); }, 400);
+  const stop = () => { clearTimeout(t0); clearInterval(iv); removeEventListener("pointerup", stop); removeEventListener("pointercancel", stop); };
+  addEventListener("pointerup", stop); addEventListener("pointercancel", stop);
+});
+$("gcFxVal").addEventListener("click", () => {   // 数字をタップすると、直接入力できる(0〜500)
+  const c = gc; if (!c || !c.fx) return;
+  const n = $("gcFxNum");
+  n.value = fxVal(c); $("gcFxVal").style.display = "none"; n.style.display = ""; n.focus(); n.select();
+  const key = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); n.blur(); } };
+  const done = () => {
+    n.removeEventListener("blur", done); n.removeEventListener("keydown", key);
+    const v = parseFloat(n.value);
+    if (isFinite(v)) setFxVal(c, Math.round(clampN(v, 0, 500)));
+    n.style.display = "none"; $("gcFxVal").style.display = ""; gcPaintFx(c);
+  };
+  n.addEventListener("blur", done); n.addEventListener("keydown", key);
+});
+async function gcFlip() {   // 内カメ / 外カメ
+  const c = gc; if (!c || !c.stream.getVideoTracks().length) return;
+  const old = c.stream.getVideoTracks()[0], wasOn = old.enabled, prev = c.facing || "user", next = prev === "user" ? "environment" : "user";
+  old.stop();   // スマホは、カメラを2つ同時に使えないことがあるので、先に止める
+  let nt = null;
+  for (const f of [next, prev]) {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: f, width: { ideal: 640 }, height: { ideal: 480 } } });
+      nt = s.getVideoTracks()[0]; c.facing = f; break;
+    } catch (e) {}
+  }
+  if (!nt || gc !== c) { if (nt) nt.stop(); if (!nt) $("status").textContent = "カメラを切り替えられませんでした"; return; }
+  nt.enabled = wasOn;
+  if (c.blurOn) $("gcSrc").srcObject = new MediaStream([nt]);   // 加工中は、加工の元の映像だけ差し替える
+  else await gcSwap(nt);
+  c.stream.removeTrack(old); c.stream.addTrack(nt);
+  const v = c.self.querySelector("video");
+  if (!c.blurOn) v.srcObject = c.stream;
+  v.style.transform = c.facing === "user" ? "scaleX(-1)" : "none";
+}
+$("gcFlip").addEventListener("click", gcFlip);
 $("gcEnd").addEventListener("click", gcLeave);
 addEventListener("pagehide", () => { if (gc) gcLeave(); });
 $("gcMic").addEventListener("click", () => { const t = gc && gc.stream.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $("gcMic").textContent = t.enabled ? "🎤" : "🔇"; });
@@ -2418,7 +2525,7 @@ function avgColor(c, v) {   // 映像の平均の色(6フレームに1回だけ�
   return c.avg;
 }
 function blurDraw(c) {
-  const v = $("srcVideo");
+  const v = c.srcEl || $("srcVideo");
   if (!v.videoWidth) return;
   const cv = c.cv, ctx = cv.getContext("2d"), w = v.videoWidth, h = v.videoHeight;
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }

@@ -114,6 +114,7 @@
   body.picking .row { cursor: pointer; }
   body.picking .row .m { outline: 1px dashed var(--accent); }
   .row.nest { margin-left: 28px; border-left: 3px solid var(--line); padding-left: 6px; }
+  .row.nest.mine { margin-left: 0; margin-right: 28px; border-left: 0; padding-left: 0; border-right: 3px solid var(--line); padding-right: 6px; }   /* 返信は、書いた人の側に置く */
   .rq { display: block; opacity: .7; font-size: 11px; margin-bottom: 2px; }
   .rx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .rxc { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; cursor: pointer; }
@@ -151,6 +152,10 @@
   #gcInv span { flex: 1; font-size: 13px; }
   .gapli { height: 3.2em; display: flex; align-items: flex-end; padding: 0 12px 4px; font-size: 11px; color: var(--sub); list-style: none; pointer-events: none; }
   #gcJoinBtn { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--panel)); cursor: pointer; white-space: nowrap; }
+  #vrBar { display: flex; gap: 8px; align-items: center; padding: 4px 12px; font-size: 12px; background: color-mix(in srgb, #e5484d 14%, var(--panel)); }
+  #vrBar span { flex: 1; }
+  audio.au { width: 230px; max-width: 100%; height: 36px; display: block; }
+  .noshare #gcShare, .noshare #callShare { display: none !important; }
   #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
   #fmtBar button { min-width: 34px; padding: 2px 8px; }
   #peerState { max-height: 1.8em; overflow: hidden; }
@@ -338,12 +343,14 @@
     <div id="editbar">編集中… <button type="button" id="cancelEdit">キャンセル</button></div>
     <div id="attachBar"></div>
     <p id="ngMsg"></p>
+    <div id="vrBar" style="display:none"><span id="vrText"></span><button type="button" id="vrCancel">✕ やめる</button><button type="button" id="vrSend">送信</button></div>
     <div id="replyBar" style="display:none"><span id="replyText"></span><button type="button" id="replyCancel">×</button></div>
     <div id="fmtBar"><button type="button" data-c="b" aria-label="太字"><b>B</b></button><button type="button" data-c="u" aria-label="下線"><u>U</u></button><button type="button" data-c="s" aria-label="取り消し線"><s>S</s></button><button type="button" data-c="r" aria-label="赤" style="color:#e5484d">R</button><button type="button" id="replyBtn">↩ 返信</button></div>
     <form id="send">
       <button type="button" id="attach" aria-label="ファイルを送る" disabled>📎</button>
       <input type="file" id="file" multiple hidden>
       <button type="button" id="stkBtn" aria-label="スタンプ" disabled>🙂</button>
+      <button type="button" id="vrBtn" aria-label="ボイスメッセージ" disabled>🎙</button>
       <textarea id="text" rows="1" maxlength="1000" placeholder="メッセージ" autocomplete="off" disabled></textarea>
       <button class="primary" type="submit" disabled>送信</button>
     </form>
@@ -371,6 +378,7 @@
   <button type="button" id="callFlip" style="display:none">🔄 カメラ切替</button>
   <button type="button" id="callBlur" style="display:none">🌫 ぼかし</button>
   <button type="button" id="callMosaic" style="display:none">🔲 モザイク</button>
+  <button type="button" id="callShare" style="display:none">🖥 画面共有</button>
   <div id="blurRow" style="display:none"><span id="fxName">ぼかし</span><b id="blurVal" title="タップで数字を入力">100%</b><input type="number" id="blurNum" min="0" max="500" step="1" style="display:none"><div id="fxBtns"><button type="button" data-d="-10">−10</button><button type="button" data-d="-5">−5</button><button type="button" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button><button type="button" data-d="10">+10</button></div></div>
   <button type="button" id="callEnd" class="danger">切る</button>
 </div>
@@ -398,7 +406,7 @@
       <button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button><button type="button" data-d="10">+10</button>
     </div>
   </div>
-  <div id="gcBar"><span id="gcInfo"></span><button type="button" id="gcMic">🎤</button><button type="button" id="gcCam">📷</button><button type="button" id="gcFlip">🔄</button><button type="button" id="gcBlur">🌫 ぼかし</button><button type="button" id="gcMosaic">🔲 モザイク</button><button type="button" id="gcEnd">退出</button></div>
+  <div id="gcBar"><span id="gcInfo"></span><button type="button" id="gcMic">🎤</button><button type="button" id="gcCam">📷</button><button type="button" id="gcFlip">🔄</button><button type="button" id="gcBlur">🌫 ぼかし</button><button type="button" id="gcMosaic">🔲 モザイク</button><button type="button" id="gcShare">🖥 画面共有</button><button type="button" id="gcEnd">退出</button></div>
 </div>
 <div id="gcInv" style="display:none"><span id="gcInvText"></span><button type="button" id="gcJoin">参加</button><button type="button" id="gcNo">×</button></div>
 
@@ -464,7 +472,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-j";
+const APP_VERSION = "11/27-k";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1221,7 +1229,7 @@ async function gcEnter(id, key, video) {
   gc.self = gcTile(me, stream, true); gc.srcEl = $("gcSrc"); gc.facing = "user";
   gc.self.querySelector("video").style.transform = "scaleX(-1)";   // 内カメだけ鏡のように反転
   $("gcBox").style.display = "flex"; $("gcGrid").textContent = ""; $("gcGrid").append(gc.self);
-  $("gcMic").textContent = "🎤"; $("gcCam").textContent = "📷"; $("gcBlur").textContent = "🌫 ぼかし"; $("gcMosaic").textContent = "🔲 モザイク"; $("gcFx").style.display = "none";
+  $("gcMic").textContent = "🎤"; $("gcCam").textContent = "📷"; $("gcBlur").textContent = "🌫 ぼかし"; $("gcMosaic").textContent = "🔲 モザイク"; $("gcShare").textContent = "🖥 画面共有"; $("gcFx").style.display = "none";
   ["gcCam", "gcFlip", "gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = hasV ? "" : "none"));
   gcLayout(); gcInfo(); gcBtns();
   gc.poll = setInterval(gcPoll, 1500);
@@ -1243,10 +1251,15 @@ function gcPeer(name) {
   if (gc.peers[name]) return gc.peers[name];
   if (Object.keys(gc.peers).length + 1 >= GC_MAX) return null;
   const pc = new RTCPeerConnection({ iceServers: STUN }), tile = gcTile(name, null, false), p = gc.peers[name] = { pc, tile };
-  gc.stream.getTracks().forEach((t) => pc.addTrack(t.kind === "video" && gc.blurOn && gc.blurTrack ? gc.blurTrack : t, gc.stream));   // 加工中に入ってきた人にも、加工した映像を送る
+  const vt = gc.sharing ? gc.shareTrack : gc.blurOn && gc.blurTrack ? gc.blurTrack : null;   // 共有・加工の途中で入ってきた人にも、いまの映像を送る
+  gc.stream.getTracks().forEach((t) => pc.addTrack(t.kind === "video" && vt ? vt : t, gc.stream));
+  if (!gc.stream.getVideoTracks().length) pc.addTransceiver(gc.sharing ? gc.shareTrack : "video", { direction: "sendrecv" });   // 音声だけでも、ほかの人の映像を見られる/画面共有できる
   pc.ontrack = (e) => {
     const v = tile.querySelector("video"); if (e.streams[0]) { v.srcObject = e.streams[0]; v.play().catch(() => {}); }
-    if (e.track.kind === "video") tile.classList.add("hasv");
+    if (e.track.kind === "video") {   // 映像が流れてきたときだけ、映像を出す(それまでは、アイコン)
+      const sync = () => tile.classList.toggle("hasv", !e.track.muted);
+      e.track.onmute = sync; e.track.onunmute = sync; sync();
+    }
   };
   pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" && gc && gc.peers[name] === p) gcDrop(name); };
   $("gcGrid").append(tile); gcLayout(); gcInfo();
@@ -1298,6 +1311,7 @@ async function gcLeave() {
   const g = gc; if (!g) return;
   gc = null; clearInterval(g.poll); clearInterval(g.blurTimer);
   if (g.blurTrack) { try { g.blurTrack.stop(); } catch (e) {} }
+  if (g.shareTrack) { try { g.shareTrack.stop(); } catch (e) {} }
   $("gcSrc").srcObject = null; $("gcFx").style.display = "none";
   for (const to of gcOthers(g.key)) sig("g-leave", { key: g.key }, to, g.id).then(() => {}, () => {});
   Object.values(g.peers).forEach((p) => { try { p.pc.close(); } catch (e) {} });
@@ -1305,11 +1319,11 @@ async function gcLeave() {
   $("gcBox").style.display = "none"; $("gcGrid").textContent = ""; gcBtns();
 }
 // --- 1対1と同じ: カメラ切り替え / ぼかし / モザイク(0〜500%、最初は100%) ---
-async function gcSwap(track) {   // 全員に送っている映像を、差し替える
-  if (!gc || !track) return;
+async function gcSwap(track) {   // 全員に送っている映像を、差し替える(音声だけで入った人の分も)
+  if (!gc) return;
   for (const p of Object.values(gc.peers)) {
-    const s = p.pc.getSenders().find((x) => x.track && x.track.kind === "video");
-    if (s) { try { await s.replaceTrack(track); } catch (e) {} }
+    const tr = p.pc.getTransceivers().find((x) => x.receiver && x.receiver.track && x.receiver.track.kind === "video");
+    if (tr && tr.sender) { try { await tr.sender.replaceTrack(track); } catch (e) {} }
   }
 }
 function gcFxStart(c) {
@@ -1330,7 +1344,7 @@ function gcPaintFx(c) {
   $("gcFxVal").textContent = v + "%"; $("gcFxVal").classList.toggle("over", v > 100); $("gcFxName").textContent = FX_NAME[c.fx];
 }
 function gcToggleFx(kind) {
-  const c = gc; if (!c || !c.stream.getVideoTracks().length) return;
+  const c = gc; if (!c || c.sharing || !c.stream.getVideoTracks().length) return;
   if (c.fx === kind) { c.fx = null; c.blurOn = false; gcFxStop(c); }
   else {
     const was = c.blurOn;
@@ -1370,7 +1384,7 @@ $("gcFxVal").addEventListener("click", () => {   // 数字をタップすると�
   n.addEventListener("blur", done); n.addEventListener("keydown", key);
 });
 async function gcFlip() {   // 内カメ / 外カメ
-  const c = gc; if (!c || !c.stream.getVideoTracks().length) return;
+  const c = gc; if (!c || c.sharing || !c.stream.getVideoTracks().length) return;
   const old = c.stream.getVideoTracks()[0], wasOn = old.enabled, prev = c.facing || "user", next = prev === "user" ? "environment" : "user";
   old.stop();   // スマホは、カメラを2つ同時に使えないことがあるので、先に止める
   let nt = null;
@@ -1390,6 +1404,30 @@ async function gcFlip() {   // 内カメ / 外カメ
   v.style.transform = c.facing === "user" ? "scaleX(-1)" : "none";
 }
 $("gcFlip").addEventListener("click", gcFlip);
+// --- 画面共有(グループ) ---
+async function gcShare() {
+  const c = gc; if (!c) return;
+  if (c.sharing) return gcShareStop();
+  let st;
+  try { st = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false }); } catch (e) { return; }   // 画面を選ばなかったときも、ここ
+  const t = st.getVideoTracks()[0];
+  c.shareTrack = t; c.sharing = true;
+  t.addEventListener("ended", gcShareStop);   // ブラウザの「共有を停止」でも、止まる
+  await gcSwap(t);
+  const v = c.self.querySelector("video"); v.srcObject = new MediaStream([t]); v.style.transform = "none"; c.self.classList.add("hasv");
+  $("gcShare").textContent = "🖥 共有をやめる";
+}
+async function gcShareStop() {
+  const c = gc; if (!c || !c.sharing) return;
+  c.sharing = false; try { c.shareTrack.stop(); } catch (e) {}
+  await gcSwap(c.blurOn && c.blurTrack ? c.blurTrack : c.stream.getVideoTracks()[0] || null);
+  const v = c.self.querySelector("video");
+  v.srcObject = c.blurOn && c.blurTrack ? new MediaStream([c.blurTrack]) : c.stream;
+  v.style.transform = c.facing === "user" ? "scaleX(-1)" : "none";
+  if (!c.stream.getVideoTracks().length) c.self.classList.remove("hasv");
+  $("gcShare").textContent = "🖥 画面共有";
+}
+$("gcShare").addEventListener("click", gcShare);
 $("gcEnd").addEventListener("click", gcLeave);
 addEventListener("pagehide", () => { if (gc) gcLeave(); });
 $("gcMic").addEventListener("click", () => { const t = gc && gc.stream.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $("gcMic").textContent = t.enabled ? "🎤" : "🔇"; });
@@ -1400,6 +1438,76 @@ $("gcJoin").addEventListener("click", async () => {
   if (groups[iv.key]) await gcEnter(iv.id, iv.key, iv.video);
 });
 $("gcNo").addEventListener("click", () => { gcInv = null; $("gcInv").style.display = "none"; });
+
+// ===== 画面共有(1対1。ビデオ通話のとき) =====
+if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) document.documentElement.classList.add("noshare");   // この端末では、使えない
+async function callShareToggle() {
+  const c = callSt; if (!c || !c.stream || !c.stream.getVideoTracks().length) return;
+  if (c.sharing) return callShareStop();
+  let st;
+  try { st = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false }); } catch (e) { return; }
+  const t = st.getVideoTracks()[0];
+  c.shareTrack = t; c.sharing = true;
+  t.addEventListener("ended", callShareStop);
+  await swapSender(c, t);
+  $("localVideo").srcObject = new MediaStream([t]); $("localVideo").style.transform = "none";
+  $("callShare").textContent = "🖥 共有をやめる";
+}
+async function callShareStop() {
+  const c = callSt; if (!c || !c.sharing) return;
+  c.sharing = false; try { c.shareTrack.stop(); } catch (e) {}
+  await swapSender(c, c.blurOn && c.blurTrack ? c.blurTrack : c.stream.getVideoTracks()[0]);
+  $("localVideo").srcObject = c.blurOn && c.blurTrack ? new MediaStream([c.blurTrack]) : c.stream;
+  $("localVideo").style.transform = c.facing === "user" ? "scaleX(-1)" : "none";
+  $("callShare").textContent = "🖥 画面共有";
+}
+$("callShare").addEventListener("click", callShareToggle);
+
+// ===== ボイスメッセージ(🎙を押して録音 → 「送信」。最大3分) =====
+const vr = { rec: null, chunks: [], t0: 0, timer: 0, stream: null, cancel: false, mime: "" };
+function vrMime() { return ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || ""; }
+async function vrStart() {
+  if (!current || vr.rec) return;
+  if (gc || callSt) { $("status").textContent = "通話中は、録音できません"; return; }
+  if (!window.MediaRecorder) { $("status").textContent = "この端末では、録音できません"; return; }
+  try { vr.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { $("status").textContent = "マイクが使えません(" + e.name + "): 許可を確認してね"; return; }
+  vr.mime = vrMime(); vr.chunks = []; vr.cancel = false;
+  vr.rec = new MediaRecorder(vr.stream, vr.mime ? { mimeType: vr.mime } : undefined);
+  vr.rec.ondataavailable = (e) => { if (e.data && e.data.size) vr.chunks.push(e.data); };
+  vr.rec.onstop = vrDone;
+  vr.rec.start(1000); vr.t0 = Date.now();
+  $("vrBar").style.display = "flex"; vrTick(); vr.timer = setInterval(vrTick, 250);
+}
+function vrTick() {
+  const s = Math.floor((Date.now() - vr.t0) / 1000);
+  $("vrText").textContent = "● 録音中 " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + "(最大3分)";
+  if (s >= 180) vrStop(false);
+}
+function vrStop(cancel) {
+  if (!vr.rec) return;
+  vr.cancel = !!cancel; clearInterval(vr.timer);
+  try { vr.rec.stop(); } catch (e) { vrDone(); }
+}
+async function vrDone() {
+  const dur = Math.round((Date.now() - vr.t0) / 1000), chunks = vr.chunks, cancel = vr.cancel, mime = (vr.rec && vr.rec.mimeType) || vr.mime || "audio/webm";
+  if (vr.stream) vr.stream.getTracks().forEach((t) => t.stop());
+  vr.rec = null; vr.stream = null; clearInterval(vr.timer);
+  $("vrBar").style.display = "none";
+  if (cancel || !chunks.length || dur < 1) return;
+  const type = mime.split(";")[0], ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+  const blob = new Blob(chunks, { type });
+  try {
+    $("status").textContent = "ボイスを送っています…";
+    const up = await uploadOne({ name: "voice." + ext, blob, type, size: blob.size });
+    const f = { body: "", files: [{ ...up, name: "ボイスメッセージ", voice: true, dur }] };
+    if (replyTo) f.reply_to = replyTo.id;
+    await send(f); setReply(null); $("status").textContent = "";
+  } catch (e) { $("status").textContent = "ボイスを送れませんでした: " + (e.message || e); }
+}
+$("vrBtn").addEventListener("click", vrStart);
+$("vrSend").addEventListener("click", () => vrStop(false));
+$("vrCancel").addEventListener("click", () => vrStop(true));
 
 // ===== リアクション(Teams風) と 返信 =====
 const REACTS = ["😊", "👍", "❤️", "😂", "😮", "😢", "😠"];   // ニッコリ グッド ハート 笑い びっくり 悲しい 怒り
@@ -1447,7 +1555,10 @@ function row(m) {
   const r = document.createElement("div");
   r.className = "row" + (mine ? " mine" : "") + (selected.has(m.id) ? " sel" : "");
   r.addEventListener("click", () => {
-    if (pickReply) { setReply(m); return; }   // 「↩ 返信」を押したあと、タップしたメッセージが返信先
+    if (pickReply) {
+      if (mine) { $("replyText").textContent = "自分のメッセージには、返信できません(相手のメッセージをタップしてね)"; return; }
+      setReply(m); return;
+    }   // 「↩ 返信」を押したあと、タップしたメッセージが返信先
     if (!selecting || !mine) return;   // 選べるのは自分のメッセージだけ
     if (selected.has(m.id)) selected.delete(m.id); else selected.add(m.id);
     r.classList.toggle("sel");
@@ -1469,6 +1580,10 @@ function row(m) {
       im.addEventListener("load", () => { const box = $("msgs"); if (box._stick) box.scrollTop = box.scrollHeight; });
       im.addEventListener("click", () => { if (!selecting) window.open(f.url, "_blank"); });
       b.append(im);
+    } else if (f.voice || /^audio\//.test(f.type || "")) {   // ボイスメッセージ
+      const au = document.createElement("audio");
+      au.src = f.url; au.controls = true; au.preload = "metadata"; au.className = "au";
+      b.append(au);
     } else if (isVid(f.type)) {
       const v = document.createElement("video");
       v.src = f.url; v.controls = true; v.playsInline = true; v.preload = "metadata"; v.className = "mv";
@@ -1507,7 +1622,7 @@ function row(m) {
   }
   if (!selecting) {
     acts.push(["😊", "rc", () => { if (b.close) b.close(); openReact(m); }]);
-    acts.push(["↩", "rp", () => { if (b.close) b.close(); setReply(m); }]);
+    if (!mine) acts.push(["↩", "rp", () => { if (b.close) b.close(); setReply(m); }]);   // 自分のメッセージには、返信しない
   }
   const av = document.createElement("span");   // LINEのように、発言ごとにアイコン(吹き出しは、丸い長方形のまま)
   av.className = "ini mav";
@@ -1932,7 +2047,7 @@ function showCall(text, o = {}) {
   $("callAnswer").style.display = o.answer ? "" : "none";
   $("callMute").style.display = o.mute ? "" : "none";
   const vid = !!(callSt && callSt.video && callSt.stream && callSt.stream.getVideoTracks().length);
-  ["callCam", "callFlip", "callBlur", "callMosaic"].forEach((id) => ($(id).style.display = vid ? "" : "none"));
+  ["callCam", "callFlip", "callBlur", "callMosaic", "callShare"].forEach((id) => ($(id).style.display = vid ? "" : "none"));
   $("callEnd").style.display = "";
   $("callX").style.display = "none";
   $("callMin").style.display = "";
@@ -2065,6 +2180,7 @@ async function acceptCall() {
   await sig("accept");
 }
 async function endCall(msg, tell = true, kind = "hangup") {
+  if (callSt && callSt.shareTrack) { try { callSt.shareTrack.stop(); } catch (e) {} }
   const c = callSt;
   if (!c) return;
   callSt = null;
@@ -2100,7 +2216,7 @@ async function endCall(msg, tell = true, kind = "hangup") {
   if (pairs) $("callDbg").textContent = Object.entries(c.cnt || {}).map(([k, v]) => k + (v > 1 ? "×" + v : "")).join(" ") + pairs;
   $("status").textContent = msg || "通話を終了しました";
   $("callText").textContent = msg || "通話を終了しました";
-  ["callAnswer", "callMute", "callCam", "callFlip", "callBlur", "callMosaic", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
+  ["callAnswer", "callMute", "callCam", "callFlip", "callBlur", "callMosaic", "callShare", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
   $("blurRow").style.display = "none";
   $("callBar").style.width = "";
   $("callX").style.display = "";
@@ -2410,6 +2526,7 @@ $("useCode").addEventListener("click", () => redeem($("codeIn").value));
 
 // ===== 内カメ / 外カメ、画質 =====
 async function flipCam() {
+  if (callSt && callSt.sharing) return;
   const c = callSt;
   if (!c || !c.video || !c.stream) return;
   const old = c.stream.getVideoTracks()[0];
@@ -2557,6 +2674,7 @@ function paintFx(c) {
   $("fxName").textContent = FX_NAME[c.fx];
 }
 function toggleFx(kind) {
+  if (callSt && callSt.sharing) return;
   const c = callSt;
   if (!c || !c.stream) return;
   if (c.fx === kind) { c.fx = null; c.blurOn = false; blurStop(c); }

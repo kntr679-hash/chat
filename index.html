@@ -119,6 +119,11 @@
   .rx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .rxc { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 12px; cursor: pointer; }
   .rxc.me { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+  #rxWhoTop { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  #rxWhoTop b { flex: 1; }
+  #rxWhoList { min-width: 220px; max-height: 50vh; overflow: auto; }
+  #rxWhoList .rwh { font-size: 15px; margin: 8px 0 2px; }
+  #rxWhoList .rwp { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
   #rpBtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   #rpBtns button { font-size: 26px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
   .acts .rc, .acts .rp { background: #7b8a84; color: #fff; }
@@ -156,6 +161,8 @@
   #gcBox.viewing .gct.shown video { object-fit: contain; background: #000; }
   #gcBox.viewing .gct.shown .gcn { display: none; }
   #remoteVideo.shared { object-fit: contain; background: #000; }
+  #shareBar { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 4000; display: flex; gap: 10px; align-items: center; background: #e5484d; color: #fff; padding: 6px 8px 6px 14px; border-radius: 999px; box-shadow: 0 4px 16px #0006; font-size: 13px; white-space: nowrap; }
+  #shareBar button { background: #fff; color: #e5484d; border: 0; border-radius: 999px; padding: 4px 12px; font-weight: 700; cursor: pointer; }
   #gcInv { position: fixed; left: 8px; right: 8px; bottom: 80px; z-index: 2500; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 8px 12px; box-shadow: 0 4px 16px #0004; }
   #gcInv span { flex: 1; font-size: 13px; }
   .gapli { height: 3.2em; display: flex; align-items: flex-end; padding: 0 12px 4px; font-size: 11px; color: var(--sub); list-style: none; pointer-events: none; }
@@ -163,7 +170,6 @@
   #vrBar { display: flex; gap: 8px; align-items: center; padding: 4px 12px; font-size: 12px; background: color-mix(in srgb, #e5484d 14%, var(--panel)); }
   #vrBar span { flex: 1; }
   audio.au { width: 230px; max-width: 100%; height: 36px; display: block; }
-  .noshare #gcShare, .noshare #callShare { display: none !important; }
   #fxTop { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
   #fxTop b { flex: 1; }
   #fxGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: 55vh; overflow: auto; min-width: min(80vw, 320px); }
@@ -435,6 +441,8 @@
   <div class="dlgBtns"><button type="button" id="grpLeave" class="danger" style="display:none">抜ける</button><button type="button" id="grpSave" class="ok">作る</button><button type="button" id="grpClose">閉じる</button></div>
 </dialog>
 
+<div id="shareBar" style="display:none"><span>🖥 画面共有中</span><button type="button" id="shareStop">共有を終わる</button></div>
+
 <div id="gcBox" style="display:none">
   <div id="gcGrid"></div>
   <video id="gcSrc" muted playsinline style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
@@ -460,6 +468,11 @@
   <div id="fxTop"><b>文字の効果</b><button type="button" id="fxClose">閉じる</button></div>
   <p class="seen">文字を選んでから押すと、その文字に付きます。選ばずに押すと、これから打つ文字に付きます。^ で効果が終わります。つなげて使えます: /b/r/big x2 本文^^^ ・ どのコマンドも、あとに数や色を付けられます(強さ・速さ・太さなど。効かない組み合わせは、付けても変化しません)</p>
   <div id="fxGrid"></div>
+</dialog>
+
+<dialog id="rxWhoDlg">
+  <div id="rxWhoTop"><b>リアクションした人</b><button type="button" id="rxWhoClose">閉じる</button></div>
+  <div id="rxWhoList"></div>
 </dialog>
 
 <dialog id="rpDlg"><div id="rpBtns"></div></dialog>
@@ -518,7 +531,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-o";
+const APP_VERSION = "11/27-q";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -922,7 +935,14 @@ function renderHead() {
 }
 
 const topOf = (x) => (friends.has(x) || !!groups[x] ? 1 : 0);   // フレンドと、入っているグループが上(ピン留め)
-function renderList() {
+var rlQ = false;
+function renderList() {   // 同じ瞬間に何回呼ばれても、描き直しは1回だけ
+  if (rlQ) return;
+  rlQ = true;
+  const go = () => { rlQ = false; renderListNow(); };
+  if (document.hidden) go(); else requestAnimationFrame(go);
+}
+function renderListNow() {
   const people = new Set([...online, ...friends, ...Object.keys(logs), ...Object.keys(groups)]);   // 入っているグループは、いつも出す
   if (current) people.add(current);
   const ids = [...people].filter((n) => n !== me)
@@ -999,30 +1019,53 @@ function openChat(id) {
   $("text").focus();
 }
 
-function renderMsgs(force) {
+var rmQ = false, rmForce = false, msgCache;
+function renderMsgs(force) {   // 同じ瞬間に何回呼ばれても、描き直しは1回だけ(更新がチカチカ続かないように)
+  rmForce = rmForce || !!force;
+  if (rmQ) return;
+  rmQ = true;
+  const go = () => { rmQ = false; const f = rmForce; rmForce = false; renderMsgsNow(f); };
+  if (document.hidden) go(); else requestAnimationFrame(go);
+}
+function renderMsgsNow(force) {   // 変わったメッセージだけ作り直す(スクロール中も、位置が飛ばない)
   const box = $("msgs");
+  msgCache = msgCache || new Map();
+  if (box._cur !== current) { box.textContent = ""; msgCache = new Map(); box._cur = current; openEl = null; }   // 相手を切り替えたときだけ、全部作り直す
   const stick = force || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  const keep = box.scrollTop;   // 作り直しても、見ている位置を保つ
   box._stick = stick;
-  box.textContent = "";
-  openEl = null;
   const log = current ? logs[current] || [] : [];
+  const items = [];   // 画面に出す順番: { key, sig(中身の目印), build }
   if (!log.length) {
-    const p = document.createElement("p");
-    p.className = "hint";
-    p.textContent = !current ? "左の一覧から、話したい人をクリック"
+    const t = !current ? "左の一覧から、話したい人をクリック"
       : groups[current] ? disp(current) + " のチャットを始めよう"
       : online.has(current) ? disp(current) + " とのチャットを始めよう"
       : "まだいません。" + disp(current) + " の入室を待っています…";
-    box.append(p);
+    items.push({ key: "hint", sig: t, build: () => { const p = document.createElement("p"); p.className = "hint"; p.textContent = t; return p; } });
   }
-  const seenAt = current && groups[current] ? seenMap(log) : null;
+  const seenAt = current && groups[current] ? seenMap(log) : null, inG = !!(current && groups[current]);
   const pos = new Map(log.map((m, i) => [m.id, i])), kids = {};
   const rootOf = (m) => { let x = m, n = 0; while (x.reply_to && pos.has(x.reply_to) && n++ < 30) x = log[pos.get(x.reply_to)]; return x; };
   log.forEach((m) => { if (m.reply_to && pos.has(m.reply_to)) (kids[rootOf(m).id] ||= []).push(m); });
-  const put = (m, nest) => { const r = row(m); if (nest) r.classList.add("nest"); box.append(r); const i = pos.get(m.id); if (seenAt && seenAt[i]) box.append(seenRow(seenAt[i])); };
+  const put = (m, nest) => {
+    const pm = m.reply_to && pos.has(m.reply_to) ? log[pos.get(m.reply_to)] : null;
+    const sig = [JSON.stringify(m), JSON.stringify(reacts[m.id] || 0), pm ? pm.body + "/" + disp(pm.from_name) : "", disp(m.from_name), icons[m.from_name] || "", nest ? 1 : 0, inG ? 1 : 0, selecting ? 1 : 0, selected.has(m.id) ? 1 : 0, m.from_name === me ? 1 : 0].join("|");
+    items.push({ key: "m" + m.id, sig, build: () => { const r = row(m); if (nest) r.classList.add("nest"); return r; } });
+    const ids = seenAt && seenAt[pos.get(m.id)];
+    if (ids) items.push({ key: "s" + m.id, sig: ids.map((x) => x + disp(x) + (icons[x] || "")).join(","), build: () => seenRow(ids) });
+  };
   log.forEach((m) => { if (m.reply_to && pos.has(m.reply_to)) return; put(m); (kids[m.id] || []).forEach((k) => put(k, true)); });   // 返信は、元のメッセージの下に
-  box.scrollTop = stick ? box.scrollHeight : keep;
+  const next = new Map(), els = [];
+  for (const it of items) {
+    const old = msgCache.get(it.key);
+    let el;
+    if (old && old.sig === it.sig) el = old.el;   // 変わっていないものは、そのまま使う
+    else { el = it.build(); if (old && openEl && old.el.contains(openEl)) openEl = null; }
+    next.set(it.key, { sig: it.sig, el }); els.push(el);
+  }
+  msgCache = next;
+  for (let i = 0; i < els.length; i++) { const cur = box.childNodes[i]; if (cur !== els[i]) box.insertBefore(els[i], cur || null); }
+  while (box.childNodes.length > els.length) box.lastChild.remove();
+  if (stick) box.scrollTop = box.scrollHeight;
 }
 
 function btn(t, c, f) {
@@ -1466,7 +1509,7 @@ async function gcLeave() {
   for (const to of gcOthers(g.key)) sig("g-leave", { key: g.key }, to, g.id).then(() => {}, () => {});
   Object.values(g.peers).forEach((p) => { try { p.pc.close(); } catch (e) {} });
   g.stream.getTracks().forEach((t) => t.stop());
-  $("gcBox").style.display = "none"; $("gcBox").classList.remove("mini", "viewing"); $("gcGrid").textContent = ""; gcBtns();
+  $("gcBox").style.display = "none"; $("gcBox").classList.remove("mini", "viewing"); $("gcGrid").textContent = ""; gcBtns(); paintShare();
 }
 // --- 1対1と同じ: カメラ切り替え / ぼかし / モザイク(0〜500%、最初は100%) ---
 async function gcSwap(track) {   // 全員に送っている映像を、差し替える(音声だけで入った人の分も)
@@ -1558,6 +1601,7 @@ $("gcFlip").addEventListener("click", gcFlip);
 async function gcShare() {
   const c = gc; if (!c) return;
   if (c.sharing) return gcShareStop();
+  if (!shareOk()) return;
   let st;
   try { st = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false }); } catch (e) { return; }   // 画面を選ばなかったときも、ここ
   const t = st.getVideoTracks()[0];
@@ -1565,7 +1609,7 @@ async function gcShare() {
   t.addEventListener("ended", gcShareStop);   // ブラウザの「共有を停止」でも、止まる
   await gcSwap(t);
   const v = c.self.querySelector("video"); v.srcObject = new MediaStream([t]); v.style.transform = "none"; c.self.classList.add("hasv");
-  $("gcShare").textContent = "🖥 共有をやめる";
+  $("gcShare").textContent = "🖥 共有をやめる"; paintShare();
   for (const to of gcOthers(c.key)) sig("g-share", { on: true, key: c.key }, to, c.id);
   gcMini(true); openChat(c.key);   // 共有を始めたら、通話を小さくして、トークの画面にする
 }
@@ -1578,7 +1622,7 @@ async function gcShareStop() {
   v.srcObject = c.blurOn && c.blurTrack ? new MediaStream([c.blurTrack]) : c.stream;
   v.style.transform = c.facing === "user" ? "scaleX(-1)" : "none";
   if (!c.stream.getVideoTracks().length) c.self.classList.remove("hasv");
-  $("gcShare").textContent = "🖥 画面共有";
+  $("gcShare").textContent = "🖥 画面共有"; paintShare();
 }
 $("gcShare").addEventListener("click", gcShare);
 function gcShareView() {   // だれかが画面共有しているとき: その画面だけを、いっぱいに出す(相手の画面に、画面がそのまま映っているように)
@@ -1616,10 +1660,18 @@ $("gcJoin").addEventListener("click", async () => {
 $("gcNo").addEventListener("click", () => { gcInv = null; $("gcInv").style.display = "none"; });
 
 // ===== 画面共有(1対1。ビデオ通話のとき) =====
-if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) document.documentElement.classList.add("noshare");   // この端末では、使えない
+function shareOk() {   // 画面共有に対応していない端末(iPhone・iPadのSafariなど)では、理由を出す
+  if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) return true;
+  const t = "この端末のブラウザは、画面共有に対応していません(パソコンのChrome・Edgeなどで使えます)";
+  $("status").textContent = t;
+  if (gc) { $("gcInfo").textContent = t; setTimeout(gcInfo, 4000); }
+  else if (callSt) { const old = $("callText").textContent; $("callText").textContent = t; setTimeout(() => { if (callSt) $("callText").textContent = old; }, 4000); }
+  return false;
+}
 async function callShareToggle() {
   const c = callSt; if (!c || !c.stream || !c.stream.getVideoTracks().length) return;
   if (c.sharing) return callShareStop();
+  if (!shareOk()) return;
   let st;
   try { st = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false }); } catch (e) { return; }
   const t = st.getVideoTracks()[0];
@@ -1627,7 +1679,7 @@ async function callShareToggle() {
   t.addEventListener("ended", callShareStop);
   await swapSender(c, t);
   $("localVideo").srcObject = new MediaStream([t]); $("localVideo").style.transform = "none";
-  $("callShare").textContent = "🖥 共有をやめる";
+  $("callShare").textContent = "🖥 共有をやめる"; paintShare();
   sig("share", { on: true });
   $("callMin").click(); openChat(c.peer);   // 共有を始めたら、通話を端にしまって、トークの画面にする
 }
@@ -1638,7 +1690,7 @@ async function callShareStop() {
   await swapSender(c, c.blurOn && c.blurTrack ? c.blurTrack : c.stream.getVideoTracks()[0]);
   $("localVideo").srcObject = c.blurOn && c.blurTrack ? new MediaStream([c.blurTrack]) : c.stream;
   $("localVideo").style.transform = c.facing === "user" ? "scaleX(-1)" : "none";
-  $("callShare").textContent = "🖥 画面共有";
+  $("callShare").textContent = "🖥 画面共有"; paintShare();
 }
 $("callShare").addEventListener("click", callShareToggle);
 
@@ -1731,6 +1783,10 @@ $("gcVoice").addEventListener("click", async () => {
   $("gcVoice").textContent = c.robot ? "🤖 ロボット声をやめる" : "🤖 ロボット声";
 });
 
+function paintShare() {   // 共有している間は、どの画面でも、「共有を終わる」を出しておく(押すまで、共有は続く)
+  $("shareBar").style.display = (gc && gc.sharing) || (callSt && callSt.sharing) ? "flex" : "none";
+}
+$("shareStop").addEventListener("click", () => { if (gc && gc.sharing) gcShareStop(); else if (callSt && callSt.sharing) callShareStop(); });
 // ===== 通話中は、画面を消さない / 別のアプリを開いても、音が止まらないように(できる範囲で) =====
 let wakeLock = null, kaOn = false;
 async function keepAlive(on) {
@@ -1772,6 +1828,24 @@ async function toggleReact(m, emoji) {
   const { error } = had ? await sb.from("reactions").delete().eq("msg_id", m.id).eq("who", me).eq("emoji", emoji) : await sb.from("reactions").insert(r);
   if (error && error.code !== "23505") { if (had) addReact(r); else delReact(r); renderMsgs(); err(error); }
 }
+function showWho(m, first) {   // 長押しした絵文字を先頭に、だれがリアクションしたかを出す
+  const by = {}; (reacts[m.id] || []).forEach((x) => (by[x.emoji] ||= []).push(x.who));
+  const list = $("rxWhoList"); list.textContent = "";
+  for (const e of [first, ...REACTS.filter((x) => x !== first)]) {
+    if (!by[e]) continue;
+    const hd = document.createElement("div"); hd.className = "rwh"; hd.textContent = e + " " + by[e].length; list.append(hd);
+    for (const who of by[e]) {
+      const p = document.createElement("div"); p.className = "rwp";
+      const av = document.createElement("span"); av.className = "ini"; setAv(av, who);
+      const nm = document.createElement("span"); nm.textContent = who === me ? disp(who) + "(自分)" : disp(who);
+      p.append(av, nm); list.append(p);
+    }
+  }
+  if (!list.children.length) return;
+  $("rxWhoDlg").showModal();
+}
+$("rxWhoClose").addEventListener("click", () => $("rxWhoDlg").close());
+$("rxWhoDlg").addEventListener("click", (e) => { if (e.target === $("rxWhoDlg")) $("rxWhoDlg").close(); });
 function openReact(m) {
   const box = $("rpBtns"); box.textContent = "";
   for (const e of REACTS) {
@@ -1852,7 +1926,11 @@ function row(m) {
     for (const e of REACTS) if (by[e]) {
       const c = document.createElement("button");
       c.type = "button"; c.className = "rxc" + (by[e].includes(me) ? " me" : ""); c.textContent = e + " " + by[e].length; c.title = by[e].map(disp).join("、");
-      c.addEventListener("click", (ev) => { ev.stopPropagation(); if (!selecting && !pickReply) toggleReact(m, e); });
+      c.addEventListener("click", (ev) => { ev.stopPropagation(); if (c._lp) { c._lp = false; return; } if (!selecting && !pickReply) toggleReact(m, e); });
+      let lp = 0;   // 長押しで、だれがしたかを出す(ふつうに押すと、付ける/外す)
+      c.addEventListener("pointerdown", () => { c._lp = false; clearTimeout(lp); lp = setTimeout(() => { c._lp = true; showWho(m, e); }, 450); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((n) => c.addEventListener(n, () => clearTimeout(lp)));
+      c.addEventListener("contextmenu", (ev) => ev.preventDefault());
       rx.append(c);
     }
     b.append(rx);
@@ -2427,6 +2505,7 @@ async function endCall(msg, tell = true, kind = "hangup") {
   if (callSt && callSt.shareTrack) { try { callSt.shareTrack.stop(); } catch (e) {} }
   if (callSt && callSt.ac) { try { callSt.ac.close(); } catch (e) {} }
   $("remoteVideo").classList.remove("shared");
+  setTimeout(paintShare, 150);
   const c = callSt;
   if (!c) return;
   callSt = null;

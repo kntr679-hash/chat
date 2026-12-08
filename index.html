@@ -148,6 +148,14 @@
   #gcFxVal { min-width: 3.4em; text-align: center; cursor: pointer; }
   #gcFxVal.over { color: #ff7b7b; }
   #gcFxNum { width: 4.5em; font-size: 14px; padding: 2px 4px; }
+  #gcBox.mini { inset: auto 10px calc(10px + env(safe-area-inset-bottom, 0px)) auto; background: #1c2321; border-radius: 14px; box-shadow: 0 4px 16px #0006; }
+  #gcBox.mini #gcGrid { position: absolute; width: 2px; height: 2px; opacity: .01; overflow: hidden; pointer-events: none; flex: none; }   /* 音は、そのまま流れる */
+  #gcBox.mini #gcFx, #gcBox.mini .gcx { display: none !important; }
+  #gcBox.mini #gcBar { padding: 8px 10px; }
+  #gcBox.viewing .gct:not(.shown) { display: none; }
+  #gcBox.viewing .gct.shown video { object-fit: contain; background: #000; }
+  #gcBox.viewing .gct.shown .gcn { display: none; }
+  #remoteVideo.shared { object-fit: contain; background: #000; }
   #gcInv { position: fixed; left: 8px; right: 8px; bottom: 80px; z-index: 2500; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 8px 12px; box-shadow: 0 4px 16px #0004; }
   #gcInv span { flex: 1; font-size: 13px; }
   .gapli { height: 3.2em; display: flex; align-items: flex-end; padding: 0 12px 4px; font-size: 11px; color: var(--sub); list-style: none; pointer-events: none; }
@@ -156,6 +164,37 @@
   #vrBar span { flex: 1; }
   audio.au { width: 230px; max-width: 100%; height: 36px; display: block; }
   .noshare #gcShare, .noshare #callShare { display: none !important; }
+  #fxTop { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  #fxTop b { flex: 1; }
+  #fxGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: 55vh; overflow: auto; min-width: min(80vw, 320px); }
+  #fxGrid .fxh { grid-column: 1 / -1; font-size: 12px; color: var(--sub); margin-top: 6px; }
+  #fxGrid button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; overflow: hidden; }
+  #fxGrid .fxp { font-size: 14px; max-width: 100%; white-space: nowrap; overflow: hidden; }
+  #fxGrid small { font-size: 10px; color: var(--sub); }
+  .fx-blk { display: inline-block; }
+  .fx-clip { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  .fx-outline { color: transparent; -webkit-text-stroke: 1px var(--oc); }
+  .fx-neon { color: var(--c); animation: fxNeon 1.4s ease-in-out infinite alternate; }
+  @keyframes fxNeon { from { text-shadow: 0 0 2px var(--c), 0 0 6px var(--c); } to { text-shadow: 0 0 6px var(--c), 0 0 14px var(--c), 0 0 26px var(--c); } }
+  .fxc { display: inline-block; white-space: pre; }
+  .fxWave { animation: fxWave 1.2s ease-in-out infinite; }
+  @keyframes fxWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.35em); } }
+  .fxBounce { animation: fxBounce 1.1s ease-in-out infinite; }
+  @keyframes fxBounce { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-.6em); } 70% { transform: translateY(-.2em); } }
+  .fxTy { animation: fxTy .05s linear both; }
+  @keyframes fxTy { from { opacity: 0; } to { opacity: 1; } }
+  .fxBlink { animation: fxBlink 1s steps(1) infinite; }
+  @keyframes fxBlink { 50% { opacity: 0; } }
+  .fxPulse { animation: fxPulse 1s ease-in-out infinite; }
+  @keyframes fxPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+  .fxSpin { animation: fxSpin 2s linear infinite; }
+  @keyframes fxSpin { to { transform: rotate(360deg); } }
+  .fxFade { animation: fxFade 2s ease-in-out infinite alternate; }
+  @keyframes fxFade { from { opacity: .15; } to { opacity: 1; } }
+  .fxGlitch { animation: fxGlitch .9s steps(1) infinite; }
+  @keyframes fxGlitch { 0%, 20%, 60%, 100% { transform: none; text-shadow: none; } 10% { transform: translate(-2px, 1px); text-shadow: 2px 0 #f0f, -2px 0 #0ff; } 55% { transform: translate(2px, -1px); text-shadow: -2px 0 #f0f, 2px 0 #0ff; } }
+  .fx-spoil { background: #444; color: transparent; -webkit-text-fill-color: transparent; border-radius: .2em; cursor: pointer; }
+  .fx-spoil.show { background: transparent; color: inherit; -webkit-text-fill-color: currentColor; }
   #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
   #fmtBar button { min-width: 34px; padding: 2px 8px; }
   #peerState { max-height: 1.8em; overflow: hidden; }
@@ -163,7 +202,7 @@
   @keyframes fxShake { 0% { transform: translate(var(--px), 0); } 25% { transform: translate(0, var(--px)); } 50% { transform: translate(calc(-1 * var(--px)), 0); } 75% { transform: translate(0, calc(-1 * var(--px))); } 100% { transform: translate(var(--px), 0); } }
   .fxRb { animation: fxRb 2s linear infinite; }
   @keyframes fxRb { 0% { color: hsl(0 90% 55%); } 25% { color: hsl(90 90% 45%); } 50% { color: hsl(180 90% 45%); } 75% { color: hsl(270 90% 60%); } 100% { color: hsl(360 90% 55%); } }
-  @media (prefers-reduced-motion: reduce) { .fxShake, .fxRb { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .fxShake, .fxRb, .fxWave, .fxBounce, .fxTy, .fxBlink, .fxPulse, .fxSpin, .fxFade, .fxGlitch, .fx-neon { animation: none; } }
   #matchChips { margin: 10px 0; }
   .mchip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; margin: 4px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: var(--panel); }
   .mchip.over { outline: 2px solid var(--accent); }
@@ -345,7 +384,7 @@
     <p id="ngMsg"></p>
     <div id="vrBar" style="display:none"><span id="vrText"></span><button type="button" id="vrCancel">✕ やめる</button><button type="button" id="vrSend">送信</button></div>
     <div id="replyBar" style="display:none"><span id="replyText"></span><button type="button" id="replyCancel">×</button></div>
-    <div id="fmtBar"><button type="button" data-c="b" aria-label="太字"><b>B</b></button><button type="button" data-c="u" aria-label="下線"><u>U</u></button><button type="button" data-c="s" aria-label="取り消し線"><s>S</s></button><button type="button" data-c="r" aria-label="赤" style="color:#e5484d">R</button><button type="button" id="replyBtn">↩ 返信</button></div>
+    <div id="fmtBar"><button type="button" data-c="b" aria-label="太字"><b>B</b></button><button type="button" data-c="u" aria-label="下線"><u>U</u></button><button type="button" data-c="s" aria-label="取り消し線"><s>S</s></button><button type="button" data-c="r" aria-label="赤" style="color:#e5484d">R</button><button type="button" id="fxMore" aria-label="文字の効果">✨</button><button type="button" id="replyBtn">↩ 返信</button></div>
     <form id="send">
       <button type="button" id="attach" aria-label="ファイルを送る" disabled>📎</button>
       <input type="file" id="file" multiple hidden>
@@ -374,6 +413,7 @@
   <small id="callDbg"></small>
   <button type="button" id="callAnswer" class="ok">応答</button>
   <button type="button" id="callMute">🎙 ミュート</button>
+  <button type="button" id="callVoice" style="display:none">🤖 ロボット声</button>
   <button type="button" id="callCam" style="display:none">📷 カメラ停止</button>
   <button type="button" id="callFlip" style="display:none">🔄 カメラ切替</button>
   <button type="button" id="callBlur" style="display:none">🌫 ぼかし</button>
@@ -406,7 +446,7 @@
       <button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button><button type="button" data-d="10">+10</button>
     </div>
   </div>
-  <div id="gcBar"><span id="gcInfo"></span><button type="button" id="gcMic">🎤</button><button type="button" id="gcCam">📷</button><button type="button" id="gcFlip">🔄</button><button type="button" id="gcBlur">🌫 ぼかし</button><button type="button" id="gcMosaic">🔲 モザイク</button><button type="button" id="gcShare">🖥 画面共有</button><button type="button" id="gcEnd">退出</button></div>
+  <div id="gcBar"><span id="gcInfo"></span><button type="button" id="gcMic">🎤</button><button type="button" id="gcCam" class="gcx">📷</button><button type="button" id="gcFlip" class="gcx">🔄</button><button type="button" id="gcBlur" class="gcx">🌫 ぼかし</button><button type="button" id="gcMosaic" class="gcx">🔲 モザイク</button><button type="button" id="gcShare" class="gcx">🖥 画面共有</button><button type="button" id="gcVoice" class="gcx">🤖 ロボット声</button><button type="button" id="gcMin">⤡ 最小化</button><button type="button" id="gcEnd">退出</button></div>
 </div>
 <div id="gcInv" style="display:none"><span id="gcInvText"></span><button type="button" id="gcJoin">参加</button><button type="button" id="gcNo">×</button></div>
 
@@ -414,6 +454,12 @@
   <div id="stkTop"><b>スタンプ</b><button type="button" id="stkEdit">整理</button><button type="button" id="stkClose">閉じる</button></div>
   <div id="stkGrid"></div>
   <input type="file" id="stkFile" accept="image/*" hidden>
+</dialog>
+
+<dialog id="fxDlg">
+  <div id="fxTop"><b>文字の効果</b><button type="button" id="fxClose">閉じる</button></div>
+  <p class="seen">文字を選んでから押すと、その文字に付きます。選ばずに押すと、これから打つ文字に付きます。^ で効果が終わります。つなげて使えます: /b/r/big x2 本文^^^</p>
+  <div id="fxGrid"></div>
 </dialog>
 
 <dialog id="rpDlg"><div id="rpBtns"></div></dialog>
@@ -472,7 +518,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-k";
+const APP_VERSION = "11/27-m";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1008,61 +1054,102 @@ document.addEventListener("selectstart", (e) => {   // ボタンまわりの長�
   const el = e.target && e.target.nodeType === 3 ? e.target.parentElement : e.target;
   if (el && el.closest && el.closest("button, #fxBtns, #gcFxBtns, #callBar, #gcBar, #gcFx, #fmtBar, #stkGrid, .acts") && !el.closest("input, textarea")) e.preventDefault();
 });
-// ===== 文字の装飾(すべて、文字として扱う。<b> などのHTMLは、そのまま文字で出る) =====
-// /b 太字  /u 下線  /s 取り消し線  /r 赤  /color ff00ff  /big x3  /small x2(1%〜500%まで)  /shake 10px  /rainbow 10
-// つなげて書ける: /b/r/big x2 本文   ^ で、いちばん内側の装飾が終わる(^が無ければ、最後まで)
-const FMT_RE = /\/(big|small|shake|rainbow|color|b|u|s|r)(?:[ \t]+(x?\d+(?:\.\d+)?(?:px)?|[0-9a-fA-F]{6})(?=[\s\/^]|$))?/y;
-function rainbowize(el, speed) {
-  const per = 10 / speed, nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+// ===== 文字の効果(すべて、文字として扱う。<b> などのHTMLは、そのまま文字で出る) =====
+// 例: /b/r/big x2 本文^^^   /wave 波打つ^   /grad ff0000 0000ff 虹色^   /spoil ネタバレ^   (^ で、内側の効果が終わる。^ が無ければ最後まで)
+const FXCOL = {"red": "#e5484d", "blue": "#3b82f6", "green": "#22a06b", "yellow": "#eab308", "orange": "#f97316", "pink": "#ec4899", "purple": "#8b5cf6", "black": "#111111", "white": "#ffffff", "gray": "#8a8f98", "cyan": "#06b6d4", "brown": "#92400e", "赤": "#e5484d", "青": "#3b82f6", "緑": "#22a06b", "黄": "#eab308", "橙": "#f97316", "桃": "#ec4899", "紫": "#8b5cf6", "黒": "#111111", "白": "#ffffff", "灰": "#8a8f98"};
+const FXS = {"b": [], "i": [], "u": [], "s": [], "over": [], "mono": [], "sup": [], "sub": [], "flip": [], "upside": [], "spoil": [], "r": [], "color": ["c"], "bg": ["c"], "grad": ["c", "c"], "glow": ["c"], "neon": ["c"], "outline": ["c"], "shadow": ["c"], "big": ["n"], "small": ["n"], "wide": ["n"], "rot": ["n"], "shake": ["n"], "wave": ["n"], "bounce": ["n"], "blink": ["n"], "pulse": ["n"], "spin": ["n"], "glitch": [], "fade": ["n"], "rainbow": ["n"], "type": ["n"], "shout": [], "whisper": [], "ghost": []};   // 効果の名前: [引数(c=色 n=数 !=必ず要る)]
+const FXTOK = /^[ \t]+([#0-9a-zA-Z.%赤青緑黄橙桃紫黒白灰-]+)(?=[\s\/^]|$)/;
+const fxCol = (t) => FXCOL[t] || (/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t) ? "#" + t.replace("#", "") : null);
+const fxNum = (t) => /^(-?\d+(\.\d+)?(px|deg|s|%)?|x\d+(\.\d+)?)$/.test(t);
+function fxParse(src, j) {
+  const m = /^\/([a-z]+|[赤青緑黄橙桃紫黒白灰])/.exec(src.slice(j, j + 16)); if (!m) return null;
+  const name = m[1], spec = FXS[name] || (FXCOL[name] ? [] : null); if (!spec) return null;
+  let k = j + m[0].length; const args = [];
+  for (const t of spec) {
+    const mm = FXTOK.exec(src.slice(k, k + 24));
+    if (!mm || !(t[0] === "c" ? fxCol(mm[1]) : fxNum(mm[1]))) break;
+    args.push(mm[1]); k += mm[0].length;
+  }
+  if (args.length < spec.filter((t) => t.endsWith("!")).length) return null;   // 必ず要る引数が無ければ、ただの文字
+  return { name, args, end: k };
+}
+function charSplit(el, fn) {   // 1文字ずつに分ける(動きを、ずらして付けるため)
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
   while (w.nextNode()) nodes.push(w.currentNode);
-  const total = nodes.reduce((a, t) => a + [...t.data].length, 0) || 1;
+  const total = nodes.reduce((a, t) => a + [...t.data].length, 0);
+  if (!total || total > 400) return;   // 長すぎる文は、そのまま(重くならないように)
   let k = 0;
   for (const t of nodes) {
     const f = document.createDocumentFragment();
-    for (const c of t.data) {
-      const sp = document.createElement("span");
-      sp.className = "fxRb"; sp.textContent = c;
-      sp.style.animationDuration = per + "s"; sp.style.animationDelay = (-per * k++ / total) + "s";
-      f.append(sp);
-    }
+    for (const c of t.data) { const sp = document.createElement("span"); sp.className = "fxc"; sp.textContent = c; fn(sp, k++, total); f.append(sp); }
     t.replaceWith(f);
   }
+}
+function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 文字の大きさの倍率, post: 閉じたあとの仕上げ }
+  const st = el.style, cl = el.classList;
+  const num = (i, d, lo, hi) => { const v = parseFloat(String(a[i] || "").replace(/^x/, "")); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  const col = (i, d) => (a[i] ? fxCol(a[i]) : d);
+  const spd = () => num(0, 1, 0.1, 20);
+  const per = (cls, dur, step) => (e) => charSplit(e, (sp, k) => { sp.classList.add(cls); sp.style.animationDuration = dur + "s"; sp.style.animationDelay = -k * step + "s"; });
+  const size = (f) => { const want = clampN(sc * f, 0.01, 5); st.fontSize = want / sc + "em"; sc = want; };   // 1%〜500%
+  let post = null;
+  switch (name) {
+    case "b": st.fontWeight = "700"; break;
+    case "i": st.fontStyle = "italic"; break;
+    case "u": st.textDecoration = "underline"; break;
+    case "s": st.textDecoration = "line-through"; break;
+    case "over": st.textDecoration = "overline"; break;
+    case "mono": st.fontFamily = "ui-monospace, Menlo, Consolas, monospace"; break;
+    case "sup": st.verticalAlign = "super"; size(0.75); break;
+    case "sub": st.verticalAlign = "sub"; size(0.75); break;
+    case "flip": cl.add("fx-blk"); st.transform = "scaleX(-1)"; break;
+    case "upside": cl.add("fx-blk"); st.transform = "rotate(180deg)"; break;
+    case "rot": cl.add("fx-blk"); st.transform = "rotate(" + num(0, 15, -360, 360) + "deg)"; break;
+    case "r": st.color = FXCOL.red; break;
+    case "color": st.color = col(0, "#ff00ff"); break;   // 色を書き忘れたら、ピンク
+    case "bg": st.background = col(0, "#ffe14d"); st.padding = "0 .15em"; st.borderRadius = ".2em"; break;
+    case "grad": st.backgroundImage = "linear-gradient(90deg," + col(0, "#ff0000") + "," + col(1, a[0] && col(0) === "#0000ff" ? "#ffe14d" : "#0000ff") + ")"; cl.add("fx-clip"); break;
+    case "glow": { const c = col(0, "#ffd400"); st.textShadow = "0 0 4px " + c + ", 0 0 10px " + c; break; }
+    case "neon": cl.add("fx-neon"); st.setProperty("--c", col(0, "#ff2bd6")); break;
+    case "outline": cl.add("fx-outline"); st.setProperty("--oc", col(0, "#888")); break;
+    case "shadow": st.textShadow = "2px 2px 0 " + col(0, "rgba(0,0,0,.35)"); break;
+    case "big": size(num(0, 2, 0.001, 100000)); break;
+    case "small": size(1 / num(0, 2, 0.001, 100000)); break;
+    case "wide": st.letterSpacing = num(0, 3, 0, 20) * 0.1 + "em"; break;
+    case "shake": cl.add("fxShake"); st.setProperty("--px", num(0, 3, 1, 20) + "px"); break;
+    case "wave": post = per("fxWave", 1.2 / spd(), 0.1); break;
+    case "bounce": post = per("fxBounce", 1.1 / spd(), 0.09); break;
+    case "rainbow": { const d = 10 / num(0, 5, 1, 30); post = (e) => charSplit(e, (sp, k, n) => { sp.classList.add("fxRb"); sp.style.animationDuration = d + "s"; sp.style.animationDelay = -d * k / n + "s"; }); break; }
+    case "type": { const v = spd(); post = (e) => charSplit(e, (sp, k) => { sp.classList.add("fxTy"); sp.style.animationDelay = k * 0.07 / v + "s"; }); break; }
+    case "blink": cl.add("fx-blk", "fxBlink"); st.animationDuration = 1 / spd() + "s"; break;
+    case "pulse": cl.add("fx-blk", "fxPulse"); st.animationDuration = 1 / spd() + "s"; break;
+    case "spin": cl.add("fx-blk", "fxSpin"); st.animationDuration = 2 / spd() + "s"; break;
+    case "fade": cl.add("fx-blk", "fxFade"); st.animationDuration = 2 / spd() + "s"; break;
+    case "glitch": cl.add("fx-blk", "fxGlitch"); break;
+    case "spoil": cl.add("fx-spoil"); el.addEventListener("click", (ev) => { ev.stopPropagation(); cl.toggle("show"); }); break;   // タップすると見える
+    case "shout": st.fontWeight = "700"; st.color = FXCOL.red; size(1.5); cl.add("fxShake"); st.setProperty("--px", "2px"); break;
+    case "whisper": st.opacity = ".6"; st.fontStyle = "italic"; st.color = FXCOL.gray; size(0.8); break;
+    case "ghost": st.opacity = ".45"; cl.add("fx-blk", "fxFade"); st.animationDuration = "3s"; break;
+    default: if (FXCOL[name]) st.color = FXCOL[name];
+  }
+  return { sc, post };
 }
 function fmtBody(src) {
   const root = document.createDocumentFragment(), stack = [{ el: root, sc: 1 }];
   let buf = "", used = 0;
   const top = () => stack[stack.length - 1];
   const flush = () => { if (buf) { top().el.append(...linkify(buf)); buf = ""; } };
-  const closeTop = () => { flush(); const c = stack.pop(); if (c.rb) rainbowize(c.el, c.rb); };
+  const closeTop = () => { flush(); const c = stack.pop(); if (c.post) c.post(c.el); };
   for (let i = 0; i < src.length; i++) {
     const ch = src[i];
     if (ch === "/" && (i === 0 || /[\s^]/.test(src[i - 1]))) {   // 行や言葉の頭の「/」だけが、コマンド(http://… などは、そのまま)
       let j = i; const cmds = [];
-      while (src[j] === "/" && cmds.length < 12) {
-        FMT_RE.lastIndex = j;
-        const m = FMT_RE.exec(src);
-        if (!m || (m[1] === "color" && !/^[0-9a-fA-F]{6}$/.test(m[2] || ""))) break;
-        cmds.push([m[1], m[2] || ""]); j = FMT_RE.lastIndex;
-      }
+      while (src[j] === "/" && cmds.length < 12) { const c = fxParse(src, j); if (!c) break; cmds.push(c); j = c.end; }
       if (cmds.length && used + cmds.length <= 24) {
         flush(); used += cmds.length;
-        for (const [name, arg] of cmds) {
-          const parent = top(), el = document.createElement("span"), st = el.style;
-          let sc = parent.sc, rb = 0;
-          if (name === "b") st.fontWeight = "700";
-          else if (name === "u") st.textDecoration = "underline";
-          else if (name === "s") st.textDecoration = "line-through";
-          else if (name === "r") st.color = "#e5484d";
-          else if (name === "color") st.color = "#" + arg;
-          else if (name === "big" || name === "small") {
-            const k = parseFloat(arg.replace(/^x/, ""));
-            const f = isFinite(k) && k > 0 ? k : 2;
-            const want = clampN(name === "big" ? sc * f : sc / f, 0.01, 5);   // 1%〜500%
-            st.fontSize = want / sc + "em"; sc = want;
-          } else if (name === "shake") { el.className = "fxShake"; st.setProperty("--px", clampN(parseFloat(arg) || 3, 1, 20) + "px"); }
-          else if (name === "rainbow") rb = clampN(parseFloat(arg) || 5, 1, 30);
-          parent.el.append(el);
-          stack.push({ el, sc, rb });
+        for (const c of cmds) {
+          const parent = top(), el = document.createElement("span"), r = fxApply(c.name, c.args, el, parent.sc);
+          parent.el.append(el); stack.push({ el, sc: r.sc, post: r.post });
         }
         if (/[ \t\n]/.test(src[j] || "")) j++;   // コマンドと本文の間の、空白1つ
         i = j - 1;
@@ -1076,6 +1163,26 @@ function fmtBody(src) {
   while (stack.length > 1) closeTop();
   return root;
 }
+// ✨の一覧: 押すと、選んだ文字に付く(選ばないと、これから打つ文字に付く)
+const FXEX = {"color": "ff00ff", "bg": "ffe14d", "grad": "ff0000 0000ff", "glow": "ffd400", "neon": "ff2bd6", "big": "x2", "small": "x2", "wide": "3", "rot": "15", "shake": "4px", "wave": "2", "bounce": "2", "rainbow": "5", "type": "2", "spin": "1", "blink": "1", "pulse": "1", "fade": "1"}, FXGROUPS = [["装飾", ["b", "i", "u", "s", "over", "mono", "sup", "sub"]], ["色", ["r", "color", "bg", "grad", "glow", "neon", "outline", "shadow", "red", "blue", "green", "pink", "orange", "purple"]], ["大きさ・形", ["big", "small", "wide", "rot", "flip", "upside"]], ["動き", ["shake", "wave", "bounce", "blink", "pulse", "spin", "glitch", "fade", "rainbow", "type"]], ["いろいろ", ["spoil", "shout", "whisper", "ghost"]]];
+function fxPalette() {
+  const g = $("fxGrid"); g.textContent = "";
+  for (const [title, names] of FXGROUPS) {
+    const h = document.createElement("div"); h.className = "fxh"; h.textContent = title; g.append(h);
+    for (const n of names) {
+      const ex = FXEX[n] ? " " + FXEX[n] : "", b = document.createElement("button");
+      b.type = "button";
+      const pv = document.createElement("span"); pv.className = "fxp"; pv.append(fmtBody("/" + n + ex + " あいう ABC^"));
+      const nm = document.createElement("small"); nm.textContent = "/" + n;
+      b.append(pv, nm);
+      b.addEventListener("click", () => { $("fxDlg").close(); fmtWrap(n + ex); });
+      g.append(b);
+    }
+  }
+}
+$("fxMore").addEventListener("click", () => { fxPalette(); $("fxDlg").showModal(); });
+$("fxClose").addEventListener("click", () => $("fxDlg").close());
+$("fxDlg").addEventListener("click", (e) => { if (e.target === $("fxDlg")) $("fxDlg").close(); });
 // B U S R ボタン: 選んだ文字を /b …^ で包む。選んでいなければ、これから打つ文字のために /b ^ を入れて、間にカーソル
 function fmtWrap(c) {
   const t = $("text"); if (t.disabled) return;
@@ -1142,7 +1249,7 @@ let gc = null, gcInv = null;   // gc = { id, key, video, stream, peers: { 名前
 const gcOthers = (key) => (groups[key] ? groups[key].members : []).filter((x) => x !== me);
 function gcBtns() { const v = current && !callSt && !gc ? "" : "none"; $("callBtn").style.display = v; $("vcallBtn").style.display = v; gcPaintJoin(); }
 function gcLayout() {   // 2人=2等分、n人=n等分(縦の画面は縦に、横の画面は横に並べる)
-  const g = $("gcGrid"), n = Math.max(1, g.children.length), portrait = innerHeight >= innerWidth;
+  const g = $("gcGrid"), n = $("gcBox").classList.contains("viewing") ? 1 : Math.max(1, g.children.length), portrait = innerHeight >= innerWidth;
   const big = n <= 3 ? n : Math.ceil(Math.sqrt(n)), small = Math.ceil(n / big);
   g.style.gridTemplateColumns = "repeat(" + (portrait ? small : big) + ", 1fr)";
   g.style.gridTemplateRows = "repeat(" + (portrait ? big : small) + ", 1fr)";
@@ -1167,7 +1274,8 @@ function gcTrack(r) {   // どの部屋に、だれがいるかを覚えてお�
   if (!key || !groups[key]) return;
   let x = gcRooms[key];
   if (!x || x.id !== r.call_id) { if (k === "g-leave") return; x = gcRooms[key] = { id: r.call_id, key, present: new Set(), video: false, host: "" }; }
-  if (k === "g-invite") { x.host = x.host || r.from_name; x.video = !!d.video; }
+  if (k === "g-invite") x.host = x.host || r.from_name;
+  if (d.video) x.video = true;   // 1人でもビデオで入っている部屋は、ビデオの部屋
   if (k === "g-leave") { x.present.delete(r.from_name); if (!x.present.size) delete gcRooms[key]; }
   else x.present.add(r.from_name);
   gcPaintJoin();
@@ -1198,7 +1306,8 @@ async function gcFindRoom(key) {   // このグループで、いま通話して
   for (const r of data || []) {
     const d = r.data || {}, x = (rooms[r.call_id] ||= { id: r.call_id, key: null, present: new Set(), t: 0, host: "", video: false });
     if (d.key) x.key = d.key;
-    if (r.kind === "g-invite") { x.host = x.host || r.from_name; x.video = !!d.video; }
+    if (r.kind === "g-invite") x.host = x.host || r.from_name;
+    if (d.video) x.video = true;
     if (r.kind === "g-leave") x.present.delete(r.from_name); else x.present.add(r.from_name);
     x.t = Date.parse(r.created_at);
   }
@@ -1210,7 +1319,7 @@ async function startGroupCall(video) {   // すでに部屋があれば、そこ
   const key = current;
   if (!groups[key] || gc) return;
   const room = await gcFindRoom(key);
-  if (room) return gcJoinRoom({ ...room, key, video: !!video });
+  if (room) return gcJoinRoom({ ...room, key, video: !!(room.video || video) });   // 部屋がビデオなら、📞を押してもビデオで入る
   const id = "g-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
   if (!(await gcEnter(id, key, !!video))) return;
   for (const to of gcOthers(key)) sig("g-invite", { key, nick: myNick, video: !!video, gname: groups[key].name }, to, id);
@@ -1222,18 +1331,21 @@ async function gcEnter(id, key, video) {
   catch (e) {
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }   // カメラが使えないときは、音声だけで入る
     catch (e2) { $("status").textContent = "マイクが使えません(" + e2.name + "): 許可を確認してね"; return false; }
+    if (video) $("status").textContent = "カメラが使えないので、音声だけで入りました(許可を確認してね)";
   }
   gc = { id, key, video, stream, peers: {}, t0: Date.now() };
   gcInv = null; $("gcInv").style.display = "none";
+  $("gcBox").classList.remove("mini", "viewing"); $("gcMin").textContent = "⤡ 最小化";
   const hasV = stream.getVideoTracks().length > 0;
+  gc.video = hasV;
   gc.self = gcTile(me, stream, true); gc.srcEl = $("gcSrc"); gc.facing = "user";
   gc.self.querySelector("video").style.transform = "scaleX(-1)";   // 内カメだけ鏡のように反転
   $("gcBox").style.display = "flex"; $("gcGrid").textContent = ""; $("gcGrid").append(gc.self);
-  $("gcMic").textContent = "🎤"; $("gcCam").textContent = "📷"; $("gcBlur").textContent = "🌫 ぼかし"; $("gcMosaic").textContent = "🔲 モザイク"; $("gcShare").textContent = "🖥 画面共有"; $("gcFx").style.display = "none";
+  $("gcMic").textContent = "🎤"; $("gcCam").textContent = "📷"; $("gcBlur").textContent = "🌫 ぼかし"; $("gcMosaic").textContent = "🔲 モザイク"; $("gcShare").textContent = "🖥 画面共有"; $("gcVoice").textContent = "🤖 ロボット声"; $("gcFx").style.display = "none";
   ["gcCam", "gcFlip", "gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = hasV ? "" : "none"));
   gcLayout(); gcInfo(); gcBtns();
   gc.poll = setInterval(gcPoll, 1500);
-  for (const to of gcOthers(key)) sig("g-join", { nick: myNick, key }, to, id);   // 入った合図
+  for (const to of gcOthers(key)) sig("g-join", { nick: myNick, key, video: gc.video }, to, id);   // 入った合図
   return true;
 }
 async function gcPoll() {
@@ -1252,7 +1364,7 @@ function gcPeer(name) {
   if (Object.keys(gc.peers).length + 1 >= GC_MAX) return null;
   const pc = new RTCPeerConnection({ iceServers: STUN }), tile = gcTile(name, null, false), p = gc.peers[name] = { pc, tile };
   const vt = gc.sharing ? gc.shareTrack : gc.blurOn && gc.blurTrack ? gc.blurTrack : null;   // 共有・加工の途中で入ってきた人にも、いまの映像を送る
-  gc.stream.getTracks().forEach((t) => pc.addTrack(t.kind === "video" && vt ? vt : t, gc.stream));
+  gc.stream.getTracks().forEach((t) => pc.addTrack(t.kind === "video" && vt ? vt : t.kind === "audio" && gc.robot && gc.robotTrack ? gc.robotTrack : t, gc.stream));
   if (!gc.stream.getVideoTracks().length) pc.addTransceiver(gc.sharing ? gc.shareTrack : "video", { direction: "sendrecv" });   // 音声だけでも、ほかの人の映像を見られる/画面共有できる
   pc.ontrack = (e) => {
     const v = tile.querySelector("video"); if (e.streams[0]) { v.srcObject = e.streams[0]; v.play().catch(() => {}); }
@@ -1269,7 +1381,7 @@ function gcDrop(name) {
   if (!gc || !gc.peers[name]) return;
   const p = gc.peers[name]; delete gc.peers[name];
   try { p.pc.close(); } catch (e) {}
-  p.tile.remove(); gcLayout(); gcInfo();
+  p.tile.remove(); gcLayout(); gcInfo(); gcShareView();
 }
 async function gcOffer(name) {
   const p = gcPeer(name); if (!p) return;
@@ -1294,7 +1406,8 @@ async function gcSignal(r) {
   try {
     if (k === "g-join") {   // お互いに知らせ合って、名前が小さいほうが offer を送る(同時に入っても、ぶつからない)
       if (gc.peers[from] || !gcPeer(from)) return;
-      sig("g-join", { nick: myNick, key: gc.key }, from, gc.id);
+      sig("g-join", { nick: myNick, key: gc.key, video: gc.video }, from, gc.id);
+      if (gc.sharing) sig("g-share", { on: true, key: gc.key }, from, gc.id);   // 共有の途中で入ってきた人にも、知らせる
       if (me < from) await gcOffer(from);
     } else if (k === "g-offer") {
       const p = gcPeer(from); if (!p) return;
@@ -1304,6 +1417,9 @@ async function gcSignal(r) {
     } else if (k === "g-answer") {
       const p = gc.peers[from];
       if (p && p.pc.signalingState === "have-local-offer") await p.pc.setRemoteDescription({ type: "answer", sdp: d.sdp });
+    } else if (k === "g-share") {   // 相手の画面共有: その画面だけを、いっぱいに出す
+      const p = gcPeer(from);
+      if (p) { p.sharing = !!d.on; gcShareView(); }
     } else if (k === "g-leave") gcDrop(from);
   } catch (e) { $("status").textContent = "グループ通話: " + (e.message || e); }
 }
@@ -1312,11 +1428,12 @@ async function gcLeave() {
   gc = null; clearInterval(g.poll); clearInterval(g.blurTimer);
   if (g.blurTrack) { try { g.blurTrack.stop(); } catch (e) {} }
   if (g.shareTrack) { try { g.shareTrack.stop(); } catch (e) {} }
+  if (g.ac) { try { g.ac.close(); } catch (e) {} }
   $("gcSrc").srcObject = null; $("gcFx").style.display = "none";
   for (const to of gcOthers(g.key)) sig("g-leave", { key: g.key }, to, g.id).then(() => {}, () => {});
   Object.values(g.peers).forEach((p) => { try { p.pc.close(); } catch (e) {} });
   g.stream.getTracks().forEach((t) => t.stop());
-  $("gcBox").style.display = "none"; $("gcGrid").textContent = ""; gcBtns();
+  $("gcBox").style.display = "none"; $("gcBox").classList.remove("mini", "viewing"); $("gcGrid").textContent = ""; gcBtns();
 }
 // --- 1対1と同じ: カメラ切り替え / ぼかし / モザイク(0〜500%、最初は100%) ---
 async function gcSwap(track) {   // 全員に送っている映像を、差し替える(音声だけで入った人の分も)
@@ -1416,10 +1533,13 @@ async function gcShare() {
   await gcSwap(t);
   const v = c.self.querySelector("video"); v.srcObject = new MediaStream([t]); v.style.transform = "none"; c.self.classList.add("hasv");
   $("gcShare").textContent = "🖥 共有をやめる";
+  for (const to of gcOthers(c.key)) sig("g-share", { on: true, key: c.key }, to, c.id);
+  gcMini(true); openChat(c.key);   // 共有を始めたら、通話を小さくして、トークの画面にする
 }
 async function gcShareStop() {
   const c = gc; if (!c || !c.sharing) return;
   c.sharing = false; try { c.shareTrack.stop(); } catch (e) {}
+  for (const to of gcOthers(c.key)) sig("g-share", { on: false, key: c.key }, to, c.id);
   await gcSwap(c.blurOn && c.blurTrack ? c.blurTrack : c.stream.getVideoTracks()[0] || null);
   const v = c.self.querySelector("video");
   v.srcObject = c.blurOn && c.blurTrack ? new MediaStream([c.blurTrack]) : c.stream;
@@ -1428,6 +1548,17 @@ async function gcShareStop() {
   $("gcShare").textContent = "🖥 画面共有";
 }
 $("gcShare").addEventListener("click", gcShare);
+function gcShareView() {   // だれかが画面共有しているとき: その画面だけを、いっぱいに出す(相手の画面に、画面がそのまま映っているように)
+  if (!gc) return;
+  const who = Object.values(gc.peers).find((p) => p.sharing);
+  [...$("gcGrid").children].forEach((t) => t.classList.toggle("shown", !!who && t === who.tile));
+  $("gcBox").classList.toggle("viewing", !!who);
+  gcLayout();
+}
+function gcMini(on) {   // 小さくしても、音声はそのまま
+  $("gcBox").classList.toggle("mini", !!on); $("gcMin").textContent = on ? "⤢ 戻る" : "⤡ 最小化"; gcLayout();
+}
+$("gcMin").addEventListener("click", () => gcMini(!$("gcBox").classList.contains("mini")));
 $("gcEnd").addEventListener("click", gcLeave);
 addEventListener("pagehide", () => { if (gc) gcLeave(); });
 $("gcMic").addEventListener("click", () => { const t = gc && gc.stream.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $("gcMic").textContent = t.enabled ? "🎤" : "🔇"; });
@@ -1452,10 +1583,13 @@ async function callShareToggle() {
   await swapSender(c, t);
   $("localVideo").srcObject = new MediaStream([t]); $("localVideo").style.transform = "none";
   $("callShare").textContent = "🖥 共有をやめる";
+  sig("share", { on: true });
+  $("callMin").click(); openChat(c.peer);   // 共有を始めたら、通話を端にしまって、トークの画面にする
 }
 async function callShareStop() {
   const c = callSt; if (!c || !c.sharing) return;
   c.sharing = false; try { c.shareTrack.stop(); } catch (e) {}
+  sig("share", { on: false });
   await swapSender(c, c.blurOn && c.blurTrack ? c.blurTrack : c.stream.getVideoTracks()[0]);
   $("localVideo").srcObject = c.blurOn && c.blurTrack ? new MediaStream([c.blurTrack]) : c.stream;
   $("localVideo").style.transform = c.facing === "user" ? "scaleX(-1)" : "none";
@@ -1508,6 +1642,70 @@ async function vrDone() {
 $("vrBtn").addEventListener("click", vrStart);
 $("vrSend").addEventListener("click", () => vrStop(false));
 $("vrCancel").addEventListener("click", () => vrStop(true));
+
+// ===== ロボットの声(通話中。1対1もグループも) =====
+function robotVoice(c) {   // マイクの声に、低い音を掛け算(リングモジュレーション)して、短い反響を足す → 金属的なロボットの声
+  if (!c.ac) {
+    const ac = c.ac = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ac.createMediaStreamSource(new MediaStream(c.stream.getAudioTracks())), dest = ac.createMediaStreamDestination();
+    const ring = ac.createGain(); ring.gain.value = 0;
+    const osc = ac.createOscillator(); osc.type = "sine"; osc.frequency.value = 55; osc.connect(ring.gain); osc.start();
+    const delay = ac.createDelay(0.05); delay.delayTime.value = 0.012;
+    const fb = ac.createGain(); fb.gain.value = 0.45;
+    const out = ac.createGain(); out.gain.value = 1.8;
+    const comp = ac.createDynamicsCompressor();
+    src.connect(ring); ring.connect(out); ring.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(out);
+    out.connect(comp); comp.connect(dest);
+    c.robotTrack = dest.stream.getAudioTracks()[0];
+  }
+  if (c.ac.state === "suspended") c.ac.resume();
+}
+async function swapAudio(c, track) {
+  const s = c.pc && c.pc.getSenders().find((x) => x.track && x.track.kind === "audio");
+  if (s && track) { try { await s.replaceTrack(track); } catch (e) {} }
+}
+async function gcSwapAudio(track) {
+  if (!gc || !track) return;
+  for (const p of Object.values(gc.peers)) {
+    const tr = p.pc.getTransceivers().find((x) => x.receiver && x.receiver.track && x.receiver.track.kind === "audio");
+    if (tr && tr.sender) { try { await tr.sender.replaceTrack(track); } catch (e) {} }
+  }
+}
+$("callVoice").addEventListener("click", async () => {
+  const c = callSt; if (!c || !c.stream || !c.stream.getAudioTracks().length) return;
+  c.robot = !c.robot;
+  if (c.robot) robotVoice(c);
+  await swapAudio(c, c.robot ? c.robotTrack : c.stream.getAudioTracks()[0]);
+  $("callVoice").textContent = c.robot ? "🤖 ロボット声をやめる" : "🤖 ロボット声";
+});
+$("gcVoice").addEventListener("click", async () => {
+  const c = gc; if (!c) return;
+  c.robot = !c.robot;
+  if (c.robot) robotVoice(c);
+  await gcSwapAudio(c.robot ? c.robotTrack : c.stream.getAudioTracks()[0]);
+  $("gcVoice").textContent = c.robot ? "🤖 ロボット声をやめる" : "🤖 ロボット声";
+});
+
+// ===== 通話中は、画面を消さない / 別のアプリを開いても、音が止まらないように(できる範囲で) =====
+let wakeLock = null, kaOn = false;
+async function keepAlive(on) {
+  try {
+    if (on) {
+      if ("wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
+      if ("mediaSession" in navigator) {   // 「再生中のメディア」として、OSに伝える
+        navigator.mediaSession.metadata = new MediaMetadata({ title: "通話中" });
+        navigator.mediaSession.playbackState = "playing";
+        try { navigator.mediaSession.setActionHandler("hangup", () => { if (gc) gcLeave(); else if (callSt) endCall("通話を終えました"); }); } catch (e) {}
+        try { navigator.mediaSession.setActionHandler("enterpictureinpicture", () => { const v = $("remoteVideo").srcObject ? $("remoteVideo") : document.querySelector(".gct video"); if (v && v.requestPictureInPicture) v.requestPictureInPicture(); }); } catch (e) {}   // 別のアプリを開くとき、映像を小窓に
+      }
+    } else {
+      if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; }
+      if ("mediaSession" in navigator) { navigator.mediaSession.playbackState = "none"; navigator.mediaSession.metadata = null; }
+    }
+  } catch (e) {}
+}
+setInterval(() => { const on = !!(gc || (callSt && callSt.pc)); if (on !== kaOn) { kaOn = on; keepAlive(on); } }, 2000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && kaOn && !wakeLock) keepAlive(true); });
 
 // ===== リアクション(Teams風) と 返信 =====
 const REACTS = ["😊", "👍", "❤️", "😂", "😮", "😢", "😠"];   // ニッコリ グッド ハート 笑い びっくり 悲しい 怒り
@@ -1649,7 +1847,7 @@ function swipe(el, t, wd = W, dir = -1) {   // dir: -1 = 左へ(自分のメッ�
   let sx = null, x = 0, base = 0, moved = false;
   const set = (v, anim) => { t.style.transition = anim ? "" : "none"; t.style.transform = v ? `translateX(${v}px)` : ""; x = v; };
   el.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, .rxc")) return;   // リンク・リアクションのタップはスワイプにしない
+    if (e.target.closest("a, .rxc, .fx-spoil")) return;   // リンク・リアクションのタップはスワイプにしない
     if (openEl && openEl !== el) openEl.close();
     sx = e.clientX; base = x; moved = false; el.setPointerCapture(e.pointerId);
   });
@@ -2046,6 +2244,7 @@ function showCall(text, o = {}) {
   $("callText").textContent = text;
   $("callAnswer").style.display = o.answer ? "" : "none";
   $("callMute").style.display = o.mute ? "" : "none";
+  $("callVoice").style.display = o.mute ? "" : "none";
   const vid = !!(callSt && callSt.video && callSt.stream && callSt.stream.getVideoTracks().length);
   ["callCam", "callFlip", "callBlur", "callMosaic", "callShare"].forEach((id) => ($(id).style.display = vid ? "" : "none"));
   $("callEnd").style.display = "";
@@ -2094,7 +2293,7 @@ async function startCall(video) {
   if (groups[current]) return startGroupCall(video);
   const c = callSt = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), peer: current, caller: true, pending: [], video: !!video };
   $("callDbg").textContent = "";
-  $("callCam").textContent = "📷 カメラ停止"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("blurRow").style.display = "none";
+  $("callCam").textContent = "📷 カメラ停止"; $("callVoice").textContent = "🤖 ロボット声"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("blurRow").style.display = "none";
   showCall(video ? "カメラとマイクを確認中…" : "マイクを確認中…");
   pollSignals();
   try { c.stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? VIDEO : false }); }
@@ -2181,6 +2380,8 @@ async function acceptCall() {
 }
 async function endCall(msg, tell = true, kind = "hangup") {
   if (callSt && callSt.shareTrack) { try { callSt.shareTrack.stop(); } catch (e) {} }
+  if (callSt && callSt.ac) { try { callSt.ac.close(); } catch (e) {} }
+  $("remoteVideo").classList.remove("shared");
   const c = callSt;
   if (!c) return;
   callSt = null;
@@ -2216,7 +2417,7 @@ async function endCall(msg, tell = true, kind = "hangup") {
   if (pairs) $("callDbg").textContent = Object.entries(c.cnt || {}).map(([k, v]) => k + (v > 1 ? "×" + v : "")).join(" ") + pairs;
   $("status").textContent = msg || "通話を終了しました";
   $("callText").textContent = msg || "通話を終了しました";
-  ["callAnswer", "callMute", "callCam", "callFlip", "callBlur", "callMosaic", "callShare", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
+  ["callAnswer", "callMute", "callVoice", "callCam", "callFlip", "callBlur", "callMosaic", "callShare", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
   $("blurRow").style.display = "none";
   $("callBar").style.width = "";
   $("callX").style.display = "";
@@ -2240,7 +2441,7 @@ async function onSignal(p) {
     if (callSt || gc) { sig("busy", null, r.from_name, r.call_id); return; }
     if (d.nick) nicks[r.from_name] = d.nick;
     callSt = { id: r.call_id, peer: r.from_name, caller: false, pending: [], video: !!d.video };
-    $("callCam").textContent = "📷 カメラ停止"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("blurRow").style.display = "none";
+    $("callCam").textContent = "📷 カメラ停止"; $("callVoice").textContent = "🤖 ロボット声"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("blurRow").style.display = "none";
     $("callDbg").textContent = "";
     note("↓invite");
     pollSignals();
@@ -2284,6 +2485,7 @@ async function onSignal(p) {
     } else if (k === "reject") endCall("相手が応答できませんでした", false);
     else if (k === "busy") endCall("相手は通話中です", false);
     else if (k === "relay" && USE_RELAY) startRelay(true);
+    else if (k === "share") $("remoteVideo").classList.toggle("shared", !!d.on);   // 相手の画面共有: 切らずに全体を出す
     else if (k === "hangup") endCall("通話が終わりました", false);
   } catch (e) { endCall("通話でエラーが起きました: " + e.message); }
 }

@@ -133,8 +133,8 @@
   #gcBox { position: fixed; inset: 0; z-index: 3000; background: #000; display: flex; flex-direction: column; }
   #gcGrid { flex: 1; display: grid; gap: 2px; min-height: 0; }
   .gct { position: relative; background: #1b1f1e; overflow: hidden; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
-  .gct video { display: none; width: 100%; height: 100%; object-fit: cover; }
-  .gct.hasv video { display: block; }
+  .gct video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }   /* 見えなくても、描画はしておく(Safariは、描画しない映像を、流さないことがある) */
+  .gct.hasv video { opacity: 1; }
   .gct.hasv .gca { display: none; }
   .gca { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #2c3532; color: #fff; font-size: 38px; }
   .gca img { width: 100%; height: 100%; object-fit: cover; }
@@ -173,26 +173,26 @@
   #fxGrid small { font-size: 10px; color: var(--sub); }
   .fx-blk { display: inline-block; }
   .fx-clip { -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-  .fx-outline { color: transparent; -webkit-text-stroke: 1px var(--oc); }
+  .fx-outline { color: transparent; -webkit-text-stroke: var(--ow, 1px) var(--oc); }
   .fx-neon { color: var(--c); animation: fxNeon 1.4s ease-in-out infinite alternate; }
   @keyframes fxNeon { from { text-shadow: 0 0 2px var(--c), 0 0 6px var(--c); } to { text-shadow: 0 0 6px var(--c), 0 0 14px var(--c), 0 0 26px var(--c); } }
   .fxc { display: inline-block; white-space: pre; }
   .fxWave { animation: fxWave 1.2s ease-in-out infinite; }
-  @keyframes fxWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.35em); } }
+  @keyframes fxWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-1 * var(--amp, .35em))); } }
   .fxBounce { animation: fxBounce 1.1s ease-in-out infinite; }
-  @keyframes fxBounce { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-.6em); } 70% { transform: translateY(-.2em); } }
+  @keyframes fxBounce { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(calc(-1 * var(--amp, .6em))); } 70% { transform: translateY(calc(-.33 * var(--amp, .6em))); } }
   .fxTy { animation: fxTy .05s linear both; }
   @keyframes fxTy { from { opacity: 0; } to { opacity: 1; } }
   .fxBlink { animation: fxBlink 1s steps(1) infinite; }
   @keyframes fxBlink { 50% { opacity: 0; } }
   .fxPulse { animation: fxPulse 1s ease-in-out infinite; }
-  @keyframes fxPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+  @keyframes fxPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(calc(1 + var(--amp, .25))); } }
   .fxSpin { animation: fxSpin 2s linear infinite; }
   @keyframes fxSpin { to { transform: rotate(360deg); } }
   .fxFade { animation: fxFade 2s ease-in-out infinite alternate; }
-  @keyframes fxFade { from { opacity: .15; } to { opacity: 1; } }
+  @keyframes fxFade { from { opacity: calc(1 - var(--lo, .85)); } to { opacity: 1; } }
   .fxGlitch { animation: fxGlitch .9s steps(1) infinite; }
-  @keyframes fxGlitch { 0%, 20%, 60%, 100% { transform: none; text-shadow: none; } 10% { transform: translate(-2px, 1px); text-shadow: 2px 0 #f0f, -2px 0 #0ff; } 55% { transform: translate(2px, -1px); text-shadow: -2px 0 #f0f, 2px 0 #0ff; } }
+  @keyframes fxGlitch { 0%, 20%, 60%, 100% { transform: none; text-shadow: none; } 10% { transform: translate(calc(-1 * var(--g, 2px)), 1px); text-shadow: var(--g, 2px) 0 #f0f, calc(-1 * var(--g, 2px)) 0 #0ff; } 55% { transform: translate(var(--g, 2px), -1px); text-shadow: calc(-1 * var(--g, 2px)) 0 #f0f, var(--g, 2px) 0 #0ff; } }
   .fx-spoil { background: #444; color: transparent; -webkit-text-fill-color: transparent; border-radius: .2em; cursor: pointer; }
   .fx-spoil.show { background: transparent; color: inherit; -webkit-text-fill-color: currentColor; }
   #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
@@ -458,7 +458,7 @@
 
 <dialog id="fxDlg">
   <div id="fxTop"><b>文字の効果</b><button type="button" id="fxClose">閉じる</button></div>
-  <p class="seen">文字を選んでから押すと、その文字に付きます。選ばずに押すと、これから打つ文字に付きます。^ で効果が終わります。つなげて使えます: /b/r/big x2 本文^^^</p>
+  <p class="seen">文字を選んでから押すと、その文字に付きます。選ばずに押すと、これから打つ文字に付きます。^ で効果が終わります。つなげて使えます: /b/r/big x2 本文^^^ ・ どのコマンドも、あとに数や色を付けられます(強さ・速さ・太さなど。効かない組み合わせは、付けても変化しません)</p>
   <div id="fxGrid"></div>
 </dialog>
 
@@ -518,7 +518,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-m";
+const APP_VERSION = "11/27-o";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1057,20 +1057,39 @@ document.addEventListener("selectstart", (e) => {   // ボタンまわりの長�
 // ===== 文字の効果(すべて、文字として扱う。<b> などのHTMLは、そのまま文字で出る) =====
 // 例: /b/r/big x2 本文^^^   /wave 波打つ^   /grad ff0000 0000ff 虹色^   /spoil ネタバレ^   (^ で、内側の効果が終わる。^ が無ければ最後まで)
 const FXCOL = {"red": "#e5484d", "blue": "#3b82f6", "green": "#22a06b", "yellow": "#eab308", "orange": "#f97316", "pink": "#ec4899", "purple": "#8b5cf6", "black": "#111111", "white": "#ffffff", "gray": "#8a8f98", "cyan": "#06b6d4", "brown": "#92400e", "赤": "#e5484d", "青": "#3b82f6", "緑": "#22a06b", "黄": "#eab308", "橙": "#f97316", "桃": "#ec4899", "紫": "#8b5cf6", "黒": "#111111", "白": "#ffffff", "灰": "#8a8f98"};
-const FXS = {"b": [], "i": [], "u": [], "s": [], "over": [], "mono": [], "sup": [], "sub": [], "flip": [], "upside": [], "spoil": [], "r": [], "color": ["c"], "bg": ["c"], "grad": ["c", "c"], "glow": ["c"], "neon": ["c"], "outline": ["c"], "shadow": ["c"], "big": ["n"], "small": ["n"], "wide": ["n"], "rot": ["n"], "shake": ["n"], "wave": ["n"], "bounce": ["n"], "blink": ["n"], "pulse": ["n"], "spin": ["n"], "glitch": [], "fade": ["n"], "rainbow": ["n"], "type": ["n"], "shout": [], "whisper": [], "ghost": []};   // 効果の名前: [引数(c=色 n=数 !=必ず要る)]
-const FXTOK = /^[ \t]+([#0-9a-zA-Z.%赤青緑黄橙桃紫黒白灰-]+)(?=[\s\/^]|$)/;
+const FXS = {"b": ["N", "x"], "i": ["N", "x"], "u": ["N", "x"], "s": ["N", "x"], "over": ["N", "x"], "mono": ["x"], "sup": ["x"], "sub": ["x"], "flip": ["x"], "upside": ["x"], "spoil": ["x"], "r": ["x"], "color": ["c", "x"], "bg": ["c", "x"], "grad": ["cn", "cn", "cn", "x"], "glow": ["cn", "cn", "x"], "neon": ["cn", "cn", "x"], "outline": ["cn", "cn", "x"], "shadow": ["cn", "cn", "x"], "big": ["n", "x"], "small": ["n", "x"], "wide": ["n", "x"], "rot": ["n", "x"], "shake": ["n", "n", "x"], "wave": ["n", "n", "x"], "bounce": ["n", "n", "x"], "blink": ["n", "x"], "pulse": ["n", "n", "x"], "spin": ["n", "x"], "glitch": ["n", "x"], "fade": ["n", "n", "x"], "rainbow": ["n", "x"], "type": ["n", "x"], "shout": ["n", "x"], "whisper": ["x"], "ghost": ["n", "x"]};   // 効果の名前: [引数の種類]。どの効果も、あとに数や色を付けられる(効かないものは、付けても変化しない)
+const FXTOK = /^[ \t]+([#0-9a-zA-Z.%赤青緑黄橙桃紫黒白灰-]+)/;
 const fxCol = (t) => FXCOL[t] || (/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t) ? "#" + t.replace("#", "") : null);
 const fxNum = (t) => /^(-?\d+(\.\d+)?(px|deg|s|%)?|x\d+(\.\d+)?)$/.test(t);
-function fxParse(src, j) {
-  const m = /^\/([a-z]+|[赤青緑黄橙桃紫黒白灰])/.exec(src.slice(j, j + 16)); if (!m) return null;
-  const name = m[1], spec = FXS[name] || (FXCOL[name] ? [] : null); if (!spec) return null;
-  let k = j + m[0].length; const args = [];
-  for (const t of spec) {
-    const mm = FXTOK.exec(src.slice(k, k + 24));
-    if (!mm || !(t[0] === "c" ? fxCol(mm[1]) : fxNum(mm[1]))) break;
-    args.push(mm[1]); k += mm[0].length;
+function fxKind(tok, K) {   // この引数は、色か、数か、読み捨てか
+  const isCol = !!fxCol(tok), isNum = fxNum(tok);
+  if (K.includes("c") && (tok[0] === "#" || /^[0-9a-f]{6}$/i.test(tok) || FXCOL[tok])) return "c";   // 色らしいものは、色
+  if (/[nN]/.test(K) && isNum) return "n";
+  if (K.includes("c") && isCol) return "c";
+  if (K.includes("x") && (isNum || isCol)) return "x";
+  return null;
+}
+function fxNorm(s) {   // 全角の / ^ や英数字、大文字も、コマンドとして読む(長さは変えない。本文の文字は、そのまま)
+  let o = "";
+  for (let i = 0; i < s.length; i++) {
+    let c = s.charCodeAt(i);
+    if (c >= 0xFF01 && c <= 0xFF5E) c -= 0xFEE0; else if (c === 0x3000) c = 0x20;
+    if (c >= 65 && c <= 90) c += 32;
+    o += String.fromCharCode(c);
   }
-  if (args.length < spec.filter((t) => t.endsWith("!")).length) return null;   // 必ず要る引数が無ければ、ただの文字
+  return o;
+}
+function fxParse(src, j, jp) {
+  const m = /^\/([a-z]+|[赤青緑黄橙桃紫黒白灰])/.exec(src.slice(j, j + 16)); if (!m) return null;
+  const name = m[1], spec = FXS[name] || (FXCOL[name] ? ["x"] : null); if (!spec) return null;
+  if (!jp && !/^[a-z]+$/.test(name)) return null;   // 「赤/青」のような普通の文章を、色コマンドと間違えないように
+  let k = j + m[0].length; const args = [];
+  for (const K of spec) {
+    const rest = src.slice(k, k + 24), mm = FXTOK.exec(rest); if (!mm) break;
+    if (/[Nx]/.test(K) && !/^([\s\/^]|$)/.test(rest.slice(mm[0].length))) break;   // 「/b 5分後」の5のような、本文の一部を食べないように
+    const kind = fxKind(mm[1], K); if (!kind) break;
+    args.push({ k: kind, v: mm[1] }); k += mm[0].length;
+  }
   return { name, args, end: k };
 }
 function charSplit(el, fn) {   // 1文字ずつに分ける(動きを、ずらして付けるため)
@@ -1087,18 +1106,20 @@ function charSplit(el, fn) {   // 1文字ずつに分ける(動きを、ずら�
 }
 function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 文字の大きさの倍率, post: 閉じたあとの仕上げ }
   const st = el.style, cl = el.classList;
-  const num = (i, d, lo, hi) => { const v = parseFloat(String(a[i] || "").replace(/^x/, "")); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
-  const col = (i, d) => (a[i] ? fxCol(a[i]) : d);
-  const spd = () => num(0, 1, 0.1, 20);
+  const cs = a.filter((t) => t.k === "c").map((t) => fxCol(t.v)), ns = a.filter((t) => t.k === "n").map((t) => t.v);   // 色の引数 / 数の引数(順番どおり)
+  const has = (i) => ns[i] !== undefined;
+  const num = (i, d, lo, hi) => { const v = parseFloat(String(ns[i] === undefined ? "" : ns[i]).replace(/^x/, "")); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  const col = (i, d) => cs[i] || d;
+  const spd = (i) => num(i, 1, 0.1, 20);   // 速さ
   const per = (cls, dur, step) => (e) => charSplit(e, (sp, k) => { sp.classList.add(cls); sp.style.animationDuration = dur + "s"; sp.style.animationDelay = -k * step + "s"; });
   const size = (f) => { const want = clampN(sc * f, 0.01, 5); st.fontSize = want / sc + "em"; sc = want; };   // 1%〜500%
   let post = null;
   switch (name) {
-    case "b": st.fontWeight = "700"; break;
-    case "i": st.fontStyle = "italic"; break;
-    case "u": st.textDecoration = "underline"; break;
-    case "s": st.textDecoration = "line-through"; break;
-    case "over": st.textDecoration = "overline"; break;
+    case "b": { const w = num(0, 700, 0, 100000); st.fontWeight = String(w >= 100 && w <= 900 ? Math.round(w) : 700); break; }   // 太さ 100〜900(それ以外の数は、変化しない)
+    case "i": st.fontStyle = has(0) ? "oblique " + num(0, 14, 0, 45) + "deg" : "italic"; break;   // 傾き
+    case "u": st.textDecoration = "underline"; if (has(0)) st.textDecorationThickness = num(0, 1, 0.5, 8) + "px"; break;   // 線の太さ
+    case "s": st.textDecoration = "line-through"; if (has(0)) st.textDecorationThickness = num(0, 1, 0.5, 8) + "px"; break;
+    case "over": st.textDecoration = "overline"; if (has(0)) st.textDecorationThickness = num(0, 1, 0.5, 8) + "px"; break;
     case "mono": st.fontFamily = "ui-monospace, Menlo, Consolas, monospace"; break;
     case "sup": st.verticalAlign = "super"; size(0.75); break;
     case "sub": st.verticalAlign = "sub"; size(0.75); break;
@@ -1108,29 +1129,29 @@ function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 
     case "r": st.color = FXCOL.red; break;
     case "color": st.color = col(0, "#ff00ff"); break;   // 色を書き忘れたら、ピンク
     case "bg": st.background = col(0, "#ffe14d"); st.padding = "0 .15em"; st.borderRadius = ".2em"; break;
-    case "grad": st.backgroundImage = "linear-gradient(90deg," + col(0, "#ff0000") + "," + col(1, a[0] && col(0) === "#0000ff" ? "#ffe14d" : "#0000ff") + ")"; cl.add("fx-clip"); break;
-    case "glow": { const c = col(0, "#ffd400"); st.textShadow = "0 0 4px " + c + ", 0 0 10px " + c; break; }
-    case "neon": cl.add("fx-neon"); st.setProperty("--c", col(0, "#ff2bd6")); break;
-    case "outline": cl.add("fx-outline"); st.setProperty("--oc", col(0, "#888")); break;
-    case "shadow": st.textShadow = "2px 2px 0 " + col(0, "rgba(0,0,0,.35)"); break;
+    case "grad": st.backgroundImage = "linear-gradient(" + num(0, 90, -360, 360) + "deg," + col(0, "#ff0000") + "," + col(1, cs[0] === "#0000ff" ? "#ffe14d" : "#0000ff") + ")"; cl.add("fx-clip"); break;   // 色2つ + 角度
+    case "glow": { const c = col(0, "#ffd400"), r = num(0, 4, 0, 40); st.textShadow = "0 0 " + r + "px " + c + ", 0 0 " + r * 2.5 + "px " + c; break; }   // 色 + ぼかしの大きさ
+    case "neon": cl.add("fx-neon"); st.setProperty("--c", col(0, "#ff2bd6")); st.animationDuration = 1.4 / spd(0) + "s"; break;   // 色 + 速さ
+    case "outline": cl.add("fx-outline"); st.setProperty("--oc", col(0, "#888")); st.setProperty("--ow", num(0, 1, 0.3, 8) + "px"); break;   // 色 + 線の太さ
+    case "shadow": { const d = num(0, 2, 0, 20); st.textShadow = d + "px " + d + "px 0 " + col(0, "rgba(0,0,0,.35)"); break; }   // 色 + ずらす量
     case "big": size(num(0, 2, 0.001, 100000)); break;
     case "small": size(1 / num(0, 2, 0.001, 100000)); break;
     case "wide": st.letterSpacing = num(0, 3, 0, 20) * 0.1 + "em"; break;
-    case "shake": cl.add("fxShake"); st.setProperty("--px", num(0, 3, 1, 20) + "px"); break;
-    case "wave": post = per("fxWave", 1.2 / spd(), 0.1); break;
-    case "bounce": post = per("fxBounce", 1.1 / spd(), 0.09); break;
+    case "shake": cl.add("fxShake"); st.setProperty("--px", num(0, 3, 1, 30) + "px"); st.animationDuration = 0.12 / num(1, 1, 0.1, 20) + "s"; break;   // 強さ + 速さ
+    case "wave": st.setProperty("--amp", num(1, 1, 0.1, 5) * 0.35 + "em"); post = per("fxWave", 1.2 / spd(0), 0.1); break;   // 速さ + 高さ
+    case "bounce": st.setProperty("--amp", num(1, 1, 0.1, 5) * 0.6 + "em"); post = per("fxBounce", 1.1 / spd(0), 0.09); break;
     case "rainbow": { const d = 10 / num(0, 5, 1, 30); post = (e) => charSplit(e, (sp, k, n) => { sp.classList.add("fxRb"); sp.style.animationDuration = d + "s"; sp.style.animationDelay = -d * k / n + "s"; }); break; }
-    case "type": { const v = spd(); post = (e) => charSplit(e, (sp, k) => { sp.classList.add("fxTy"); sp.style.animationDelay = k * 0.07 / v + "s"; }); break; }
-    case "blink": cl.add("fx-blk", "fxBlink"); st.animationDuration = 1 / spd() + "s"; break;
-    case "pulse": cl.add("fx-blk", "fxPulse"); st.animationDuration = 1 / spd() + "s"; break;
-    case "spin": cl.add("fx-blk", "fxSpin"); st.animationDuration = 2 / spd() + "s"; break;
-    case "fade": cl.add("fx-blk", "fxFade"); st.animationDuration = 2 / spd() + "s"; break;
-    case "glitch": cl.add("fx-blk", "fxGlitch"); break;
+    case "type": { const v = spd(0); post = (e) => charSplit(e, (sp, k) => { sp.classList.add("fxTy"); sp.style.animationDelay = k * 0.07 / v + "s"; }); break; }
+    case "blink": cl.add("fx-blk", "fxBlink"); st.animationDuration = 1 / spd(0) + "s"; break;
+    case "pulse": cl.add("fx-blk", "fxPulse"); st.setProperty("--amp", String(num(1, 1, 0.1, 5) * 0.25)); st.animationDuration = 1 / spd(0) + "s"; break;   // 速さ + 膨らみ
+    case "spin": cl.add("fx-blk", "fxSpin"); st.animationDuration = 2 / spd(0) + "s"; break;
+    case "fade": cl.add("fx-blk", "fxFade"); st.setProperty("--lo", String(num(1, 0.85, 0, 1))); st.animationDuration = 2 / spd(0) + "s"; break;   // 速さ + 薄くなる深さ
+    case "glitch": cl.add("fx-blk", "fxGlitch"); st.setProperty("--g", num(0, 2, 1, 20) + "px"); break;   // ずれの強さ
     case "spoil": cl.add("fx-spoil"); el.addEventListener("click", (ev) => { ev.stopPropagation(); cl.toggle("show"); }); break;   // タップすると見える
-    case "shout": st.fontWeight = "700"; st.color = FXCOL.red; size(1.5); cl.add("fxShake"); st.setProperty("--px", "2px"); break;
+    case "shout": st.fontWeight = "700"; st.color = FXCOL.red; size(1.5); cl.add("fxShake"); st.setProperty("--px", num(0, 2, 1, 30) + "px"); break;
     case "whisper": st.opacity = ".6"; st.fontStyle = "italic"; st.color = FXCOL.gray; size(0.8); break;
-    case "ghost": st.opacity = ".45"; cl.add("fx-blk", "fxFade"); st.animationDuration = "3s"; break;
-    default: if (FXCOL[name]) st.color = FXCOL[name];
+    case "ghost": st.opacity = String(num(0, 0.45, 0.05, 1)); cl.add("fx-blk", "fxFade"); st.setProperty("--lo", "0.5"); st.animationDuration = "3s"; break;
+    default: if (FXCOL[name]) st.color = FXCOL[name];   // 色名のコマンド
   }
   return { sc, post };
 }
@@ -1140,24 +1161,26 @@ function fmtBody(src) {
   const top = () => stack[stack.length - 1];
   const flush = () => { if (buf) { top().el.append(...linkify(buf)); buf = ""; } };
   const closeTop = () => { flush(); const c = stack.pop(); if (c.post) c.post(c.el); };
+  const ns = fxNorm(src);
   for (let i = 0; i < src.length; i++) {
-    const ch = src[i];
-    if (ch === "/" && (i === 0 || /[\s^]/.test(src[i - 1]))) {   // 行や言葉の頭の「/」だけが、コマンド(http://… などは、そのまま)
+    const ch = ns[i];
+    if (ch === "/" && (i === 0 || !/[A-Za-z0-9:\/._~%?=&#@-]/.test(ns[i - 1]))) {   // 英数字やURLの途中の「/」は、ただの文字(日本語や空白のあとなら、コマンド)
+      const strict = i === 0 || /[\s^]/.test(ns[i - 1]);
       let j = i; const cmds = [];
-      while (src[j] === "/" && cmds.length < 12) { const c = fxParse(src, j); if (!c) break; cmds.push(c); j = c.end; }
+      while (ns[j] === "/" && cmds.length < 12) { const c = fxParse(ns, j, strict || j > i); if (!c) break; cmds.push(c); j = c.end; }
       if (cmds.length && used + cmds.length <= 24) {
         flush(); used += cmds.length;
         for (const c of cmds) {
           const parent = top(), el = document.createElement("span"), r = fxApply(c.name, c.args, el, parent.sc);
           parent.el.append(el); stack.push({ el, sc: r.sc, post: r.post });
         }
-        if (/[ \t\n]/.test(src[j] || "")) j++;   // コマンドと本文の間の、空白1つ
+        if (/[ \t\n]/.test(ns[j] || "")) j++;   // コマンドと本文の間の、空白1つ
         i = j - 1;
         continue;
       }
     }
     if (ch === "^" && stack.length > 1) { closeTop(); continue; }
-    buf += ch;
+    buf += src[i];
   }
   flush();
   while (stack.length > 1) closeTop();
@@ -1258,7 +1281,7 @@ addEventListener("resize", () => { if (gc) gcLayout(); });
 function gcInfo() {
   if (!gc) return;
   const n = Object.keys(gc.peers).length + 1;
-  $("gcInfo").textContent = (groups[gc.key] ? groups[gc.key].name : "グループ") + " ・ " + n + "人" + (n < 2 ? "(ほかの人を待っています)" : "");
+  $("gcInfo").textContent = (groups[gc.key] ? groups[gc.key].name : "グループ") + " ・ " + n + "人 ・ " + (gc.video ? "ビデオ" : "音声のみ") + (n < 2 ? "(ほかの人を待っています)" : "");
 }
 function gcTile(name, stream, self) {
   const t = document.createElement("div"); t.className = "gct"; t.dataset.n = name;
@@ -1284,7 +1307,7 @@ function gcPaintJoin() {   // 通話ボタンの隣: 1人でも入っていた�
   const b = $("gcJoinBtn"), r = current && groups[current] ? gcRooms[current] : null;
   if (!r || !r.present.size || gc || callSt) { b.style.display = "none"; return; }
   const host = r.host || [...r.present][0];
-  b.textContent = "主催者:" + disp(host) + " に参加する(" + r.present.size + "人)";
+  b.textContent = "主催者:" + disp(host) + " に参加する(" + r.present.size + "人・" + (r.video ? "ビデオ" : "音声") + ")";
   b.style.display = "";
 }
 async function gcJoinRoom(room) {   // 部屋に入る(入っても、だれもつながらなければ、5秒後にみんなを呼び直す)
@@ -1342,9 +1365,10 @@ async function gcEnter(id, key, video) {
   gc.self.querySelector("video").style.transform = "scaleX(-1)";   // 内カメだけ鏡のように反転
   $("gcBox").style.display = "flex"; $("gcGrid").textContent = ""; $("gcGrid").append(gc.self);
   $("gcMic").textContent = "🎤"; $("gcCam").textContent = "📷"; $("gcBlur").textContent = "🌫 ぼかし"; $("gcMosaic").textContent = "🔲 モザイク"; $("gcShare").textContent = "🖥 画面共有"; $("gcVoice").textContent = "🤖 ロボット声"; $("gcFx").style.display = "none";
-  ["gcCam", "gcFlip", "gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = hasV ? "" : "none"));
+  ["gcFlip", "gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = hasV ? "" : "none"));
+  $("gcCam").style.display = ""; $("gcCam").textContent = hasV ? "📷" : "📷 カメラを入れる";
   gcLayout(); gcInfo(); gcBtns();
-  gc.poll = setInterval(gcPoll, 1500);
+  gc.poll = setInterval(gcPoll, 1500); gc.tiles = setInterval(gcSyncTiles, 1000);
   for (const to of gcOthers(key)) sig("g-join", { nick: myNick, key, video: gc.video }, to, id);   // 入った合図
   return true;
 }
@@ -1367,15 +1391,21 @@ function gcPeer(name) {
   gc.stream.getTracks().forEach((t) => pc.addTrack(t.kind === "video" && vt ? vt : t.kind === "audio" && gc.robot && gc.robotTrack ? gc.robotTrack : t, gc.stream));
   if (!gc.stream.getVideoTracks().length) pc.addTransceiver(gc.sharing ? gc.shareTrack : "video", { direction: "sendrecv" });   // 音声だけでも、ほかの人の映像を見られる/画面共有できる
   pc.ontrack = (e) => {
-    const v = tile.querySelector("video"); if (e.streams[0]) { v.srcObject = e.streams[0]; v.play().catch(() => {}); }
-    if (e.track.kind === "video") {   // 映像が流れてきたときだけ、映像を出す(それまでは、アイコン)
-      const sync = () => tile.classList.toggle("hasv", !e.track.muted);
-      e.track.onmute = sync; e.track.onunmute = sync; sync();
-    }
+    const v = tile.querySelector("video");
+    if (e.streams[0]) v.srcObject = e.streams[0];
+    else { p.ms = p.ms || new MediaStream(); p.ms.addTrack(e.track); v.srcObject = p.ms; }   // 相手が、あとからカメラを入れたとき
+    v.play().catch(() => {});
   };
   pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" && gc && gc.peers[name] === p) gcDrop(name); };
   $("gcGrid").append(tile); gcLayout(); gcInfo();
   return p;
+}
+function gcSyncTiles() {   // 映像が来ている人は映像、来ていない人はアイコン(来ているかは、実際の映像を見て決める)
+  if (!gc) return;
+  for (const p of Object.values(gc.peers)) {
+    const v = p.tile.querySelector("video");
+    p.tile.classList.toggle("hasv", !!(p.video || p.sharing || (v && v.videoWidth > 0)));
+  }
 }
 function gcDrop(name) {
   if (!gc || !gc.peers[name]) return;
@@ -1405,7 +1435,10 @@ async function gcSignal(r) {
   if (!gc || r.call_id !== gc.id) return;
   try {
     if (k === "g-join") {   // お互いに知らせ合って、名前が小さいほうが offer を送る(同時に入っても、ぶつからない)
-      if (gc.peers[from] || !gcPeer(from)) return;
+      const had = !!gc.peers[from], pj = gcPeer(from);
+      if (!pj) return;
+      pj.video = !!d.video;   // 相手がビデオで入ったか(これで、すぐ映像の枠にする)
+      if (had) return;
       sig("g-join", { nick: myNick, key: gc.key, video: gc.video }, from, gc.id);
       if (gc.sharing) sig("g-share", { on: true, key: gc.key }, from, gc.id);   // 共有の途中で入ってきた人にも、知らせる
       if (me < from) await gcOffer(from);
@@ -1425,7 +1458,7 @@ async function gcSignal(r) {
 }
 async function gcLeave() {
   const g = gc; if (!g) return;
-  gc = null; clearInterval(g.poll); clearInterval(g.blurTimer);
+  gc = null; clearInterval(g.poll); clearInterval(g.tiles); clearInterval(g.blurTimer);
   if (g.blurTrack) { try { g.blurTrack.stop(); } catch (e) {} }
   if (g.shareTrack) { try { g.shareTrack.stop(); } catch (e) {} }
   if (g.ac) { try { g.ac.close(); } catch (e) {} }
@@ -1562,7 +1595,19 @@ $("gcMin").addEventListener("click", () => gcMini(!$("gcBox").classList.contains
 $("gcEnd").addEventListener("click", gcLeave);
 addEventListener("pagehide", () => { if (gc) gcLeave(); });
 $("gcMic").addEventListener("click", () => { const t = gc && gc.stream.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $("gcMic").textContent = t.enabled ? "🎤" : "🔇"; });
-$("gcCam").addEventListener("click", () => { const t = gc && gc.stream.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; $("gcCam").textContent = t.enabled ? "📷" : "🚫"; });
+$("gcCam").addEventListener("click", () => { const t = gc && gc.stream.getVideoTracks()[0]; if (!t) { gcCamOn(); return; } t.enabled = !t.enabled; $("gcCam").textContent = t.enabled ? "📷" : "🚫"; });
+async function gcCamOn() {   // 音声だけで入ったあと、カメラを入れて、映像を送り始める
+  const c = gc; if (!c || c.stream.getVideoTracks().length) return;
+  let s;
+  try { s = await navigator.mediaDevices.getUserMedia({ video: VIDEO }); }
+  catch (e) { $("status").textContent = "カメラが使えません(" + e.name + "): 許可を確認してね"; return; }
+  const t = s.getVideoTracks()[0];
+  c.stream.addTrack(t); c.video = true;
+  await gcSwap(t);
+  const v = c.self.querySelector("video"); v.srcObject = c.stream; v.style.transform = "scaleX(-1)"; c.self.classList.add("hasv");
+  ["gcCam", "gcFlip", "gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = "")); $("gcCam").textContent = "📷";
+  gcInfo();
+}
 $("gcJoin").addEventListener("click", async () => {
   const iv = gcInv; if (!iv) return;
   gcInv = null; $("gcInv").style.display = "none";

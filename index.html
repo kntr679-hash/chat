@@ -531,7 +531,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-q";
+const APP_VERSION = "11/27-r";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -2408,7 +2408,8 @@ const VIDEO = { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 
 function showLocal(stream) {
   if (selfDock) selfUndock(false);
   selfPlace();
-  $("localVideo").srcObject = stream;
+  const fc = callSt;
+  $("localVideo").srcObject = fc && fc.blurOn && fc.blurTrack ? new MediaStream([fc.blurTrack]) : stream;   // ぼかし・モザイク中は、その映像のまま
   $("videoBox").style.display = "block";
 }
 async function startCall(video) {
@@ -2441,7 +2442,8 @@ async function openPeer() {
     }
   }
   const pc = new RTCPeerConnection({ iceServers: STUN });
-  stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+  const fxT = c.blurOn && c.blurTrack ? c.blurTrack : null;   // 呼び出し中に選んだぼかし・モザイクを、最初から使う
+  stream.getTracks().forEach((t) => pc.addTrack(t.kind === "video" && fxT ? fxT : t, stream));
   pc.ontrack = (e) => {
     const a = c.video ? $("remoteVideo") : $("remoteAudio");
     a.srcObject = e.streams[0];

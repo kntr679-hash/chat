@@ -161,6 +161,9 @@
   #gcBox.viewing .gct.shown video { object-fit: contain; background: #000; }
   #gcBox.viewing .gct.shown .gcn { display: none; }
   #remoteVideo.shared { object-fit: contain; background: #000; }
+  .noshare #gcShare, .noshare #callShare { display: none !important; }   /* 画面共有に対応していない端末では、「写真・動画を共有」を使う */
+  #videoBox.mini { inset: auto 10px calc(10px + env(safe-area-inset-bottom, 0px)) auto; width: min(42vw, 220px); aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px #0008; cursor: pointer; }
+  #videoBox.mini #selfWin, #videoBox.mini #selfTab { display: none !important; }
   #shareBar { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 4000; display: flex; gap: 10px; align-items: center; background: #e5484d; color: #fff; padding: 6px 8px 6px 14px; border-radius: 999px; box-shadow: 0 4px 16px #0006; font-size: 13px; white-space: nowrap; }
   #shareBar button { background: #fff; color: #e5484d; border: 0; border-radius: 999px; padding: 4px 12px; font-weight: 700; cursor: pointer; }
   #gcInv { position: fixed; left: 8px; right: 8px; bottom: 80px; z-index: 2500; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 8px 12px; box-shadow: 0 4px 16px #0004; }
@@ -201,6 +204,23 @@
   @keyframes fxGlitch { 0%, 20%, 60%, 100% { transform: none; text-shadow: none; } 10% { transform: translate(calc(-1 * var(--g, 2px)), 1px); text-shadow: var(--g, 2px) 0 #f0f, calc(-1 * var(--g, 2px)) 0 #0ff; } 55% { transform: translate(var(--g, 2px), -1px); text-shadow: calc(-1 * var(--g, 2px)) 0 #f0f, var(--g, 2px) 0 #0ff; } }
   .fx-spoil { background: #444; color: transparent; -webkit-text-fill-color: transparent; border-radius: .2em; cursor: pointer; }
   .fx-spoil.show { background: transparent; color: inherit; -webkit-text-fill-color: currentColor; }
+  .fx-vert { writing-mode: vertical-rl; text-orientation: upright; display: inline-block; }
+  .fxSwing { animation: fxSwing 1.2s ease-in-out infinite; transform-origin: 50% 0; }
+  @keyframes fxSwing { 0%, 100% { transform: rotate(calc(-1 * var(--deg, 15deg))); } 50% { transform: rotate(var(--deg, 15deg)); } }
+  .fxFloat { animation: fxFloat 2.4s ease-in-out infinite; }
+  @keyframes fxFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-1 * var(--amp, .3em))); } }
+  .fxJelly { animation: fxJelly .9s ease-in-out infinite; }
+  @keyframes fxJelly { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(1.25, .75); } 50% { transform: scale(.85, 1.2); } 75% { transform: scale(1.1, .9); } }
+  .fxPop { animation: fxPop .35s ease-out both; }
+  @keyframes fxPop { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.25); opacity: 1; } to { transform: scale(1); opacity: 1; } }
+  .fxSlide { animation: fxSlide .6s ease-out both; }
+  @keyframes fxSlide { from { transform: translateX(-1.5em); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .fxFlicker { animation: fxFlicker 1.5s linear infinite; }
+  @keyframes fxFlicker { 0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; } 20%, 22%, 24%, 55% { opacity: .25; } }
+  .fxFlash { animation: fxFlash .8s steps(1) infinite; }
+  @keyframes fxFlash { 0% { color: var(--a); } 50% { color: var(--b); } }
+  .fxFire { animation: fxFire .5s ease-in-out infinite alternate; }
+  @keyframes fxFire { from { text-shadow: 0 -2px 4px #ff0, 0 -6px 8px #f80, 0 -10px 14px #f40; } to { text-shadow: 0 -3px 5px #ff0, 0 -8px 10px #f80, 0 -14px 18px #f20; } }
   #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
   #fmtBar button { min-width: 34px; padding: 2px 8px; }
   #peerState { max-height: 1.8em; overflow: hidden; }
@@ -208,7 +228,7 @@
   @keyframes fxShake { 0% { transform: translate(var(--px), 0); } 25% { transform: translate(0, var(--px)); } 50% { transform: translate(calc(-1 * var(--px)), 0); } 75% { transform: translate(0, calc(-1 * var(--px))); } 100% { transform: translate(var(--px), 0); } }
   .fxRb { animation: fxRb 2s linear infinite; }
   @keyframes fxRb { 0% { color: hsl(0 90% 55%); } 25% { color: hsl(90 90% 45%); } 50% { color: hsl(180 90% 45%); } 75% { color: hsl(270 90% 60%); } 100% { color: hsl(360 90% 55%); } }
-  @media (prefers-reduced-motion: reduce) { .fxShake, .fxRb, .fxWave, .fxBounce, .fxTy, .fxBlink, .fxPulse, .fxSpin, .fxFade, .fxGlitch, .fx-neon { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .fxShake, .fxRb, .fxWave, .fxBounce, .fxTy, .fxBlink, .fxPulse, .fxSpin, .fxFade, .fxGlitch, .fx-neon, .fxSwing, .fxFloat, .fxJelly, .fxPop, .fxSlide, .fxFlicker, .fxFlash, .fxFire { animation: none; } }
   #matchChips { margin: 10px 0; }
   .mchip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; margin: 4px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: var(--panel); }
   .mchip.over { outline: 2px solid var(--accent); }
@@ -413,7 +433,7 @@
   <div id="callHead">
     <span id="callGrip" title="ドラッグで移動(ダブルクリックで元の位置)">⠿</span>
     <span id="callText"></span>
-    <button type="button" id="callMin" title="画面の端にしまう(バーを端へ投げても、しまえる)">しまう</button>
+    <button type="button" id="callMin" title="画面の端にしまう(バーを端へ投げても、しまえる)">端にしまう</button>
     <button type="button" id="callX" style="display:none" title="閉じる">✕</button>
   </div>
   <small id="callDbg"></small>
@@ -425,6 +445,8 @@
   <button type="button" id="callBlur" style="display:none">🌫 ぼかし</button>
   <button type="button" id="callMosaic" style="display:none">🔲 モザイク</button>
   <button type="button" id="callShare" style="display:none">🖥 画面共有</button>
+  <button type="button" id="callShareFile" style="display:none">📤 写真・動画を共有</button>
+  <button type="button" id="callMini" style="display:none">⤡ 最小化</button>
   <div id="blurRow" style="display:none"><span id="fxName">ぼかし</span><b id="blurVal" title="タップで数字を入力">100%</b><input type="number" id="blurNum" min="0" max="500" step="1" style="display:none"><div id="fxBtns"><button type="button" data-d="-10">−10</button><button type="button" data-d="-5">−5</button><button type="button" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button><button type="button" data-d="10">+10</button></div></div>
   <button type="button" id="callEnd" class="danger">切る</button>
 </div>
@@ -441,6 +463,7 @@
   <div class="dlgBtns"><button type="button" id="grpLeave" class="danger" style="display:none">抜ける</button><button type="button" id="grpSave" class="ok">作る</button><button type="button" id="grpClose">閉じる</button></div>
 </dialog>
 
+<input type="file" id="shFile" accept="image/*,video/*" hidden>
 <div id="shareBar" style="display:none"><span>🖥 画面共有中</span><button type="button" id="shareStop">共有を終わる</button></div>
 
 <div id="gcBox" style="display:none">
@@ -454,7 +477,7 @@
       <button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button><button type="button" data-d="10">+10</button>
     </div>
   </div>
-  <div id="gcBar"><span id="gcInfo"></span><button type="button" id="gcMic">🎤</button><button type="button" id="gcCam" class="gcx">📷</button><button type="button" id="gcFlip" class="gcx">🔄</button><button type="button" id="gcBlur" class="gcx">🌫 ぼかし</button><button type="button" id="gcMosaic" class="gcx">🔲 モザイク</button><button type="button" id="gcShare" class="gcx">🖥 画面共有</button><button type="button" id="gcVoice" class="gcx">🤖 ロボット声</button><button type="button" id="gcMin">⤡ 最小化</button><button type="button" id="gcEnd">退出</button></div>
+  <div id="gcBar"><span id="gcInfo"></span><button type="button" id="gcMic">🎤</button><button type="button" id="gcCam" class="gcx">📷</button><button type="button" id="gcFlip" class="gcx">🔄</button><button type="button" id="gcBlur" class="gcx">🌫 ぼかし</button><button type="button" id="gcMosaic" class="gcx">🔲 モザイク</button><button type="button" id="gcShare" class="gcx">🖥 画面共有</button><button type="button" id="gcShareFile" class="gcx">📤 写真・動画を共有</button><button type="button" id="gcVoice" class="gcx">🤖 ロボット声</button><button type="button" id="gcMin">⤡ 最小化</button><button type="button" id="gcEnd">退出</button></div>
 </div>
 <div id="gcInv" style="display:none"><span id="gcInvText"></span><button type="button" id="gcJoin">参加</button><button type="button" id="gcNo">×</button></div>
 
@@ -531,7 +554,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-r";
+const APP_VERSION = "11/27-t";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1100,7 +1123,7 @@ document.addEventListener("selectstart", (e) => {   // ボタンまわりの長�
 // ===== 文字の効果(すべて、文字として扱う。<b> などのHTMLは、そのまま文字で出る) =====
 // 例: /b/r/big x2 本文^^^   /wave 波打つ^   /grad ff0000 0000ff 虹色^   /spoil ネタバレ^   (^ で、内側の効果が終わる。^ が無ければ最後まで)
 const FXCOL = {"red": "#e5484d", "blue": "#3b82f6", "green": "#22a06b", "yellow": "#eab308", "orange": "#f97316", "pink": "#ec4899", "purple": "#8b5cf6", "black": "#111111", "white": "#ffffff", "gray": "#8a8f98", "cyan": "#06b6d4", "brown": "#92400e", "赤": "#e5484d", "青": "#3b82f6", "緑": "#22a06b", "黄": "#eab308", "橙": "#f97316", "桃": "#ec4899", "紫": "#8b5cf6", "黒": "#111111", "白": "#ffffff", "灰": "#8a8f98"};
-const FXS = {"b": ["N", "x"], "i": ["N", "x"], "u": ["N", "x"], "s": ["N", "x"], "over": ["N", "x"], "mono": ["x"], "sup": ["x"], "sub": ["x"], "flip": ["x"], "upside": ["x"], "spoil": ["x"], "r": ["x"], "color": ["c", "x"], "bg": ["c", "x"], "grad": ["cn", "cn", "cn", "x"], "glow": ["cn", "cn", "x"], "neon": ["cn", "cn", "x"], "outline": ["cn", "cn", "x"], "shadow": ["cn", "cn", "x"], "big": ["n", "x"], "small": ["n", "x"], "wide": ["n", "x"], "rot": ["n", "x"], "shake": ["n", "n", "x"], "wave": ["n", "n", "x"], "bounce": ["n", "n", "x"], "blink": ["n", "x"], "pulse": ["n", "n", "x"], "spin": ["n", "x"], "glitch": ["n", "x"], "fade": ["n", "n", "x"], "rainbow": ["n", "x"], "type": ["n", "x"], "shout": ["n", "x"], "whisper": ["x"], "ghost": ["n", "x"]};   // 効果の名前: [引数の種類]。どの効果も、あとに数や色を付けられる(効かないものは、付けても変化しない)
+const FXS = {"b": ["N", "x"], "i": ["N", "x"], "u": ["N", "x"], "s": ["N", "x"], "over": ["N", "x"], "mono": ["x"], "sup": ["x"], "sub": ["x"], "flip": ["x"], "upside": ["x"], "spoil": ["x"], "r": ["x"], "color": ["c", "x"], "bg": ["c", "x"], "grad": ["cn", "cn", "cn", "x"], "glow": ["cn", "cn", "x"], "neon": ["cn", "cn", "x"], "outline": ["cn", "cn", "x"], "shadow": ["cn", "cn", "x"], "big": ["n", "x"], "small": ["n", "x"], "wide": ["n", "x"], "rot": ["n", "x"], "shake": ["n", "n", "x"], "wave": ["n", "n", "x"], "bounce": ["n", "n", "x"], "blink": ["n", "x"], "pulse": ["n", "n", "x"], "spin": ["n", "x"], "glitch": ["n", "x"], "fade": ["n", "n", "x"], "rainbow": ["n", "x"], "type": ["n", "x"], "shout": ["n", "x"], "whisper": ["x"], "ghost": ["n", "x"], "box": ["cn", "cn", "x"], "wavy": ["c", "x"], "dot": ["c", "x"], "vertical": ["x"], "caps": ["x"], "lower": ["x"], "blur": ["n", "x"], "skew": ["n", "x"], "tall": ["n", "x"], "fat": ["n", "x"], "up": ["n", "x"], "swing": ["n", "n", "x"], "float": ["n", "n", "x"], "jelly": ["n", "x"], "pop": ["n", "x"], "slide": ["n", "x"], "flicker": ["n", "x"], "flash": ["cn", "cn", "cn", "x"], "love": ["x"], "fire": ["x"], "ice": ["x"], "gold": ["x"], "stamp": ["x"], "code": ["x"], "note": ["x"], "rgb": ["n", "x"], "deep": ["cn", "cn", "x"]};   // 効果の名前: [引数の種類]。どの効果も、あとに数や色を付けられる(効かないものは、付けても変化しない)
 const FXTOK = /^[ \t]+([#0-9a-zA-Z.%赤青緑黄橙桃紫黒白灰-]+)/;
 const fxCol = (t) => FXCOL[t] || (/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t) ? "#" + t.replace("#", "") : null);
 const fxNum = (t) => /^(-?\d+(\.\d+)?(px|deg|s|%)?|x\d+(\.\d+)?)$/.test(t);
@@ -1194,6 +1217,33 @@ function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 
     case "shout": st.fontWeight = "700"; st.color = FXCOL.red; size(1.5); cl.add("fxShake"); st.setProperty("--px", num(0, 2, 1, 30) + "px"); break;
     case "whisper": st.opacity = ".6"; st.fontStyle = "italic"; st.color = FXCOL.gray; size(0.8); break;
     case "ghost": st.opacity = String(num(0, 0.45, 0.05, 1)); cl.add("fx-blk", "fxFade"); st.setProperty("--lo", "0.5"); st.animationDuration = "3s"; break;
+    case "box": st.border = num(0, 1.5, 0.5, 6) + "px solid " + col(0, "currentColor"); st.padding = "0 .25em"; st.borderRadius = ".2em"; break;   // 枠で囲む(色 + 太さ)
+    case "wavy": st.textDecorationLine = "underline"; st.textDecorationStyle = "wavy"; st.textDecorationColor = col(0, "#e5484d"); break;   // 波線
+    case "dot": st.setProperty("text-emphasis", "filled circle " + col(0, "currentColor")); st.setProperty("-webkit-text-emphasis", "filled circle " + col(0, "currentColor")); break;   // 傍点
+    case "vertical": cl.add("fx-vert"); break;   // 縦書き
+    case "caps": st.textTransform = "uppercase"; break;
+    case "lower": st.textTransform = "lowercase"; break;
+    case "blur": cl.add("fx-blk"); st.filter = "blur(" + num(0, 2, 0, 20) + "px)"; break;   // ぼかし文字
+    case "skew": cl.add("fx-blk"); st.transform = "skewX(" + -num(0, 15, -60, 60) + "deg)"; break;   // 斜めにゆがめる
+    case "tall": cl.add("fx-blk"); st.transform = "scaleY(" + num(0, 2, 0.2, 5) + ")"; st.transformOrigin = "50% 80%"; break;   // 縦に伸ばす
+    case "fat": cl.add("fx-blk"); st.transform = "scaleX(" + num(0, 1.5, 0.2, 5) + ")"; break;   // 横に伸ばす
+    case "up": st.position = "relative"; st.top = -num(0, 0.5, -3, 3) + "em"; break;   // 上げる(マイナスで下げる)
+    case "swing": cl.add("fx-blk", "fxSwing"); st.animationDuration = 1.2 / spd(0) + "s"; st.setProperty("--deg", num(1, 15, 1, 90) + "deg"); break;   // 速さ + 振れ幅
+    case "float": cl.add("fx-blk", "fxFloat"); st.animationDuration = 2.4 / spd(0) + "s"; st.setProperty("--amp", num(1, 1, 0.1, 5) * 0.3 + "em"); break;   // 速さ + 高さ
+    case "jelly": post = per("fxJelly", 0.9 / spd(0), 0.08); break;
+    case "pop": { const v = spd(0); post = (e) => charSplit(e, (sp, k) => { sp.classList.add("fxPop"); sp.style.animationDelay = k * 0.06 / v + "s"; }); break; }   // 1文字ずつ、ポンと出る
+    case "slide": cl.add("fx-blk", "fxSlide"); st.animationDuration = 0.6 / spd(0) + "s"; break;   // 横からスッと出る
+    case "flicker": cl.add("fxFlicker"); st.animationDuration = 1.5 / spd(0) + "s"; break;   // ちらつく
+    case "flash": cl.add("fxFlash"); st.setProperty("--a", col(0, "#ff0000")); st.setProperty("--b", col(1, "#0000ff")); st.animationDuration = 0.8 / spd(0) + "s"; break;   // 2色で入れ替わる
+    case "love": st.color = "#ff4d8d"; cl.add("fx-blk", "fxPulse"); st.setProperty("--amp", "0.2"); st.animationDuration = "0.9s"; break;
+    case "fire": st.color = "#ffe08a"; cl.add("fxFire"); break;
+    case "ice": st.color = "#5ad1ff"; st.textShadow = "0 0 6px #9be7ff, 0 0 14px #5ad1ff"; break;
+    case "gold": st.backgroundImage = "linear-gradient(180deg,#fff2a8,#f5c518 45%,#b8860b)"; st.fontWeight = "700"; cl.add("fx-clip"); break;
+    case "stamp": cl.add("fx-blk"); st.color = "#e5484d"; st.border = "2px solid #e5484d"; st.padding = "0 .3em"; st.borderRadius = ".2em"; st.transform = "rotate(-8deg)"; st.fontWeight = "700"; st.opacity = ".9"; break;   // はんこ
+    case "code": st.fontFamily = "ui-monospace, Menlo, Consolas, monospace"; st.background = "#1e2430"; st.color = "#9be7a6"; st.padding = "0 .3em"; st.borderRadius = ".2em"; break;
+    case "note": cl.add("fx-blk"); st.background = "#fff3a3"; st.color = "#333"; st.padding = "0 .3em"; st.transform = "rotate(-2deg)"; st.boxShadow = "1px 2px 3px rgba(0,0,0,.25)"; break;   // 付箋
+    case "rgb": { const d = num(0, 2, 0, 10); st.textShadow = d + "px 0 rgba(255,0,0,.7), " + -d + "px 0 rgba(0,255,255,.7)"; break; }   // 色ずれ
+    case "deep": { const c = col(0, "#888888"), n = Math.round(num(0, 4, 1, 12)); st.textShadow = Array.from({ length: n }, (_, i) => i + 1 + "px " + (i + 1) + "px 0 " + c).join(","); break; }   // 立体(色 + 深さ)
     default: if (FXCOL[name]) st.color = FXCOL[name];   // 色名のコマンド
   }
   return { sc, post };
@@ -1230,7 +1280,7 @@ function fmtBody(src) {
   return root;
 }
 // ✨の一覧: 押すと、選んだ文字に付く(選ばないと、これから打つ文字に付く)
-const FXEX = {"color": "ff00ff", "bg": "ffe14d", "grad": "ff0000 0000ff", "glow": "ffd400", "neon": "ff2bd6", "big": "x2", "small": "x2", "wide": "3", "rot": "15", "shake": "4px", "wave": "2", "bounce": "2", "rainbow": "5", "type": "2", "spin": "1", "blink": "1", "pulse": "1", "fade": "1"}, FXGROUPS = [["装飾", ["b", "i", "u", "s", "over", "mono", "sup", "sub"]], ["色", ["r", "color", "bg", "grad", "glow", "neon", "outline", "shadow", "red", "blue", "green", "pink", "orange", "purple"]], ["大きさ・形", ["big", "small", "wide", "rot", "flip", "upside"]], ["動き", ["shake", "wave", "bounce", "blink", "pulse", "spin", "glitch", "fade", "rainbow", "type"]], ["いろいろ", ["spoil", "shout", "whisper", "ghost"]]];
+const FXEX = {"color": "ff00ff", "bg": "ffe14d", "grad": "ff0000 0000ff", "glow": "ffd400", "neon": "ff2bd6", "big": "x2", "small": "x2", "wide": "3", "rot": "15", "shake": "4px", "wave": "2", "bounce": "2", "rainbow": "5", "type": "2", "spin": "1", "blink": "1", "pulse": "1", "fade": "1", "box": "ff0000 2", "blur": "2", "skew": "15", "tall": "2", "fat": "1.5", "up": "1", "swing": "1 20", "float": "1 1", "jelly": "1", "pop": "1", "slide": "1", "flicker": "1", "flash": "ff0000 0000ff 1", "rgb": "3", "deep": "888888 4"}, FXGROUPS = [["装飾", ["b", "i", "u", "s", "over", "mono", "sup", "sub", "box", "wavy", "dot", "vertical", "caps", "lower", "blur", "skew", "tall", "fat", "up"]], ["色", ["r", "color", "bg", "grad", "glow", "neon", "outline", "shadow", "red", "blue", "green", "pink", "orange", "purple"]], ["大きさ・形", ["big", "small", "wide", "rot", "flip", "upside"]], ["動き", ["shake", "wave", "bounce", "blink", "pulse", "spin", "glitch", "fade", "rainbow", "type", "swing", "float", "jelly", "pop", "slide", "flicker", "flash"]], ["いろいろ", ["spoil", "shout", "whisper", "ghost", "love", "fire", "ice", "gold", "stamp", "code", "note", "rgb", "deep"]]];
 function fxPalette() {
   const g = $("fxGrid"); g.textContent = "";
   for (const [title, names] of FXGROUPS) {
@@ -1504,6 +1554,7 @@ async function gcLeave() {
   gc = null; clearInterval(g.poll); clearInterval(g.tiles); clearInterval(g.blurTimer);
   if (g.blurTrack) { try { g.blurTrack.stop(); } catch (e) {} }
   if (g.shareTrack) { try { g.shareTrack.stop(); } catch (e) {} }
+  if (g.shareCleanup) g.shareCleanup();
   if (g.ac) { try { g.ac.close(); } catch (e) {} }
   $("gcSrc").srcObject = null; $("gcFx").style.display = "none";
   for (const to of gcOthers(g.key)) sig("g-leave", { key: g.key }, to, g.id).then(() => {}, () => {});
@@ -1598,33 +1649,71 @@ async function gcFlip() {   // 内カメ / 外カメ
 }
 $("gcFlip").addEventListener("click", gcFlip);
 // --- 画面共有(グループ) ---
-async function gcShare() {
+function pickShareFile() {
+  return new Promise((res) => { const i = $("shFile"); i.value = ""; i.onchange = () => res(i.files[0] || null); i.oncancel = () => res(null); i.click(); });
+}
+async function getShareTrack(kind) {   // 共有する映像を作る: { track, cleanup } / やめたら null
+  if (kind !== "file") {   // 画面を共有(パソコンのブラウザ)
+    if (!shareOk()) return null;
+    let st;
+    try { st = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false }); } catch (e) { return null; }   // 画面を選ばなかったときも、ここ
+    return { track: st.getVideoTracks()[0], cleanup: null };
+  }
+  // 写真・スクリーンショット・画面録画の動画を共有(iPhone・iPad・Androidでも使える。端末で撮った画面を、そのまま見せられる)
+  const f = await pickShareFile(); if (!f) return null;
+  const url = URL.createObjectURL(f), cv = document.createElement("canvas"), g = cv.getContext("2d");
+  let vid = null, draw, sw, sh;
+  try {
+    if (f.type.startsWith("video/")) {
+      vid = document.createElement("video"); vid.muted = true; vid.playsInline = true; vid.loop = true; vid.src = url;
+      await new Promise((ok, ng) => { vid.onloadedmetadata = ok; vid.onerror = ng; });
+      sw = vid.videoWidth; sh = vid.videoHeight;
+      vid.play().catch(() => {});
+      draw = () => g.drawImage(vid, 0, 0, cv.width, cv.height);
+    } else {
+      const im = new Image();
+      await new Promise((ok, ng) => { im.onload = ok; im.onerror = ng; im.src = url; });
+      sw = im.naturalWidth; sh = im.naturalHeight;
+      draw = () => g.drawImage(im, 0, 0, cv.width, cv.height);
+    }
+  } catch (e) { URL.revokeObjectURL(url); $("status").textContent = "このファイルは、共有できません(写真か動画を選んでね)"; return null; }
+  const k = Math.min(1, 1280 / Math.max(sw, sh));
+  cv.width = Math.max(2, Math.round(sw * k)); cv.height = Math.max(2, Math.round(sh * k));
+  draw();
+  const timer = setInterval(draw, vid ? 66 : 250);   // 写真も、描き続ける(止まった映像だと、相手に届かないことがあるため)
+  return { track: cv.captureStream(15).getVideoTracks()[0], cleanup: () => { clearInterval(timer); if (vid) { vid.pause(); vid.removeAttribute("src"); vid.load(); } URL.revokeObjectURL(url); } };
+}
+function shareLabels(on) {
+  $("gcShare").textContent = on ? "🖥 共有をやめる" : "🖥 画面共有"; $("gcShareFile").textContent = on ? "📤 共有をやめる" : "📤 写真・動画を共有";
+  $("callShare").textContent = on ? "🖥 共有をやめる" : "🖥 画面共有"; $("callShareFile").textContent = on ? "📤 共有をやめる" : "📤 写真・動画を共有";
+}
+async function gcShare(kind) {   // kind: "file" = 写真・動画を共有 / それ以外 = 画面を共有
   const c = gc; if (!c) return;
   if (c.sharing) return gcShareStop();
-  if (!shareOk()) return;
-  let st;
-  try { st = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false }); } catch (e) { return; }   // 画面を選ばなかったときも、ここ
-  const t = st.getVideoTracks()[0];
-  c.shareTrack = t; c.sharing = true;
-  t.addEventListener("ended", gcShareStop);   // ブラウザの「共有を停止」でも、止まる
+  const file = kind === "file", s = await getShareTrack(file ? "file" : "screen"); if (!s || !gc || gc !== c) { if (s && s.cleanup) s.cleanup(); return; }
+  const t = s.track;
+  c.shareTrack = t; c.shareCleanup = s.cleanup; c.sharing = true;
+  if (!file) t.addEventListener("ended", gcShareStop);   // ブラウザの「共有を停止」でも、止まる
   await gcSwap(t);
   const v = c.self.querySelector("video"); v.srcObject = new MediaStream([t]); v.style.transform = "none"; c.self.classList.add("hasv");
-  $("gcShare").textContent = "🖥 共有をやめる"; paintShare();
+  shareLabels(true); paintShare();
   for (const to of gcOthers(c.key)) sig("g-share", { on: true, key: c.key }, to, c.id);
-  gcMini(true); openChat(c.key);   // 共有を始めたら、通話を小さくして、トークの画面にする
+  if (!file) { gcMini(true); openChat(c.key); }   // 画面を共有し始めたら、通話を小さくして、トークの画面にする
 }
 async function gcShareStop() {
   const c = gc; if (!c || !c.sharing) return;
   c.sharing = false; try { c.shareTrack.stop(); } catch (e) {}
+  if (c.shareCleanup) { c.shareCleanup(); c.shareCleanup = null; }
   for (const to of gcOthers(c.key)) sig("g-share", { on: false, key: c.key }, to, c.id);
   await gcSwap(c.blurOn && c.blurTrack ? c.blurTrack : c.stream.getVideoTracks()[0] || null);
   const v = c.self.querySelector("video");
   v.srcObject = c.blurOn && c.blurTrack ? new MediaStream([c.blurTrack]) : c.stream;
   v.style.transform = c.facing === "user" ? "scaleX(-1)" : "none";
   if (!c.stream.getVideoTracks().length) c.self.classList.remove("hasv");
-  $("gcShare").textContent = "🖥 画面共有"; paintShare();
+  shareLabels(false); paintShare();
 }
-$("gcShare").addEventListener("click", gcShare);
+$("gcShare").addEventListener("click", () => gcShare("screen"));
+$("gcShareFile").addEventListener("click", () => gcShare("file"));
 function gcShareView() {   // だれかが画面共有しているとき: その画面だけを、いっぱいに出す(相手の画面に、画面がそのまま映っているように)
   if (!gc) return;
   const who = Object.values(gc.peers).find((p) => p.sharing);
@@ -1668,31 +1757,32 @@ function shareOk() {   // 画面共有に対応していない端末(iPhone・iP
   else if (callSt) { const old = $("callText").textContent; $("callText").textContent = t; setTimeout(() => { if (callSt) $("callText").textContent = old; }, 4000); }
   return false;
 }
-async function callShareToggle() {
+async function callShareToggle(kind) {
   const c = callSt; if (!c || !c.stream || !c.stream.getVideoTracks().length) return;
   if (c.sharing) return callShareStop();
-  if (!shareOk()) return;
-  let st;
-  try { st = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false }); } catch (e) { return; }
-  const t = st.getVideoTracks()[0];
-  c.shareTrack = t; c.sharing = true;
-  t.addEventListener("ended", callShareStop);
+  const file = kind === "file", s = await getShareTrack(file ? "file" : "screen"); if (!s || callSt !== c) { if (s && s.cleanup) s.cleanup(); return; }
+  const t = s.track;
+  c.shareTrack = t; c.shareCleanup = s.cleanup; c.sharing = true;
+  if (!file) t.addEventListener("ended", callShareStop);
   await swapSender(c, t);
   $("localVideo").srcObject = new MediaStream([t]); $("localVideo").style.transform = "none";
-  $("callShare").textContent = "🖥 共有をやめる"; paintShare();
+  shareLabels(true); paintShare();
   sig("share", { on: true });
-  $("callMin").click(); openChat(c.peer);   // 共有を始めたら、通話を端にしまって、トークの画面にする
+  if (!file) { callMiniSet(true); $("callMin").click(); openChat(c.peer); }   // 画面を共有し始めたら、通話を小さくして、トークの画面にする
 }
 async function callShareStop() {
   const c = callSt; if (!c || !c.sharing) return;
   c.sharing = false; try { c.shareTrack.stop(); } catch (e) {}
+  if (c.shareCleanup) { c.shareCleanup(); c.shareCleanup = null; }
   sig("share", { on: false });
   await swapSender(c, c.blurOn && c.blurTrack ? c.blurTrack : c.stream.getVideoTracks()[0]);
   $("localVideo").srcObject = c.blurOn && c.blurTrack ? new MediaStream([c.blurTrack]) : c.stream;
   $("localVideo").style.transform = c.facing === "user" ? "scaleX(-1)" : "none";
-  $("callShare").textContent = "🖥 画面共有"; paintShare();
+  shareLabels(false); paintShare();
 }
-$("callShare").addEventListener("click", callShareToggle);
+$("callShare").addEventListener("click", () => callShareToggle("screen"));
+$("callShareFile").addEventListener("click", () => callShareToggle("file"));
+if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) document.documentElement.classList.add("noshare");   // 画面共有に対応していない端末(iPhone・iPad・Android)
 
 // ===== ボイスメッセージ(🎙を押して録音 → 「送信」。最大3分) =====
 const vr = { rec: null, chunks: [], t0: 0, timer: 0, stream: null, cancel: false, mime: "" };
@@ -2369,7 +2459,7 @@ function showCall(text, o = {}) {
   $("callMute").style.display = o.mute ? "" : "none";
   $("callVoice").style.display = o.mute ? "" : "none";
   const vid = !!(callSt && callSt.video && callSt.stream && callSt.stream.getVideoTracks().length);
-  ["callCam", "callFlip", "callBlur", "callMosaic", "callShare"].forEach((id) => ($(id).style.display = vid ? "" : "none"));
+  ["callCam", "callFlip", "callBlur", "callMosaic", "callShare", "callShareFile", "callMini"].forEach((id) => ($(id).style.display = vid ? "" : "none"));
   $("callEnd").style.display = "";
   $("callX").style.display = "none";
   $("callMin").style.display = "";
@@ -2417,7 +2507,7 @@ async function startCall(video) {
   if (groups[current]) return startGroupCall(video);
   const c = callSt = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), peer: current, caller: true, pending: [], video: !!video };
   $("callDbg").textContent = "";
-  $("callCam").textContent = "📷 カメラ停止"; $("callVoice").textContent = "🤖 ロボット声"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("blurRow").style.display = "none";
+  $("callCam").textContent = "📷 カメラ停止"; $("callVoice").textContent = "🤖 ロボット声"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("callShare").textContent = "🖥 画面共有"; $("callShareFile").textContent = "📤 写真・動画を共有"; $("callMini").textContent = "⤡ 最小化"; $("blurRow").style.display = "none";
   showCall(video ? "カメラとマイクを確認中…" : "マイクを確認中…");
   pollSignals();
   try { c.stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? VIDEO : false }); }
@@ -2505,6 +2595,8 @@ async function acceptCall() {
 }
 async function endCall(msg, tell = true, kind = "hangup") {
   if (callSt && callSt.shareTrack) { try { callSt.shareTrack.stop(); } catch (e) {} }
+  if (callSt && callSt.shareCleanup) callSt.shareCleanup();
+  callMiniSet(false);
   if (callSt && callSt.ac) { try { callSt.ac.close(); } catch (e) {} }
   $("remoteVideo").classList.remove("shared");
   setTimeout(paintShare, 150);
@@ -2543,7 +2635,7 @@ async function endCall(msg, tell = true, kind = "hangup") {
   if (pairs) $("callDbg").textContent = Object.entries(c.cnt || {}).map(([k, v]) => k + (v > 1 ? "×" + v : "")).join(" ") + pairs;
   $("status").textContent = msg || "通話を終了しました";
   $("callText").textContent = msg || "通話を終了しました";
-  ["callAnswer", "callMute", "callVoice", "callCam", "callFlip", "callBlur", "callMosaic", "callShare", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
+  ["callAnswer", "callMute", "callVoice", "callCam", "callFlip", "callBlur", "callMosaic", "callShare", "callShareFile", "callMini", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
   $("blurRow").style.display = "none";
   $("callBar").style.width = "";
   $("callX").style.display = "";
@@ -2567,7 +2659,7 @@ async function onSignal(p) {
     if (callSt || gc) { sig("busy", null, r.from_name, r.call_id); return; }
     if (d.nick) nicks[r.from_name] = d.nick;
     callSt = { id: r.call_id, peer: r.from_name, caller: false, pending: [], video: !!d.video };
-    $("callCam").textContent = "📷 カメラ停止"; $("callVoice").textContent = "🤖 ロボット声"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("blurRow").style.display = "none";
+    $("callCam").textContent = "📷 カメラ停止"; $("callVoice").textContent = "🤖 ロボット声"; $("callBlur").textContent = "🌫 ぼかし"; $("callMosaic").textContent = "🔲 モザイク"; $("callShare").textContent = "🖥 画面共有"; $("callShareFile").textContent = "📤 写真・動画を共有"; $("callMini").textContent = "⤡ 最小化"; $("blurRow").style.display = "none";
     $("callDbg").textContent = "";
     note("↓invite");
     pollSignals();
@@ -3224,6 +3316,12 @@ $("callX").addEventListener("click", () => { clearTimeout(endHide); if (!callSt)
 $("callTab").addEventListener("pointerdown", pullTab);
 $("callGrip").addEventListener("dblclick", () => { try { localStorage.removeItem("callbar-pos"); } catch (e) {} placeBar(); });
 // 「しまう」ボタン: いちばん近い端にしまう
+function callMiniSet(on) {   // ビデオ通話の映像を、画面の隅の小さな窓にする(タップで戻る)
+  $("videoBox").classList.toggle("mini", !!on);
+  $("callMini").textContent = on ? "⤢ 戻す" : "⤡ 最小化";
+}
+$("callMini").addEventListener("click", () => { const on = !$("videoBox").classList.contains("mini"); callMiniSet(on); if (on && callSt) openChat(callSt.peer); });
+$("videoBox").addEventListener("click", () => { if ($("videoBox").classList.contains("mini")) callMiniSet(false); });
 $("callMin").addEventListener("click", () => {
   const r = $("callBar").getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;

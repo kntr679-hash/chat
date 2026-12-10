@@ -175,8 +175,10 @@
   audio.au { width: 230px; max-width: 100%; height: 36px; display: block; }
   #fxTop { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
   #fxTop b { flex: 1; }
-  #fxGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: 55vh; overflow: auto; min-width: min(80vw, 320px); }
-  #fxGrid .fxh { grid-column: 1 / -1; font-size: 12px; color: var(--sub); margin-top: 6px; }
+  #fxDlg { width: min(94vw, 860px); max-width: 94vw; }
+  #fxGrid { display: flex; gap: 12px; align-items: flex-start; overflow: auto; max-height: 62vh; padding-bottom: 6px; }
+  .fxcol { display: flex; flex-direction: column; gap: 6px; flex: none; width: 124px; }
+  .fxcol .fxh { position: sticky; top: 0; z-index: 1; background: var(--panel); font-size: 12px; color: var(--sub); padding: 2px 0; }
   #fxGrid button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; overflow: hidden; }
   #fxGrid .fxp { font-size: 14px; max-width: 100%; white-space: nowrap; overflow: hidden; }
   #fxGrid small { font-size: 10px; color: var(--sub); }
@@ -224,6 +226,25 @@
   #slashSug { display: flex; gap: 6px; padding: 4px 12px; overflow-x: auto; white-space: nowrap; }
   #slashSug button { padding: 2px 10px; border-radius: 999px; font-size: 13px; flex: none; }
   .fx-cd { font-variant-numeric: tabular-nums; }
+  .fx-marq { display: inline-block; width: var(--w, 10em); overflow: hidden; white-space: nowrap; vertical-align: bottom; }
+  .fx-marq > span { display: inline-block; padding-left: 100%; animation: fxMarq 6s linear infinite; }
+  @keyframes fxMarq { to { transform: translateX(-100%); } }
+  .fx-roll { cursor: pointer; padding: 0 .35em; border: 1px dashed var(--accent); border-radius: .3em; font-variant-numeric: tabular-nums; }
+  .fx-roll.fx-done { cursor: default; border-style: solid; }
+  .fx-scratch { overflow: hidden; border-radius: .2em; }
+  .fx-live { font-variant-numeric: tabular-nums; }
+  .fxE_drop { animation: fxDrop .5s ease-out both; } @keyframes fxDrop { from { transform: translateY(-1.2em); opacity: 0; } to { transform: none; opacity: 1; } }
+  .fxE_rise { animation: fxRise .5s ease-out both; } @keyframes fxRise { from { transform: translateY(1.2em); opacity: 0; } to { transform: none; opacity: 1; } }
+  .fxE_zoomin { animation: fxZoomin .4s ease-out both; } @keyframes fxZoomin { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+  .fxE_spinin { animation: fxSpinin .7s ease-out both; } @keyframes fxSpinin { from { transform: rotate(-360deg) scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+  .fxE_blurin { animation: fxBlurin .8s ease-out both; } @keyframes fxBlurin { from { filter: blur(10px); opacity: 0; } to { filter: none; opacity: 1; } }
+  .fxE_tada { animation: fxTada 1s both; } @keyframes fxTada { 0% { transform: scale(1); } 10%, 20% { transform: scale(.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } 100% { transform: scale(1); } }
+  .fxE_wobble { animation: fxWobble 2s ease-in-out infinite; } @keyframes fxWobble { 0%, 60%, 100% { transform: none; } 15% { transform: translateX(-.25em) rotate(-5deg); } 30% { transform: translateX(.2em) rotate(3deg); } 45% { transform: translateX(-.1em) rotate(-2deg); } }
+  .fxE_heartbeat { animation: fxHeartbeat 1.2s ease-in-out infinite; } @keyframes fxHeartbeat { 0%, 70%, 100% { transform: scale(1); } 14%, 42% { transform: scale(1.3); } 28% { transform: scale(1); } }
+  .fxE_breath { animation: fxBreath 3s ease-in-out infinite; } @keyframes fxBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .fxAurora { background-size: 200% 100%; animation: fxAurora 4s linear infinite; } @keyframes fxAurora { to { background-position: 200% 0; } }
+  .fxShine { background-image: linear-gradient(110deg, var(--sh) 42%, #fff 50%, var(--sh) 58%); background-size: 250% 100%; animation: fxShine 2.2s linear infinite; } @keyframes fxShine { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+  .fxVhs { animation: fxVhs .3s steps(2) infinite; } @keyframes fxVhs { 0%, 100% { text-shadow: 2px 0 #f0f, -2px 0 #0ff; } 50% { text-shadow: -2px 0 #f0f, 2px 0 #0ff; } }
   #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
   #fmtBar button { min-width: 34px; padding: 2px 8px; }
   #peerState { max-height: 1.8em; overflow: hidden; }
@@ -231,7 +252,7 @@
   @keyframes fxShake { 0% { transform: translate(var(--px), 0); } 25% { transform: translate(0, var(--px)); } 50% { transform: translate(calc(-1 * var(--px)), 0); } 75% { transform: translate(0, calc(-1 * var(--px))); } 100% { transform: translate(var(--px), 0); } }
   .fxRb { animation: fxRb 2s linear infinite; }
   @keyframes fxRb { 0% { color: hsl(0 90% 55%); } 25% { color: hsl(90 90% 45%); } 50% { color: hsl(180 90% 45%); } 75% { color: hsl(270 90% 60%); } 100% { color: hsl(360 90% 55%); } }
-  @media (prefers-reduced-motion: reduce) { .fxShake, .fxRb, .fxWave, .fxBounce, .fxTy, .fxBlink, .fxPulse, .fxSpin, .fxFade, .fxGlitch, .fx-neon, .fxSwing, .fxFloat, .fxJelly, .fxPop, .fxSlide, .fxFlicker, .fxFlash, .fxFire { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .fxShake, .fxRb, .fxWave, .fxBounce, .fxTy, .fxBlink, .fxPulse, .fxSpin, .fxFade, .fxGlitch, .fx-neon, .fxSwing, .fxFloat, .fxJelly, .fxPop, .fxSlide, .fxFlicker, .fxFlash, .fxFire, .fxAurora, .fxShine, .fxVhs, .fx-marq > span, [class*="fxE_"] { animation: none; } }
   #matchChips { margin: 10px 0; }
   .mchip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; margin: 4px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: var(--panel); }
   .mchip.over { outline: 2px solid var(--accent); }
@@ -493,8 +514,8 @@
 
 <dialog id="fxDlg">
   <div id="fxTop"><b>文字の効果</b><button type="button" id="fxClose">閉じる</button></div>
-  <p class="seen">文字を選んでから押すと、その文字に付きます。選ばずに押すと、これから打つ文字に付きます。^ で効果が終わります。つなげて使えます: /b/r/big x2 本文^^^ ・ どのコマンドも、あとに数や色を付けられます(強さ・速さ・太さなど。効かない組み合わせは、付けても変化しません)</p>
-  <p class="seen">送るときに結果に置き換わるもの: /dice 6 ・ /coin ・ /omikuji ・ /janken ・ /rand 1 10 ・ /pick りんご みかん ・ /time ・ /date ・ /now ・ /shrug ・ /tableflip ・ /unflip ・ /kao。自分用のセット: /def 警告 /b/r/shake 5 で保存 → /@警告 本文^ で使えます(/undef 名前 で消す、/presets で一覧)。\/ と書くと、スラッシュをそのまま出せます。</p>
+  <p class="seen">文字を選んでから押すと、その文字に付きます。選ばずに押すと、これから打つ文字に付きます。^ で効果が終わります。つなげて使えます: /b/r/big x2 本文^^^ ・ 一覧は、横にも縦にもスクロールできます ・ どのコマンドも、あとに数や色を付けられます(強さ・速さ・太さなど。効かない組み合わせは、付けても変化しません)</p>
+  <p class="seen">タップで止まるもの(/dice /roulette りんご みかん^ /slot /gacha)は、だれかがタップすると止まって、止めた結果がみんなに同じに出ます。送るときに結果に置き換わるもの: /coin ・ /omikuji ・ /janken ・ /rand 1 10 ・ /pick りんご みかん ・ /time ・ /date ・ /now ・ /shrug ・ /tableflip ・ /unflip ・ /kao。自分用のセット: /def 警告 /b/r/shake 5 で保存 → /@警告 本文^ で使えます(/undef 名前 で消す、/presets で一覧)。\/ と書くと、スラッシュをそのまま出せます。</p>
   <div id="fxGrid"></div>
 </dialog>
 
@@ -559,7 +580,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-u";
+const APP_VERSION = "11/27-v";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -807,7 +828,7 @@ function start() {
   $("me").textContent = myNick;
   connect();
   sb.rpc("set_device_label", { l: deviceLabel() }).then(() => {});
-  loadReacts();
+  loadReacts(); loadRolls();
   sb.rpc("my_cmds").then(({ data }) => (data || []).forEach(showCmd));
   sb.from("profiles").select("icon").eq("name", me).maybeSingle().then(({ data }) => { if (data && data.icon) { icons[me] = data.icon; paintMe(); } });
   paintMe();
@@ -845,6 +866,7 @@ function connect() {
   channel.on("postgres_changes", { event: "*", schema: "public", table: "group_reads" }, onGroupRead);
   channel.on("postgres_changes", { event: "INSERT", schema: "public", table: "admin_cmds" }, (p) => showCmd(p.new));
   channel.on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, onReact);
+  channel.on("postgres_changes", { event: "*", schema: "public", table: "rolls" }, onRoll);
   channel.subscribe(async (status) => {
     if (status === "SUBSCRIBED") {
       await channel.track({ name: me, nick: myNick, icon: icons[me] || "" });
@@ -1076,7 +1098,7 @@ function renderMsgsNow(force) {   // 変わったメッセージだけ作り直�
   log.forEach((m) => { if (m.reply_to && pos.has(m.reply_to)) (kids[rootOf(m).id] ||= []).push(m); });
   const put = (m, nest) => {
     const pm = m.reply_to && pos.has(m.reply_to) ? log[pos.get(m.reply_to)] : null;
-    const sig = [JSON.stringify(m), JSON.stringify(reacts[m.id] || 0), pm ? pm.body + "/" + disp(pm.from_name) : "", disp(m.from_name), icons[m.from_name] || "", nest ? 1 : 0, inG ? 1 : 0, selecting ? 1 : 0, selected.has(m.id) ? 1 : 0, m.from_name === me ? 1 : 0].join("|");
+    const sig = [JSON.stringify(m), JSON.stringify(reacts[m.id] || 0), pm ? pm.body + "/" + disp(pm.from_name) : "", disp(m.from_name), icons[m.from_name] || "", nest ? 1 : 0, inG ? 1 : 0, selecting ? 1 : 0, selected.has(m.id) ? 1 : 0, m.from_name === me ? 1 : 0, rollVals[m.id] === undefined ? 0 : rollVals[m.id]].join("|");
     items.push({ key: "m" + m.id, sig, build: () => { const r = row(m); if (nest) r.classList.add("nest"); return r; } });
     const ids = seenAt && seenAt[pos.get(m.id)];
     if (ids) items.push({ key: "s" + m.id, sig: ids.map((x) => x + disp(x) + (icons[x] || "")).join(","), build: () => seenRow(ids) });
@@ -1128,7 +1150,8 @@ document.addEventListener("selectstart", (e) => {   // ボタンまわりの長�
 // ===== 文字の効果(すべて、文字として扱う。<b> などのHTMLは、そのまま文字で出る) =====
 // 例: /b/r/big x2 本文^^^   /wave 波打つ^   /grad ff0000 0000ff 虹色^   /spoil ネタバレ^   (^ で、内側の効果が終わる。^ が無ければ最後まで)
 const FXCOL = {"red": "#e5484d", "blue": "#3b82f6", "green": "#22a06b", "yellow": "#eab308", "orange": "#f97316", "pink": "#ec4899", "purple": "#8b5cf6", "black": "#111111", "white": "#ffffff", "gray": "#8a8f98", "cyan": "#06b6d4", "brown": "#92400e", "赤": "#e5484d", "青": "#3b82f6", "緑": "#22a06b", "黄": "#eab308", "橙": "#f97316", "桃": "#ec4899", "紫": "#8b5cf6", "黒": "#111111", "白": "#ffffff", "灰": "#8a8f98"};
-const FXS = {"b": ["N", "x"], "i": ["N", "x"], "u": ["N", "x"], "s": ["N", "x"], "over": ["N", "x"], "mono": ["x"], "sup": ["x"], "sub": ["x"], "flip": ["x"], "upside": ["x"], "spoil": ["x"], "r": ["x"], "color": ["c", "x"], "bg": ["c", "x"], "grad": ["cn", "cn", "cn", "x"], "glow": ["cn", "cn", "x"], "neon": ["cn", "cn", "x"], "outline": ["cn", "cn", "x"], "shadow": ["cn", "cn", "x"], "big": ["n", "x"], "small": ["n", "x"], "wide": ["n", "x"], "rot": ["n", "x"], "shake": ["n", "n", "x"], "wave": ["n", "n", "x"], "bounce": ["n", "n", "x"], "blink": ["n", "x"], "pulse": ["n", "n", "x"], "spin": ["n", "x"], "glitch": ["n", "x"], "fade": ["n", "n", "x"], "rainbow": ["n", "x"], "type": ["n", "x"], "shout": ["n", "x"], "whisper": ["x"], "ghost": ["n", "x"], "box": ["cn", "cn", "x"], "wavy": ["c", "x"], "dot": ["c", "x"], "vertical": ["x"], "caps": ["x"], "lower": ["x"], "blur": ["n", "x"], "skew": ["n", "x"], "tall": ["n", "x"], "fat": ["n", "x"], "up": ["n", "x"], "swing": ["n", "n", "x"], "float": ["n", "n", "x"], "jelly": ["n", "x"], "pop": ["n", "x"], "slide": ["n", "x"], "flicker": ["n", "x"], "flash": ["cn", "cn", "cn", "x"], "love": ["x"], "fire": ["x"], "ice": ["x"], "gold": ["x"], "stamp": ["x"], "code": ["x"], "note": ["x"], "rgb": ["n", "x"], "deep": ["cn", "cn", "x"], "rev": ["x"], "kata": ["x"], "hira": ["x"], "zen": ["x"], "han": ["x"], "mock": ["x"], "inv": ["x"], "spaced": ["x"], "info": ["x"], "warn": ["x"], "ok": ["x"], "err": ["x"], "quote": ["x"], "title": ["c", "x"], "countdown": ["n", "x"]};   // 効果の名前: [引数の種類]。どの効果も、あとに数や色を付けられる(効かないものは、付けても変化しない)
+const FXS = {"b": ["N", "x"], "i": ["N", "x"], "u": ["N", "x"], "s": ["N", "x"], "over": ["N", "x"], "mono": ["x"], "sup": ["x"], "sub": ["x"], "flip": ["x"], "upside": ["x"], "spoil": ["x"], "r": ["x"], "color": ["c", "x"], "bg": ["c", "x"], "grad": ["cn", "cn", "cn", "x"], "glow": ["cn", "cn", "x"], "neon": ["cn", "cn", "x"], "outline": ["cn", "cn", "x"], "shadow": ["cn", "cn", "x"], "big": ["n", "x"], "small": ["n", "x"], "wide": ["n", "x"], "rot": ["n", "x"], "shake": ["n", "n", "x"], "wave": ["n", "n", "x"], "bounce": ["n", "n", "x"], "blink": ["n", "x"], "pulse": ["n", "n", "x"], "spin": ["n", "x"], "glitch": ["n", "x"], "fade": ["n", "n", "x"], "rainbow": ["n", "x"], "type": ["n", "x"], "shout": ["n", "x"], "whisper": ["x"], "ghost": ["n", "x"], "box": ["cn", "cn", "x"], "wavy": ["c", "x"], "dot": ["c", "x"], "vertical": ["x"], "caps": ["x"], "lower": ["x"], "blur": ["n", "x"], "skew": ["n", "x"], "tall": ["n", "x"], "fat": ["n", "x"], "up": ["n", "x"], "swing": ["n", "n", "x"], "float": ["n", "n", "x"], "jelly": ["n", "x"], "pop": ["n", "x"], "slide": ["n", "x"], "flicker": ["n", "x"], "flash": ["cn", "cn", "cn", "x"], "love": ["x"], "fire": ["x"], "ice": ["x"], "gold": ["x"], "stamp": ["x"], "code": ["x"], "note": ["x"], "rgb": ["n", "x"], "deep": ["cn", "cn", "x"], "rev": ["x"], "kata": ["x"], "hira": ["x"], "zen": ["x"], "han": ["x"], "mock": ["x"], "inv": ["x"], "spaced": ["x"], "info": ["x"], "warn": ["x"], "ok": ["x"], "err": ["x"], "quote": ["x"], "title": ["c", "x"], "countdown": ["n", "x"], "marker": ["c", "x"], "stripe": ["cn", "cn", "x"], "dotbg": ["c", "x"], "checker": ["c", "c", "x"], "dash": ["cn", "cn", "x"], "double": ["cn", "cn", "x"], "round": ["c", "x"], "serif": ["x"], "gothic": ["x"], "maru": ["x"], "hand": ["x"], "comic": ["x"], "fan": ["n", "x"], "stair": ["n", "x"], "zigzag": ["n", "x"], "scatter": ["n", "x"], "drop": ["n", "x"], "rise": ["n", "x"], "zoomin": ["n", "x"], "spinin": ["n", "x"], "blurin": ["n", "x"], "tada": ["n", "x"], "wobble": ["n", "x"], "heartbeat": ["n", "x"], "breath": ["n", "x"], "aurora": ["cn", "cn", "cn", "x"], "shine": ["cn", "cn", "x"], "crt": ["x"], "vhs": ["x"], "hologram": ["x"], "marquee": ["n", "n", "x"], "wrap": ["t", "x"], "ruby": ["t", "x"], "clock": ["x"], "ago": ["x"], "stopwatch": ["x"], "scratch": ["c", "x"], "dice": ["n", "x"], "roulette": ["t", "t", "t", "t", "t", "t", "x"], "slot": ["x"], "gacha": ["x"], "uwu": ["x"], "nyan": ["x"], "stutter": ["x"], "happy": ["x"], "sad": ["x"], "angry": ["x"], "sleepy": ["x"], "excited": ["x"], "cool": ["x"], "magic": ["x"], "storm": ["x"], "vaporwave": ["x"], "graffiti": ["x"], "pow": ["x"], "sparkle": ["x"], "danger": ["x"], "boss": ["x"], "ghosty": ["x"], "candy": ["x"], "sunset": ["x"], "ocean": ["x"], "forest": ["x"], "toxic": ["x"], "blood": ["x"], "royal": ["x"], "hacker": ["x"], "neonsign": ["x"]};   // 効果の名前: [引数の種類]。n=数 c=色 cn=どちらでも N=数(あとに空白などが続くとき) t=文字 x=読み捨て
+const MACROS = {"happy": "/orange/bounce 1.5", "sad": "/blue/fade 0.5 0.6/small 1.2", "angry": "/r/b/shake 4/big 1.3", "sleepy": "/gray/fade 0.4/small 1.3", "excited": "/orange/wave 4 2/b", "cool": "/ice/b/wide 2", "magic": "/rainbow 8/glow ffffff 6/float", "storm": "/gray/shake 6 3/flash ffffff 444444 3", "vaporwave": "/grad ff71ce 01cdfe/b/wide 2", "graffiti": "/outline ff00aa 2/rot -6/b/big 1.3", "pow": "/yellow/outline 000000 2/rot -5/shake 2/big 1.6/b", "sparkle": "/glow ffd400 6/pulse 2", "danger": "/box ff0000 2/r/b/blink 2", "boss": "/gold/big 1.6/shake 1 0.6", "ghosty": "/ghost 0.4/float 0.5", "candy": "/grad ff9a9e fecfef/b/wave 1 0.5", "sunset": "/grad ff512f f09819/b", "ocean": "/grad 2193b0 6dd5ed/b/wave 1 0.5", "forest": "/grad 134e5e 71b280/b", "toxic": "/glow 39ff14 8/mono/flicker 2", "blood": "/r/b/fade 0.8 0.5/shadow 000000 2", "royal": "/purple/b/glow ffd400 3", "hacker": "/crt/type 3", "neonsign": "/neon 39ff14/b/flicker 1"};   // ムード: 効果をまとめたもの(^ 1つで、全部閉じる)
 const FXTOK = /^[ \t]+([#0-9a-zA-Z.%赤青緑黄橙桃紫黒白灰-]+)/;
 const fxCol = (t) => FXCOL[t] || (/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t) ? "#" + t.replace("#", "") : null);
 const fxNum = (t) => /^(-?\d+(\.\d+)?(px|deg|s|%)?|x\d+(\.\d+)?)$/.test(t);
@@ -1150,13 +1173,19 @@ function fxNorm(s) {   // 全角の / ^ や英数字、大文字も、コマン�
   }
   return o;
 }
-function fxParse(src, j, jp) {
+function fxParse(src, j, jp, orig) {
   const m = /^\/([a-z]+|[赤青緑黄橙桃紫黒白灰])/.exec(src.slice(j, j + 16)); if (!m) return null;
   const name = m[1], spec = FXS[name] || (FXCOL[name] ? ["x"] : null); if (!spec) return null;
   if (!jp && !/^[a-z]+$/.test(name)) return null;   // 「赤/青」のような普通の文章を、色コマンドと間違えないように
   let k = j + m[0].length; const args = [];
   for (const K of spec) {
-    const rest = src.slice(k, k + 24), mm = FXTOK.exec(rest); if (!mm) break;
+    const rest = src.slice(k, k + 40);
+    if (K === "t") {   // 文字そのまま(ふりがな・かざり・ルーレットの選択肢)
+      const tm = /^[ \t]+([^\s\/^]{1,24})(?=[\s\/^]|$)/.exec(rest); if (!tm) break;
+      const st = k + tm[0].length - tm[1].length;
+      args.push({ k: "t", v: orig ? orig.slice(st, st + tm[1].length) : tm[1] }); k += tm[0].length; continue;
+    }
+    const mm = FXTOK.exec(rest); if (!mm) break;
     if (/[Nx]/.test(K) && !/^([\s\/^]|$)/.test(rest.slice(mm[0].length))) break;   // 「/b 5分後」の5のような、本文の一部を食べないように
     const kind = fxKind(mm[1], K); if (!kind) break;
     args.push({ k: kind, v: mm[1] }); k += mm[0].length;
@@ -1192,19 +1221,76 @@ const TX = {
   han: (s) => s.replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, " "),
   mock: (s) => Array.from(s).map((c, i) => (i % 2 ? c.toUpperCase() : c.toLowerCase())).join(""),
   spaced: (s) => Array.from(s).join(" "),
+  uwu: (s) => s.replace(/[rl]/g, "w").replace(/[RL]/g, "W").replace(/n([aeiou])/g, "ny$1"),
+  nyan: (s) => s.replace(/な/g, "にゃ").replace(/ナ/g, "ニャ"),
+  stutter: (s) => s.replace(/(^|[\s、。])([^\s、。])/g, (m, a, c) => a + c + "、" + c + "、"),   // 「あ、あ、あのっ」
   inv: (s) => Array.from(s.toLowerCase()).reverse().map((c) => FXINV[c] || c).join(""),   // 上下さかさまの文字
 };
 const FXINV = { a: "ɐ", b: "q", c: "ɔ", d: "p", e: "ǝ", f: "ɟ", g: "ƃ", h: "ɥ", i: "ᴉ", j: "ɾ", k: "ʞ", m: "ɯ", n: "u", p: "d", q: "b", r: "ɹ", t: "ʇ", u: "n", v: "ʌ", w: "ʍ", y: "ʎ", "?": "¿", "!": "¡", ".": "˙", ",": "'", "(": ")", ")": "(" };
 function cdTick(e) {   // カウントダウン: 送った時刻から数える(だれの画面でも、同じ残り時間)
   const left = Math.max(0, Math.ceil((+e.dataset.end - Date.now()) / 1000));
-  const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
-  e.textContent = left > 0 ? "⏳ " + (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0") : "🎉 0:00";
-  if (!left) e.classList.add("fx-done");
+  if (left > 0) {
+    const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
+    e.textContent = "⏳ " + (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
+    return;
+  }
+  e.classList.add("fx-done"); e.textContent = "";
+  if (e._end && e._end.length) e.append(...e._end); else e.textContent = "🎉 0:00";   // 終わったら、中に書いた文字を出す(書いていなければ、クラッカー)
 }
-setInterval(() => document.querySelectorAll(".fx-cd:not(.fx-done)").forEach(cdTick), 1000);
+function liveTick(e) {   // /clock /ago /stopwatch
+  const k = e.dataset.kind, t0 = +e.dataset.t0, s = Math.max(0, Math.floor((Date.now() - t0) / 1000));
+  if (k === "clock") e.textContent = "🕒 " + new Date().toLocaleTimeString("ja-JP");
+  else if (k === "ago") e.textContent = s < 10 ? "たった今" : s < 60 ? s + "秒前" : s < 3600 ? Math.floor(s / 60) + "分前" : s < 86400 ? Math.floor(s / 3600) + "時間前" : Math.floor(s / 86400) + "日前";
+  else e.textContent = "⏱ " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+var rollVals = {};   // メッセージID → 止めたときの目(サーバーが決める。止めた人の分が、みんなに同じに見える)
+function rollPaint(e, value) {   // 回っているとき(valueなし)は、ランダムに変わり続ける
+  const k = e.dataset.kind, n = +e.dataset.sides, v = value === undefined ? 1 + rnd(n) : value;
+  if (k === "dice") e.textContent = "🎲 " + v;
+  else if (k === "roulette") e.textContent = "🎡 " + e._words[(v - 1) % e._words.length];
+  else if (k === "slot") { const S = ["🍒", "🍋", "🔔", "⭐", "🍉", "7️⃣"], x = v - 1, a = S[x % 6], b = S[Math.floor(x / 6) % 6], c = S[Math.floor(x / 36) % 6]; e.textContent = "🎰 " + a + b + c + (value !== undefined && a === b && b === c ? " 🎉" : ""); }
+  else e.textContent = "🎁 " + (v >= 99 ? "UR ✨✨✨" : v >= 95 ? "SSR ✨✨" : v >= 80 ? "SR ✨" : v >= 40 ? "R" : "N");
+}
+async function rollTap(mid, e) {   // タップで止める: サーバーが目を決める(最初に止めた人の結果が、全員に出る)
+  if (rollVals[mid] !== undefined || e._busy) return;
+  e._busy = true;
+  const { data, error } = await sb.rpc("roll_stop", { mid, sides: +e.dataset.sides });
+  e._busy = false;
+  if (error) { $("status").textContent = "止められませんでした: " + error.message; return; }
+  rollVals[mid] = data; renderMsgs();
+}
+async function loadRolls() { const { data } = await sb.from("rolls").select("msg_id,value").limit(1000); (data || []).forEach((r) => { rollVals[r.msg_id] = r.value; }); renderMsgs(); }
+function onRoll(p) { if (p.eventType !== "DELETE" && p.new) { rollVals[p.new.msg_id] = p.new.value; renderMsgs(); } }
+function initScratch(el, cover, tries = 0) {   // こすって、削る(タップでは開かない)
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height) { if (tries < 10) setTimeout(() => initScratch(el, cover, tries + 1), 300); return; }
+  const dpr = window.devicePixelRatio || 1, cv = document.createElement("canvas"), g = cv.getContext("2d");
+  cv.width = Math.ceil(r.width * dpr); cv.height = Math.ceil(r.height * dpr);
+  cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:.2em";
+  g.scale(dpr, dpr);
+  const gr = g.createLinearGradient(0, 0, r.width, r.height); gr.addColorStop(0, cover); gr.addColorStop(0.5, "#aab0b8"); gr.addColorStop(1, cover);
+  g.fillStyle = gr; g.fillRect(0, 0, r.width, r.height);
+  g.fillStyle = "rgba(255,255,255,.55)"; g.font = "bold 11px sans-serif"; g.textBaseline = "middle"; g.fillText("こすってね", 4, r.height / 2);
+  el.append(cv);
+  let down = false, last = null, n = 0;
+  const pos = (ev) => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
+  const line = (a, b) => { g.globalCompositeOperation = "destination-out"; g.lineWidth = 26; g.lineCap = "round"; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+  const check = () => {   // 6割以上 削れたら、残りも消す
+    const d = g.getImageData(0, 0, cv.width, cv.height).data; let clear = 0, tot = 0;
+    for (let i = 3; i < d.length; i += 4 * 61) { tot++; if (d[i] === 0) clear++; }
+    if (tot && clear / tot > 0.6) { cv.style.transition = "opacity .4s"; cv.style.opacity = "0"; setTimeout(() => cv.remove(), 450); }
+  };
+  cv.addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); down = true; cv.setPointerCapture(ev.pointerId); last = pos(ev); line(last, last); });
+  cv.addEventListener("pointermove", (ev) => { if (!down) return; const p = pos(ev); line(last, p); last = p; if (++n % 10 === 0) check(); });
+  const up = () => { if (down) { down = false; check(); } };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+}
+setInterval(() => { document.querySelectorAll(".fx-cd:not(.fx-done)").forEach(cdTick); document.querySelectorAll(".fx-live").forEach(liveTick); }, 1000);
+setInterval(() => document.querySelectorAll(".fx-roll:not(.fx-done)").forEach((e) => rollPaint(e)), 90);
 function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 文字の大きさの倍率, post: 閉じたあとの仕上げ }
   const st = el.style, cl = el.classList;
   const cs = a.filter((t) => t.k === "c").map((t) => fxCol(t.v)), ns = a.filter((t) => t.k === "n").map((t) => t.v);   // 色の引数 / 数の引数(順番どおり)
+  const ts = a.filter((t) => t.k === "t").map((t) => t.v);   // 文字の引数
   const has = (i) => ns[i] !== undefined;
   const num = (i, d, lo, hi) => { const v = parseFloat(String(ns[i] === undefined ? "" : ns[i]).replace(/^x/, "")); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
   const col = (i, d) => cs[i] || d;
@@ -1284,10 +1370,53 @@ function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 
     case "err": lab("#fde4e4", "#7f1d1d", "#e5484d"); break;
     case "quote": cl.add("fx-blk"); st.borderLeft = "3px solid #999"; st.paddingLeft = ".6em"; st.color = FXCOL.gray; st.fontStyle = "italic"; break;
     case "title": cl.add("fx-blk"); st.fontWeight = "700"; size(1.6); st.borderBottom = "2px solid " + col(0, "#3b82f6"); break;
-    case "countdown": { const sec = num(0, 10, 1, 86400), t0 = fmtCtx && fmtCtx.created_at ? Date.parse(fmtCtx.created_at) : Date.now(); el.dataset.end = String(t0 + sec * 1000); cl.add("fx-cd", "fx-blk"); post = (e) => { e.textContent = ""; cdTick(e); }; break; }   // 秒数
+    case "countdown": { const sec = num(0, 10, 1, 86400), t0 = fmtCtx && fmtCtx.created_at ? Date.parse(fmtCtx.created_at) : Date.now(); el.dataset.end = String(t0 + sec * 1000); cl.add("fx-cd", "fx-blk"); post = (e) => { e._end = [...e.childNodes]; e.textContent = ""; cdTick(e); }; break; }   // 秒数。中に書いた文字は、終わったあとに出る
+    case "marker": st.backgroundImage = "linear-gradient(transparent 55%, " + col(0, "#ffe14d") + " 55%)"; break;   // 蛍光ペン
+    case "stripe": st.backgroundImage = "repeating-linear-gradient(45deg," + col(0, "#fff3a3") + " 0 8px," + col(1, "#ffe14d") + " 8px 16px)"; st.padding = "0 .3em"; break;
+    case "dotbg": st.backgroundImage = "radial-gradient(circle," + col(0, "#f7a1c4") + " 2px, transparent 2.5px)"; st.backgroundSize = "8px 8px"; st.padding = "0 .3em"; break;
+    case "checker": st.background = "conic-gradient(" + col(0, "#ffffff") + " 25%," + col(1, "#dddddd") + " 0 50%," + col(0, "#ffffff") + " 0 75%," + col(1, "#dddddd") + " 0) 0 0/12px 12px"; st.padding = "0 .3em"; break;
+    case "dash": st.border = num(0, 1.5, 0.5, 6) + "px dashed " + col(0, "currentColor"); st.padding = "0 .25em"; st.borderRadius = ".2em"; break;
+    case "double": st.border = num(0, 1, 0.5, 4) * 3 + "px double " + col(0, "currentColor"); st.padding = "0 .25em"; break;
+    case "round": st.border = "2px solid " + col(0, "currentColor"); st.padding = "0 .7em"; st.borderRadius = "999px"; break;
+    case "serif": st.fontFamily = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif'; break;
+    case "gothic": st.fontFamily = '"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif'; break;
+    case "maru": st.fontFamily = '"Hiragino Maru Gothic ProN","Arial Rounded MT Bold","M PLUS Rounded 1c",sans-serif'; break;
+    case "hand": st.fontFamily = '"Segoe Script","Bradley Hand","Comic Sans MS",cursive'; break;
+    case "comic": st.fontFamily = '"Comic Sans MS","Chalkboard SE",sans-serif'; break;
+    case "fan": { const d = num(0, 6, 1, 30); post = (e) => charSplit(e, (sp, k, n) => { sp.style.transformOrigin = "50% 130%"; sp.style.transform = "rotate(" + (k - (n - 1) / 2) * d + "deg)"; }); break; }   // 扇形
+    case "stair": { const d = num(0, 0.25, 0.05, 1); post = (e) => charSplit(e, (sp, k) => { sp.style.position = "relative"; sp.style.top = -(k * d) + "em"; }); break; }   // 階段
+    case "zigzag": { const d = num(0, 0.3, 0.05, 1.5); post = (e) => charSplit(e, (sp, k) => { sp.style.position = "relative"; sp.style.top = (k % 2 ? d : -d) + "em"; }); break; }
+    case "scatter": { const d = num(0, 1, 0.1, 4); post = (e) => charSplit(e, (sp, k) => { const r1 = ((k * 9301 + 49297) % 233280) / 233280, r2 = ((k * 7919 + 1237) % 10007) / 10007; sp.style.transform = "translate(" + (r1 - 0.5) * 0.3 * d + "em," + (r2 - 0.5) * 0.3 * d + "em) rotate(" + (r1 - 0.5) * 30 * d + "deg)"; }); break; }   // ばらばら
+    case "drop": case "rise": case "zoomin": case "spinin": case "blurin": case "tada": case "wobble": case "heartbeat": case "breath": {   // 登場(速さ)
+      const base = { drop: 0.5, rise: 0.5, zoomin: 0.4, spinin: 0.7, blurin: 0.8, tada: 1, wobble: 2, heartbeat: 1.2, breath: 3 }[name];
+      cl.add("fx-blk", "fxE_" + name); st.animationDuration = base / spd(0) + "s"; break;
+    }
+    case "aurora": st.backgroundImage = "linear-gradient(90deg," + col(0, "#ff5ec4") + "," + col(1, "#5ec4ff") + "," + col(0, "#ff5ec4") + ")"; cl.add("fx-clip", "fxAurora"); st.animationDuration = 4 / spd(0) + "s"; break;   // 色が流れる
+    case "shine": st.setProperty("--sh", col(0, "#888888")); cl.add("fx-clip", "fxShine"); st.animationDuration = 2.2 / spd(0) + "s"; break;   // 光が走る
+    case "crt": st.fontFamily = "ui-monospace, Menlo, Consolas, monospace"; st.color = "#6dff8a"; st.background = "#08140c"; st.padding = "0 .35em"; st.textShadow = "0 0 6px #6dff8a"; cl.add("fxFlicker"); st.animationDuration = "3s"; break;
+    case "vhs": cl.add("fxVhs"); break;
+    case "hologram": st.color = "#7df9ff"; st.opacity = ".85"; st.textShadow = "0 0 8px #7df9ff"; cl.add("fxFlicker"); st.animationDuration = "2.2s"; break;
+    case "marquee": cl.add("fx-marq"); st.setProperty("--w", num(1, 10, 3, 40) + "em"); post = (e) => { const i = document.createElement("span"); while (e.firstChild) i.append(e.firstChild); i.style.animationDuration = 6 / spd(0) + "s"; e.append(i); }; break;   // 流れる字幕(速さ + 幅)
+    case "wrap": { const d = ts[0] || "✨"; post = (e) => { e.prepend(d); e.append(d); }; break; }   // 前後にかざり
+    case "ruby": { const rt = ts[0] || ""; post = (e) => { const t = document.createElement("rt"); t.textContent = rt; e.append(t); }; break; }   // ふりがな
+    case "clock": case "ago": case "stopwatch": cl.add("fx-live", "fx-blk"); el.dataset.kind = name; el.dataset.t0 = String(fmtCtx && fmtCtx.created_at ? Date.parse(fmtCtx.created_at) : Date.now()); post = (e) => { e.textContent = ""; liveTick(e); }; break;
+    case "scratch": cl.add("fx-scratch", "fx-blk"); st.position = "relative"; post = (e) => { requestAnimationFrame(() => initScratch(e, col(0, "#5b5f66"))); }; break;   // こすって消す
+    case "dice": case "roulette": case "slot": case "gacha": {   // タップで止まる
+      const w = name === "roulette" && ts.length >= 2 ? ts : ["あたり", "はずれ"];
+      const sides = name === "dice" ? Math.round(num(0, 6, 2, 1000)) : name === "roulette" ? w.length : name === "slot" ? 216 : 100;
+      cl.add("fx-roll", "fx-blk"); el.dataset.kind = name; el.dataset.sides = String(sides); el._words = w;
+      const mid = fmtCtx && fmtCtx.id, val = mid ? rollVals[mid] : undefined;
+      post = (e) => { e.textContent = ""; if (val !== undefined) { e.classList.add("fx-done"); rollPaint(e, val); } else { rollPaint(e); if (mid) e.addEventListener("click", (ev) => { ev.stopPropagation(); rollTap(mid, e); }); } };
+      break;
+    }
+    case "uwu": case "nyan": case "stutter": post = (e) => mapText(e, TX[name]); break;
     default: if (FXCOL[name]) st.color = FXCOL[name];   // 色名のコマンド
   }
   return { sc, post };
+}
+const MACRO_CACHE = {};
+function fxChain(chain) {   // 「/a/b 3/c」の形を、効果のならびに読む
+  return MACRO_CACHE[chain] || (MACRO_CACHE[chain] = (() => { const ns = fxNorm(chain), out = []; let j = 0; while (ns[j] === "/") { const c = fxParse(ns, j, true, chain); if (!c) break; out.push(c); j = c.end; } return out; })());
 }
 function fmtBody(src) {
   const root = document.createDocumentFragment(), stack = [{ el: root, sc: 1 }];
@@ -1295,6 +1424,11 @@ function fmtBody(src) {
   const top = () => stack[stack.length - 1];
   const flush = () => { if (buf) { top().el.append(...linkify(buf)); buf = ""; } };
   const closeTop = () => { flush(); const c = stack.pop(); if (c.post) c.post(c.el); };
+  const push = (c) => {
+    if (MACROS[c.name]) { const sub = fxChain(MACROS[c.name]); sub.forEach(push); if (sub.length) top().grp = sub.length; return; }   // ムード: ^ 1つで、全部閉じる
+    const parent = top(), el = document.createElement(c.name === "ruby" ? "ruby" : "span"), r = fxApply(c.name, c.args, el, parent.sc);
+    parent.el.append(el); stack.push({ el, sc: r.sc, post: r.post });
+  };
   const ns = fxNorm(src);
   for (let i = 0; i < src.length; i++) {
     if (src[i] === "\\" && (ns[i + 1] === "/" || ns[i + 1] === "^")) { buf += src[i + 1]; i++; continue; }   // 「\/」は、効果にせず、そのまま出す
@@ -1302,19 +1436,16 @@ function fmtBody(src) {
     if (ch === "/" && (i === 0 || !/[A-Za-z0-9:\/._~%?=&#@-]/.test(ns[i - 1]))) {   // 英数字やURLの途中の「/」は、ただの文字(日本語や空白のあとなら、コマンド)
       const strict = i === 0 || /[\s^]/.test(ns[i - 1]);
       let j = i; const cmds = [];
-      while (ns[j] === "/" && cmds.length < 12) { const c = fxParse(ns, j, strict || j > i); if (!c) break; cmds.push(c); j = c.end; }
+      while (ns[j] === "/" && cmds.length < 12) { const c = fxParse(ns, j, strict || j > i, src); if (!c) break; cmds.push(c); j = c.end; }
       if (cmds.length && used + cmds.length <= 24) {
         flush(); used += cmds.length;
-        for (const c of cmds) {
-          const parent = top(), el = document.createElement("span"), r = fxApply(c.name, c.args, el, parent.sc);
-          parent.el.append(el); stack.push({ el, sc: r.sc, post: r.post });
-        }
+        cmds.forEach(push);
         if (/[ \t\n]/.test(ns[j] || "")) j++;   // コマンドと本文の間の、空白1つ
         i = j - 1;
         continue;
       }
     }
-    if (ch === "^" && stack.length > 1) { closeTop(); continue; }
+    if (ch === "^" && stack.length > 1) { let k = top().grp || 1; while (k-- > 0 && stack.length > 1) closeTop(); continue; }
     buf += src[i];
   }
   flush();
@@ -1325,9 +1456,8 @@ function fmtBody(src) {
 const KAO = ["(｡･ω･｡)", "(*´▽｀*)", "( ˘ω˘ )", "(๑>◡<๑)", "(;_;)", "٩(◕‿◕)۶", "ʕ•ᴥ•ʔ", "(=^･ω･^=)", "(・∀・)", "(´；ω；`)"];
 const OMIKUJI = ["大吉", "大吉", "中吉", "中吉", "中吉", "小吉", "小吉", "吉", "吉", "末吉", "凶", "大凶"];
 const rnd = (n) => Math.floor(Math.random() * n);
-const EXPARGS = { dice: 1, rand: 2 };
+const EXPARGS = { rand: 2 };
 const EXP = {
-  dice: (a) => "🎲 " + (1 + rnd(clampN(parseInt(a[0], 10) || 6, 2, 1000))),   // /dice 20
   coin: () => "🪙 " + (rnd(2) ? "表" : "裏"),
   omikuji: () => "🎴 " + OMIKUJI[rnd(OMIKUJI.length)],
   janken: () => ["✊ グー", "✌️ チョキ", "🖐 パー"][rnd(3)],
@@ -1338,7 +1468,7 @@ const EXP = {
   shrug: () => "¯\\_(ツ)_/¯", tableflip: () => "(╯°□°)╯︵ ┻━┻", unflip: () => "┬─┬ ノ( ゜-゜ノ)", kao: () => KAO[rnd(KAO.length)],
 };   // /pick りんご みかん ぶどう は、1つ選ぶ(下の expandSlash の中)
 const fxPresets = () => { try { return JSON.parse(localStorage.getItem("fx-presets") || "{}"); } catch (e) { return {}; } };
-function fxCount(chain) { const ns = fxNorm(chain); let j = 0, n = 0; while (ns[j] === "/") { const c = fxParse(ns, j, true); if (!c) break; n++; j = c.end; } return n || 1; }
+function fxCount(chain) { const ns = fxNorm(chain); let j = 0, n = 0; while (ns[j] === "/") { const c = fxParse(ns, j, true, chain); if (!c) break; n += MACROS[c.name] ? 1 : 1; j = c.end; } return n || 1; }
 function expandSlash(src) {
   const ns = fxNorm(src), P = fxPresets();
   let out = "", i = 0, caretAt = -1, caretN = 0;
@@ -1408,24 +1538,36 @@ $("text").addEventListener("click", slashSuggest);
 $("text").addEventListener("blur", () => setTimeout(() => { $("slashSug").style.display = "none"; }, 200));
 
 // ✨の一覧: 押すと、選んだ文字に付く(選ばないと、これから打つ文字に付く)
-const FXEX = {"color": "ff00ff", "bg": "ffe14d", "grad": "ff0000 0000ff", "glow": "ffd400", "neon": "ff2bd6", "big": "x2", "small": "x2", "wide": "3", "rot": "15", "shake": "4px", "wave": "2", "bounce": "2", "rainbow": "5", "type": "2", "spin": "1", "blink": "1", "pulse": "1", "fade": "1", "box": "ff0000 2", "blur": "2", "skew": "15", "tall": "2", "fat": "1.5", "up": "1", "swing": "1 20", "float": "1 1", "jelly": "1", "pop": "1", "slide": "1", "flicker": "1", "flash": "ff0000 0000ff 1", "rgb": "3", "deep": "888888 4", "countdown": "30", "title": "3b82f6"}, FXGROUPS = [["装飾", ["b", "i", "u", "s", "over", "mono", "sup", "sub", "box", "wavy", "dot", "vertical", "caps", "lower", "blur", "skew", "tall", "fat", "up"]], ["色", ["r", "color", "bg", "grad", "glow", "neon", "outline", "shadow", "red", "blue", "green", "pink", "orange", "purple"]], ["大きさ・形", ["big", "small", "wide", "rot", "flip", "upside"]], ["動き", ["shake", "wave", "bounce", "blink", "pulse", "spin", "glitch", "fade", "rainbow", "type", "swing", "float", "jelly", "pop", "slide", "flicker", "flash"]], ["いろいろ", ["spoil", "shout", "whisper", "ghost", "love", "fire", "ice", "gold", "stamp", "code", "note", "rgb", "deep", "info", "warn", "ok", "err", "quote", "title", "countdown"]], ["文字の変換", ["rev", "kata", "hira", "zen", "han", "mock", "inv", "spaced"]]];
-function fxPalette() {
+const FXEX = {"color": "ff00ff", "bg": "ffe14d", "grad": "ff0000 0000ff", "glow": "ffd400", "neon": "ff2bd6", "big": "x2", "small": "x2", "wide": "3", "rot": "15", "shake": "4px", "wave": "2", "bounce": "2", "rainbow": "5", "type": "2", "spin": "1", "blink": "1", "pulse": "1", "fade": "1", "box": "ff0000 2", "blur": "2", "skew": "15", "tall": "2", "fat": "1.5", "up": "1", "swing": "1 20", "float": "1 1", "jelly": "1", "pop": "1", "slide": "1", "flicker": "1", "flash": "ff0000 0000ff 1", "rgb": "3", "deep": "888888 4", "countdown": "30", "title": "3b82f6", "marker": "ffe14d", "stripe": "fff3a3 ffe14d", "dotbg": "f7a1c4", "checker": "ffffff dddddd", "dash": "ff0000 2", "double": "3b82f6", "round": "3b82f6", "fan": "6", "stair": "0.25", "zigzag": "0.3", "scatter": "1", "drop": "1", "rise": "1", "zoomin": "1", "spinin": "1", "blurin": "1", "tada": "1", "wobble": "1", "heartbeat": "1", "breath": "1", "aurora": "ff5ec4 5ec4ff", "shine": "3b82f6", "marquee": "1 6", "wrap": "✨", "ruby": "よみ", "scratch": "5b5f66", "dice": "6", "roulette": "あたり はずれ 大当たり", "coin": "", "rand": "1 10", "pick": "りんご みかん ぶどう"}, FXGROUPS = [["装飾", ["b", "i", "u", "s", "over", "mono", "sup", "sub", "box", "wavy", "dot", "vertical", "caps", "lower", "blur", "skew", "tall", "fat", "up", "marker", "stripe", "dotbg", "checker", "dash", "double", "round"]], ["色・光", ["r", "color", "bg", "grad", "glow", "neon", "outline", "shadow", "aurora", "shine", "deep", "rgb", "red", "blue", "green", "pink", "orange", "purple"]], ["大きさ・形", ["big", "small", "wide", "rot", "flip", "upside", "fan", "stair", "zigzag", "scatter"]], ["書体", ["serif", "gothic", "maru", "hand", "comic", "mono"]], ["動き", ["shake", "wave", "bounce", "blink", "pulse", "spin", "glitch", "fade", "rainbow", "type", "swing", "float", "jelly", "pop", "slide", "flicker", "flash"]], ["登場", ["drop", "rise", "zoomin", "spinin", "blurin", "tada", "wobble", "heartbeat", "breath"]], ["ムード(まとめ)", ["happy", "sad", "angry", "sleepy", "excited", "cool", "magic", "storm", "vaporwave", "graffiti", "pow", "sparkle", "danger", "boss", "ghosty", "candy", "sunset", "ocean", "forest", "toxic", "blood", "royal", "hacker", "neonsign", "love", "fire", "ice", "gold", "stamp", "code", "note"]], ["画面効果", ["crt", "vhs", "hologram", "marquee", "scratch", "spoil", "ghost", "shout", "whisper"]], ["タップで止まる", ["dice", "roulette", "slot", "gacha"]], ["表示", ["info", "warn", "ok", "err", "quote", "title", "countdown", "clock", "ago", "stopwatch", "ruby", "wrap"]], ["文字の変換", ["rev", "kata", "hira", "zen", "han", "mock", "inv", "spaced", "uwu", "nyan", "stutter"]], ["送ると結果が出る", ["coin", "omikuji", "janken", "rand", "pick", "time", "date", "now", "shrug", "tableflip", "unflip", "kao"]]];
+const FXINS = { coin: "", omikuji: "", janken: "", rand: "1 10", pick: "りんご みかん ぶどう", time: "", date: "", now: "", shrug: "", tableflip: "", unflip: "", kao: "" };   // 送ると結果になるもの(入力欄に、そのまま入る)
+function insertAtCursor(s) {
+  const t = $("text"), a = t.selectionStart, b = t.selectionEnd; t.value = t.value.slice(0, a) + s + t.value.slice(b);
+  const p = a + s.length; t.focus(); t.setSelectionRange(p, p); t.dispatchEvent(new Event("input"));
+}
+function fxPalette() {   // グループごとに、たてに並べた列を、よこに並べる(横にも縦にもスクロール)
   const g = $("fxGrid"); g.textContent = "";
   for (const [title, names] of FXGROUPS) {
-    const h = document.createElement("div"); h.className = "fxh"; h.textContent = title; g.append(h);
+    const col = document.createElement("div"); col.className = "fxcol";
+    const h = document.createElement("div"); h.className = "fxh"; h.textContent = title; col.append(h);
     for (const n of names) {
-      const ex = FXEX[n] ? " " + FXEX[n] : "", b = document.createElement("button");
-      b.type = "button";
-      const pv = document.createElement("span"); pv.className = "fxp"; pv.append(fmtBody("/" + n + ex + " あいう ABC^"));
-      const nm = document.createElement("small"); nm.textContent = "/" + n;
-      b.append(pv, nm);
-      b.addEventListener("click", () => { $("fxDlg").close(); fmtWrap(n + ex); });
-      g.append(b);
+      const b = document.createElement("button"), pv = document.createElement("span"), nm = document.createElement("small");
+      b.type = "button"; pv.className = "fxp"; nm.textContent = "/" + n;
+      if (n in FXINS) {   // 送ると結果になるもの
+        pv.textContent = n === "pick" ? "🎯 …" : EXP[n]([]);
+        b.addEventListener("click", () => { $("fxDlg").close(); insertAtCursor("/" + n + (FXINS[n] ? " " + FXINS[n] : "") + " "); });
+      } else {
+        const ex = FXEX[n] ? " " + FXEX[n] : "";
+        pv.append(fmtBody("/" + n + ex + " あいう ABC^"));
+        b.addEventListener("click", () => { $("fxDlg").close(); fmtWrap(n + ex); });
+      }
+      b.append(pv, nm); col.append(b);
     }
+    g.append(col);
   }
 }
 $("fxMore").addEventListener("click", () => { fxPalette(); $("fxDlg").showModal(); });
 $("fxClose").addEventListener("click", () => $("fxDlg").close());
+$("fxDlg").addEventListener("close", () => { $("fxGrid").textContent = ""; });   // 閉じたら、見本の動きも止める
 $("fxDlg").addEventListener("click", (e) => { if (e.target === $("fxDlg")) $("fxDlg").close(); });
 // B U S R ボタン: 選んだ文字を /b …^ で包む。選んでいなければ、これから打つ文字のために /b ^ を入れて、間にカーソル
 function fmtWrap(c) {
@@ -2188,7 +2330,7 @@ function swipe(el, t, wd = W, dir = -1) {   // dir: -1 = 左へ(自分のメッ�
   let sx = null, x = 0, base = 0, moved = false;
   const set = (v, anim) => { t.style.transition = anim ? "" : "none"; t.style.transform = v ? `translateX(${v}px)` : ""; x = v; };
   el.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, .rxc, .fx-spoil")) return;   // リンク・リアクションのタップはスワイプにしない
+    if (e.target.closest("a, .rxc, .fx-spoil, .fx-roll, .fx-scratch")) return;   // リンク・リアクションのタップはスワイプにしない
     if (openEl && openEl !== el) openEl.close();
     sx = e.clientX; base = x; moved = false; el.setPointerCapture(e.pointerId);
   });

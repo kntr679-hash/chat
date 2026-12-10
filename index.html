@@ -206,7 +206,8 @@
   @keyframes fxGlitch { 0%, 20%, 60%, 100% { transform: none; text-shadow: none; } 10% { transform: translate(calc(-1 * var(--g, 2px)), 1px); text-shadow: var(--g, 2px) 0 #f0f, calc(-1 * var(--g, 2px)) 0 #0ff; } 55% { transform: translate(var(--g, 2px), -1px); text-shadow: calc(-1 * var(--g, 2px)) 0 #f0f, var(--g, 2px) 0 #0ff; } }
   .fx-spoil { background: #444; color: transparent; -webkit-text-fill-color: transparent; border-radius: .2em; cursor: pointer; }
   .fx-spoil.show { background: transparent; color: inherit; -webkit-text-fill-color: currentColor; }
-  .fx-vert { writing-mode: vertical-rl; text-orientation: upright; display: inline-block; }
+  .fx-vert { writing-mode: vertical-rl; text-orientation: upright; display: inline-block; vertical-align: top; }
+  #fxGrid button.fxtall .fxp { height: 5em; display: flex; justify-content: center; overflow: hidden; }
   .fxSwing { animation: fxSwing 1.2s ease-in-out infinite; transform-origin: 50% 0; }
   @keyframes fxSwing { 0%, 100% { transform: rotate(calc(-1 * var(--deg, 15deg))); } 50% { transform: rotate(var(--deg, 15deg)); } }
   .fxFloat { animation: fxFloat 2.4s ease-in-out infinite; }
@@ -231,6 +232,7 @@
   @keyframes fxMarq { to { transform: translateX(-100%); } }
   .fx-roll { cursor: pointer; padding: 0 .35em; border: 1px dashed var(--accent); border-radius: .3em; font-variant-numeric: tabular-nums; }
   .fx-roll.fx-done { cursor: default; border-style: solid; }
+  .fx-hit { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .fx-scratch { overflow: hidden; border-radius: .2em; }
   .fx-live { font-variant-numeric: tabular-nums; }
   .fxE_drop { animation: fxDrop .5s ease-out both; } @keyframes fxDrop { from { transform: translateY(-1.2em); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -244,6 +246,8 @@
   .fxE_breath { animation: fxBreath 3s ease-in-out infinite; } @keyframes fxBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
   .fxAurora { background-size: 200% 100%; animation: fxAurora 4s linear infinite; } @keyframes fxAurora { to { background-position: 200% 0; } }
   .fxShine { background-image: linear-gradient(110deg, var(--sh) 42%, #fff 50%, var(--sh) 58%); background-size: 250% 100%; animation: fxShine 2.2s linear infinite; } @keyframes fxShine { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+  .fxAuroraC { animation: fxAuroraC 3s ease-in-out infinite; } @keyframes fxAuroraC { 0%, 100% { color: var(--a); } 50% { color: var(--b); } }
+  .fxShineC { animation: fxShineC 2.2s linear infinite; } @keyframes fxShineC { 0%, 40%, 100% { color: var(--sh); } 20% { color: #fff; text-shadow: 0 0 6px #fff; } }
   .fxVhs { animation: fxVhs .3s steps(2) infinite; } @keyframes fxVhs { 0%, 100% { text-shadow: 2px 0 #f0f, -2px 0 #0ff; } 50% { text-shadow: -2px 0 #f0f, 2px 0 #0ff; } }
   #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
   #fmtBar button { min-width: 34px; padding: 2px 8px; }
@@ -252,7 +256,7 @@
   @keyframes fxShake { 0% { transform: translate(var(--px), 0); } 25% { transform: translate(0, var(--px)); } 50% { transform: translate(calc(-1 * var(--px)), 0); } 75% { transform: translate(0, calc(-1 * var(--px))); } 100% { transform: translate(var(--px), 0); } }
   .fxRb { animation: fxRb 2s linear infinite; }
   @keyframes fxRb { 0% { color: hsl(0 90% 55%); } 25% { color: hsl(90 90% 45%); } 50% { color: hsl(180 90% 45%); } 75% { color: hsl(270 90% 60%); } 100% { color: hsl(360 90% 55%); } }
-  @media (prefers-reduced-motion: reduce) { .fxShake, .fxRb, .fxWave, .fxBounce, .fxTy, .fxBlink, .fxPulse, .fxSpin, .fxFade, .fxGlitch, .fx-neon, .fxSwing, .fxFloat, .fxJelly, .fxPop, .fxSlide, .fxFlicker, .fxFlash, .fxFire, .fxAurora, .fxShine, .fxVhs, .fx-marq > span, [class*="fxE_"] { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .fxShake, .fxRb, .fxWave, .fxBounce, .fxTy, .fxBlink, .fxPulse, .fxSpin, .fxFade, .fxGlitch, .fx-neon, .fxSwing, .fxFloat, .fxJelly, .fxPop, .fxSlide, .fxFlicker, .fxFlash, .fxFire, .fxAurora, .fxShine, .fxAuroraC, .fxShineC, .fxVhs, .fx-marq > span, [class*="fxE_"] { animation: none; } }
   #matchChips { margin: 10px 0; }
   .mchip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; margin: 4px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: var(--panel); }
   .mchip.over { outline: 2px solid var(--accent); }
@@ -580,7 +584,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-v";
+const APP_VERSION = "11/27-w";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1186,7 +1190,8 @@ function fxParse(src, j, jp, orig) {
       args.push({ k: "t", v: orig ? orig.slice(st, st + tm[1].length) : tm[1] }); k += tm[0].length; continue;
     }
     const mm = FXTOK.exec(rest); if (!mm) break;
-    if (/[Nx]/.test(K) && !/^([\s\/^]|$)/.test(rest.slice(mm[0].length))) break;   // 「/b 5分後」の5のような、本文の一部を食べないように
+    const bound = /^([\s\/^]|$)/.test(rest.slice(mm[0].length));
+    if ((/[Nx]/.test(K) || /[赤青緑黄橙桃紫黒白灰]/.test(mm[1])) && !bound) break;   // 「/b 5分後」の5や、「/grad … 赤から青」の赤のような、本文の一部を食べないように
     const kind = fxKind(mm[1], K); if (!kind) break;
     args.push({ k: kind, v: mm[1] }); k += mm[0].length;
   }
@@ -1205,6 +1210,8 @@ function charSplit(el, fn) {   // 1文字ずつに分ける(動きを、ずら�
   }
 }
 var fmtCtx = null;   // いま描いているメッセージ(カウントダウンが、送った時刻から数えるため)
+const hexRGB = (c) => { let x = String(c).replace("#", ""); if (x.length === 3) x = x.split("").map((d) => d + d).join(""); return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16) || 0); };
+const lerpC = (a, b, t) => { const p = hexRGB(a), q = hexRGB(b); return "rgb(" + p.map((v, i) => Math.round(v + (q[i] - v) * t)).join(",") + ")"; };
 function mapText(e, fn) {   // 要素の中の文字を、変換する(装飾の入れ子があっても、順番はそのまま)
   const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), nodes = [];
   while (w.nextNode()) nodes.push(w.currentNode);
@@ -1245,11 +1252,14 @@ function liveTick(e) {   // /clock /ago /stopwatch
 }
 var rollVals = {};   // メッセージID → 止めたときの目(サーバーが決める。止めた人の分が、みんなに同じに見える)
 function rollPaint(e, value) {   // 回っているとき(valueなし)は、ランダムに変わり続ける
-  const k = e.dataset.kind, n = +e.dataset.sides, v = value === undefined ? 1 + rnd(n) : value;
-  if (k === "dice") e.textContent = "🎲 " + v;
-  else if (k === "roulette") e.textContent = "🎡 " + e._words[(v - 1) % e._words.length];
-  else if (k === "slot") { const S = ["🍒", "🍋", "🔔", "⭐", "🍉", "7️⃣"], x = v - 1, a = S[x % 6], b = S[Math.floor(x / 6) % 6], c = S[Math.floor(x / 36) % 6]; e.textContent = "🎰 " + a + b + c + (value !== undefined && a === b && b === c ? " 🎉" : ""); }
-  else e.textContent = "🎁 " + (v >= 99 ? "UR ✨✨✨" : v >= 95 ? "SSR ✨✨" : v >= 80 ? "SR ✨" : v >= 40 ? "R" : "N");
+  const k = e.dataset.kind, n = +e.dataset.sides, v = value === undefined ? 1 + rnd(n) : value, done = value !== undefined;
+  let txt, hit = false;
+  if (k === "dice") { txt = "🎲 " + v; hit = v === 1; }
+  else if (k === "roulette") txt = "🎡 " + e._words[(v - 1) % e._words.length];
+  else if (k === "slot") { const S = ["🍒", "🍋", "🔔", "⭐", "🍉", "7️⃣"], x = v - 1, a = S[x % 6], b = S[Math.floor(x / 6) % 6], c = S[Math.floor(x / 36) % 6]; hit = a === b && b === c; txt = "🎰 " + a + b + c + (done && hit ? " 🎉" : ""); }
+  else txt = "🎁 " + (v >= 99 ? "UR ✨✨✨" : v >= 95 ? "SSR ✨✨" : v >= 80 ? "SR ✨" : v >= 40 ? "R" : "N");
+  if (done && hit && e._end && e._end.length) { e.textContent = ""; e.append(...e._end); e.classList.add("fx-hit"); return; }   // 当たり(ダイスの1・スロットのそろい)なら、中に書いた文章を出す
+  e.textContent = txt;
 }
 async function rollTap(mid, e) {   // タップで止める: サーバーが目を決める(最初に止めた人の結果が、全員に出る)
   if (rollVals[mid] !== undefined || e._busy) return;
@@ -1314,7 +1324,7 @@ function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 
     case "r": st.color = FXCOL.red; break;
     case "color": st.color = col(0, "#ff00ff"); break;   // 色を書き忘れたら、ピンク
     case "bg": st.background = col(0, "#ffe14d"); st.padding = "0 .15em"; st.borderRadius = ".2em"; break;
-    case "grad": st.backgroundImage = "linear-gradient(" + num(0, 90, -360, 360) + "deg," + col(0, "#ff0000") + "," + col(1, cs[0] === "#0000ff" ? "#ffe14d" : "#0000ff") + ")"; cl.add("fx-clip"); break;   // 色2つ + 角度
+    case "grad": { const c1 = col(0, "#ff0000"), c2 = col(1, cs[0] === "#0000ff" ? "#ffe14d" : "#0000ff"); st.color = c1; post = (e) => charSplit(e, (sp, k, n) => { sp.style.color = lerpC(c1, c2, n > 1 ? k / (n - 1) : 0); }); break; }   // 色2つ(1文字ずつ、色を変える)
     case "glow": { const c = col(0, "#ffd400"), r = num(0, 4, 0, 40); st.textShadow = "0 0 " + r + "px " + c + ", 0 0 " + r * 2.5 + "px " + c; break; }   // 色 + ぼかしの大きさ
     case "neon": cl.add("fx-neon"); st.setProperty("--c", col(0, "#ff2bd6")); st.animationDuration = 1.4 / spd(0) + "s"; break;   // 色 + 速さ
     case "outline": cl.add("fx-outline"); st.setProperty("--oc", col(0, "#888")); st.setProperty("--ow", num(0, 1, 0.3, 8) + "px"); break;   // 色 + 線の太さ
@@ -1357,7 +1367,7 @@ function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 
     case "love": st.color = "#ff4d8d"; cl.add("fx-blk", "fxPulse"); st.setProperty("--amp", "0.2"); st.animationDuration = "0.9s"; break;
     case "fire": st.color = "#ffe08a"; cl.add("fxFire"); break;
     case "ice": st.color = "#5ad1ff"; st.textShadow = "0 0 6px #9be7ff, 0 0 14px #5ad1ff"; break;
-    case "gold": st.backgroundImage = "linear-gradient(180deg,#fff2a8,#f5c518 45%,#b8860b)"; st.fontWeight = "700"; cl.add("fx-clip"); break;
+    case "gold": st.color = "#e6b422"; st.fontWeight = "700"; st.textShadow = "0 1px 0 #fff2a8, 0 2px 3px rgba(120,80,0,.55)"; break;
     case "stamp": cl.add("fx-blk"); st.color = "#e5484d"; st.border = "2px solid #e5484d"; st.padding = "0 .3em"; st.borderRadius = ".2em"; st.transform = "rotate(-8deg)"; st.fontWeight = "700"; st.opacity = ".9"; break;   // はんこ
     case "code": st.fontFamily = "ui-monospace, Menlo, Consolas, monospace"; st.background = "#1e2430"; st.color = "#9be7a6"; st.padding = "0 .3em"; st.borderRadius = ".2em"; break;
     case "note": cl.add("fx-blk"); st.background = "#fff3a3"; st.color = "#333"; st.padding = "0 .3em"; st.transform = "rotate(-2deg)"; st.boxShadow = "1px 2px 3px rgba(0,0,0,.25)"; break;   // 付箋
@@ -1391,8 +1401,8 @@ function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 
       const base = { drop: 0.5, rise: 0.5, zoomin: 0.4, spinin: 0.7, blurin: 0.8, tada: 1, wobble: 2, heartbeat: 1.2, breath: 3 }[name];
       cl.add("fx-blk", "fxE_" + name); st.animationDuration = base / spd(0) + "s"; break;
     }
-    case "aurora": st.backgroundImage = "linear-gradient(90deg," + col(0, "#ff5ec4") + "," + col(1, "#5ec4ff") + "," + col(0, "#ff5ec4") + ")"; cl.add("fx-clip", "fxAurora"); st.animationDuration = 4 / spd(0) + "s"; break;   // 色が流れる
-    case "shine": st.setProperty("--sh", col(0, "#888888")); cl.add("fx-clip", "fxShine"); st.animationDuration = 2.2 / spd(0) + "s"; break;   // 光が走る
+    case "aurora": { st.setProperty("--a", col(0, "#ff5ec4")); st.setProperty("--b", col(1, "#5ec4ff")); st.color = col(0, "#ff5ec4"); const d = 3 / spd(0); post = (e) => charSplit(e, (sp, k) => { sp.classList.add("fxAuroraC"); sp.style.animationDuration = d + "s"; sp.style.animationDelay = -k * 0.15 + "s"; }); break; }   // 色が流れる
+    case "shine": { const d = 2.2 / spd(0); st.setProperty("--sh", col(0, "#888888")); st.color = col(0, "#888888"); post = (e) => charSplit(e, (sp, k) => { sp.classList.add("fxShineC"); sp.style.animationDuration = d + "s"; sp.style.animationDelay = -k * 0.07 + "s"; }); break; }   // 光が文字をなぞる
     case "crt": st.fontFamily = "ui-monospace, Menlo, Consolas, monospace"; st.color = "#6dff8a"; st.background = "#08140c"; st.padding = "0 .35em"; st.textShadow = "0 0 6px #6dff8a"; cl.add("fxFlicker"); st.animationDuration = "3s"; break;
     case "vhs": cl.add("fxVhs"); break;
     case "hologram": st.color = "#7df9ff"; st.opacity = ".85"; st.textShadow = "0 0 8px #7df9ff"; cl.add("fxFlicker"); st.animationDuration = "2.2s"; break;
@@ -1406,7 +1416,7 @@ function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 
       const sides = name === "dice" ? Math.round(num(0, 6, 2, 1000)) : name === "roulette" ? w.length : name === "slot" ? 216 : 100;
       cl.add("fx-roll", "fx-blk"); el.dataset.kind = name; el.dataset.sides = String(sides); el._words = w;
       const mid = fmtCtx && fmtCtx.id, val = mid ? rollVals[mid] : undefined;
-      post = (e) => { e.textContent = ""; if (val !== undefined) { e.classList.add("fx-done"); rollPaint(e, val); } else { rollPaint(e); if (mid) e.addEventListener("click", (ev) => { ev.stopPropagation(); rollTap(mid, e); }); } };
+      post = (e) => { e._end = [...e.childNodes]; e.textContent = ""; if (val !== undefined) { e.classList.add("fx-done"); rollPaint(e, val); } else { rollPaint(e); if (mid) e.addEventListener("click", (ev) => { ev.stopPropagation(); rollTap(mid, e); }); } };
       break;
     }
     case "uwu": case "nyan": case "stutter": post = (e) => mapText(e, TX[name]); break;
@@ -1552,6 +1562,7 @@ function fxPalette() {   // グループごとに、たてに並べた列を、�
     for (const n of names) {
       const b = document.createElement("button"), pv = document.createElement("span"), nm = document.createElement("small");
       b.type = "button"; pv.className = "fxp"; nm.textContent = "/" + n;
+      if (n === "vertical") b.classList.add("fxtall");   // 縦書きの見本は、縦に長いので、高さを確保する
       if (n in FXINS) {   // 送ると結果になるもの
         pv.textContent = n === "pick" ? "🎯 …" : EXP[n]([]);
         b.addEventListener("click", () => { $("fxDlg").close(); insertAtCursor("/" + n + (FXINS[n] ? " " + FXINS[n] : "") + " "); });

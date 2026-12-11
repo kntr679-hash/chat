@@ -46,11 +46,11 @@ footer{text-align:center;color:#7780a5;font-size:11px;padding:0 10px 24px}
 <div class="upgrade"><b>⚡ 回転速度強化</b><div class="small">自動回転のチャージ速度UP</div><div>コスト: <b id="speedCost">25</b></div><button id="speedBuy">強化する</button></div>
 <div class="upgrade"><b>🍀 揃いやすさ強化</b><div class="small">3つ揃う確率が少しUP</div><div>コスト: <b id="luckCost">50</b></div><button id="luckBuy">強化する</button></div>
 </div>
-<p class="muted">※ 3つ揃いのみ有効。💀が3つ揃うと最も高い色の倍率が半減！</p>
+<p class="muted">※ 3つ揃いのみ有効。💀が3つ揃うと解放済みで最も高い色の倍率が半減！</p>
 </section>
 <section class="panel">
 <h2>🌈 カラーマルチプライヤー</h2>
-<p class="muted">各ゲージが満タンになると、全色倍率の積 × Prestige 分のスコアを獲得します。</p>
+<p class="muted">解放した色が1色ずつ順番に進行。ゲージ満タンで全色倍率の積 × Prestige 分のスコアを獲得します。次の色はスコアで解放！</p>
 <div class="colors" id="colors"></div>
 </section>
 </main>
@@ -65,14 +65,16 @@ footer{text-align:center;color:#7780a5;font-size:11px;padding:0 10px 24px}
 const names=['赤','オレンジ','黄','緑','青緑','水色','青','紫','ピンク','白'];
 const colors=['#ff3b55','#ff8b2c','#ffe34b','#52e06e','#20c9a8','#42dfff','#4388ff','#a66aff','#ff68c7','#ffffff'];
 const icons=['🍒','🍋','🍇','🔔','⭐','7️⃣','💎','💀'];
-let s={score:0,mults:Array(10).fill(1),levels:Array(10).fill(0),progress:Array(10).fill(0),speed:0,luck:0,asc:0,prestige:1,spins:0,charge:0,sound:true};
+let s={score:0,mults:Array(10).fill(1),levels:Array(10).fill(0),progress:Array(10).fill(0),unlockedCount:1,activeColor:0,speed:0,luck:0,asc:0,prestige:1,spins:0,charge:0,sound:true};
 let spinning=false,audio=null;
 const $=id=>document.getElementById(id),fmt=n=>n>=1e9?n.toExponential(2):n.toLocaleString('en-US',{maximumFractionDigits:2});
 function save(){try{localStorage.setItem('colorslot-save',JSON.stringify(s))}catch(e){}}
 try{const old=JSON.parse(localStorage.getItem('colorslot-save'));if(old)s={...s,...old}}catch(e){}
+s.unlockedCount=Math.max(1,Math.min(10,Number(s.unlockedCount)||1));
+s.activeColor=Math.max(0,Math.min(s.unlockedCount-1,Number(s.activeColor)||0));
 function log(t){const d=document.createElement('div');d.textContent='› '+t;$('log').prepend(d)}
 function product(){return s.mults.reduce((a,b)=>a*b,1)}
-function multUI(){$('multbar').innerHTML=s.mults.map((m,i)=>`<span class="mult" style="border-color:${colors[i]}88;color:${colors[i]}">${m.toFixed(2)}</span>${i<9?'<span class="times">×</span>':''}`).join('')}
+function multUI(){$('multbar').innerHTML=s.mults.map((m,i)=>`<span class="mult" style="border-color:${colors[i]}88;color:${colors[i]}">${i<s.unlockedCount?'×'+m.toFixed(2):'🔒'}</span>${i<9?'<span class="times">×</span>':''}`).join('')}
 function render(){
 $('score').textContent=fmt(s.score);$('prestigeLabel').textContent='Prestige ×'+s.prestige.toFixed(2);$('speedLv').textContent=s.speed;$('luckLv').textContent=s.luck;
 $('chargeText').textContent=Math.floor(s.charge)+'%';$('chargeFill').style.width=s.charge+'%';
@@ -81,25 +83,30 @@ $('speedBuy').disabled=s.score<25*Math.pow(2.35,s.speed);$('luckBuy').disabled=s
 $('gainPreview').textContent='×'+(1+Math.sqrt(Math.max(0,product()-1))*0.08).toFixed(2);
 $('ascendInfo').textContent=`昇格回数 ${s.asc}回。次の昇格でスコア・色レベル・スロット強化をリセット。`;
 $('prestigeBtn').disabled=s.asc<10;
-$('colors').innerHTML=names.map((n,i)=>{let cost=20*Math.pow(1.85,s.levels[i])*Math.pow(1+s.asc*.08,1);return `<div class="color-card"><div class="color-head"><span style="color:${colors[i]}">${n} ${['🔴','🟠','🟡','🟢','🟦','💠','🔵','🟣','💗','⚪'][i]}</span><span>×${s.mults[i].toFixed(2)}</span></div><div class="bar"><div class="fill" style="width:${s.progress[i]}%;background:${colors[i]};color:${colors[i]}"></div></div><div class="small">Lv.${s.levels[i]} / 次のコスト ${fmt(cost)}</div><button data-color="${i}" ${s.score<cost?'disabled':''}>倍率を強化</button></div>`}).join('');
+$('colors').innerHTML=names.map((n,i)=>{
+let emoji=['🔴','🟠','🟡','🟢','🟦','💠','🔵','🟣','💗','⚪'][i];
+if(i>=s.unlockedCount){let unlockCost=30*Math.pow(3,i-1);return `<div class="color-card" style="opacity:.72"><div class="color-head"><span>🔒 ${n} ${emoji}</span><span>未解放</span></div><div class="bar"><div class="fill" style="width:0%;background:${colors[i]}"></div></div><div class="small">解放コスト: ${fmt(unlockCost)} スコア</div><button data-unlock="${i}" ${s.score<unlockCost?'disabled':''}>この色を解放</button></div>`}
+let cost=20*Math.pow(1.85,s.levels[i])*Math.pow(1+s.asc*.08,1);
+let active=i===s.activeColor;
+return `<div class="color-card" style="${active?'border-color:'+colors[i]+';box-shadow:0 0 14px '+colors[i]+'44':''}"><div class="color-head"><span style="color:${colors[i]}">${active?'▶ ':''}${n} ${emoji}</span><span>×${s.mults[i].toFixed(2)}</span></div><div class="bar"><div class="fill" style="width:${s.progress[i]}%;background:${colors[i]};color:${colors[i]}"></div></div><div class="small">${active?'稼働中・この色だけ進行':'待機中'} / Lv.${s.levels[i]} / 強化 ${fmt(cost)}</div><button data-color="${i}" ${s.score<cost?'disabled':''}>倍率を強化</button></div>`}).join('');
 multUI();save();
 }
 function tone(freq,dur=0.08,type='sine',vol=.04){if(!s.sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
 function fanfare(){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.07),i*100))}
-function chargeTick(){let rate=.35+s.speed*.18;s.charge+=rate;if(s.charge>=100){s.charge=0;spin()}render()}
+function chargeTick(){let rate=1.0+s.speed*.35;s.charge+=rate;if(s.charge>=100){s.charge=0;spin()}render()}
 function rollSymbol(){let weights=[18,17,15,13,12,9,5,Math.max(1,2.5-s.luck*.08)];let total=weights.reduce((a,b)=>a+b,0);let r=Math.random()*total;for(let i=0;i<weights.length;i++){r-=weights[i];if(r<=0)return icons[i]}return icons[0]}
 function spin(){
 if(spinning)return;spinning=true;$('spinBtn').disabled=true;$('slotbox').classList.remove('reach','jackpot');
 let results=[rollSymbol(),rollSymbol(),rollSymbol()];
-let duration=850;let els=[0,1,2].map(i=>$('r'+i));els.forEach(e=>e.classList.add('spinning'));
+let duration=420;let els=[0,1,2].map(i=>$('r'+i));els.forEach(e=>e.classList.add('spinning'));
 let reach=results[0]===results[1];if(reach){$('slotbox').classList.add('reach');tone(880,.25,'sawtooth',.05);log('リーチ！ 最後のリールに注目…')}
-els.forEach((el,i)=>{let delay=duration+i*420+(reach&&i===2?550:0);let timer=setInterval(()=>{el.textContent=rollSymbol();tone(160+Math.random()*100,.025,'square',.012)},55);setTimeout(()=>{clearInterval(timer);el.textContent=results[i];el.classList.remove('spinning');tone(330+i*110,.12,'triangle',.04);if(i===2)finish(results)},delay)});
+els.forEach((el,i)=>{let delay=duration+i*220+(reach&&i===2?350:0);let timer=setInterval(()=>{el.textContent=rollSymbol();tone(160+Math.random()*100,.025,'square',.012)},35);setTimeout(()=>{clearInterval(timer);el.textContent=results[i];el.classList.remove('spinning');tone(330+i*110,.12,'triangle',.04);if(i===2)finish(results)},delay)});
 }
 function finish(r){
 s.spins++;let all=r.every(x=>x===r[0]);
 if(all){
-if(r[0]==='💀'){let idx=s.mults.indexOf(Math.max(...s.mults));s.mults[idx]=Math.max(1,s.mults[idx]*.5);log('💀💀💀 デバフ！ '+names[idx]+' の倍率が半減！');tone(90,.6,'sawtooth',.1)}
-else{let idx=icons.indexOf(r[0]);let target=idx%10;s.mults[target]*=1.35+s.luck*.012;log('🎉 '+r.join(' ')+' 大当たり！ '+names[target]+' の倍率UP！');jackpot()}
+if(r[0]==='💀'){let idx=s.mults.slice(0,s.unlockedCount).indexOf(Math.max(...s.mults.slice(0,s.unlockedCount)));s.mults[idx]=Math.max(1,s.mults[idx]*.5);log('💀💀💀 デバフ！ '+names[idx]+' の倍率が半減！');tone(90,.6,'sawtooth',.1)}
+else{let target=Math.floor(Math.random()*s.unlockedCount);s.mults[target]*=1.35+s.luck*.012;log('🎉 '+r.join(' ')+' 大当たり！ '+names[target]+' の倍率UP！');jackpot()}
 }else log('ハズレ… 3つ揃いを狙え！');
 spinning=false;$('spinBtn').disabled=false;$('slotbox').classList.remove('reach');render();
 }
@@ -110,10 +117,14 @@ $('speedBuy').onclick=()=>{let c=25*Math.pow(2.35,s.speed);if(s.score>=c){s.scor
 $('luckBuy').onclick=()=>{let c=50*Math.pow(2.6,s.luck);if(s.score>=c){s.score-=c;s.luck++;log('揃いやすさを強化！');render()}};
 $('spinBtn').onclick=()=>{if(!spinning)spin()};
 $('soundBtn').onclick=()=>{s.sound=!s.sound;$('soundBtn').textContent=s.sound?'🔊 サウンド ON':'🔇 サウンド OFF';if(s.sound)tone(660)};
-$('colors').addEventListener('click',e=>{let b=e.target.closest('button[data-color]');if(!b)return;let i=+b.dataset.color,cost=20*Math.pow(1.85,s.levels[i])*Math.pow(1+s.asc*.08,1);if(s.score>=cost){s.score-=cost;s.levels[i]++;s.mults[i]*=1.12+Math.min(.08,s.levels[i]*.002);log(names[i]+'の倍率を強化！');render()}});
+$('colors').addEventListener('click',e=>{
+let unlock=e.target.closest('button[data-unlock]');
+if(unlock){let i=+unlock.dataset.unlock;if(i===s.unlockedCount){let cost=30*Math.pow(3,i-1);if(s.score>=cost){s.score-=cost;s.unlockedCount++;log('🌈 '+names[i]+'色を解放！');render()}}return}
+let b=e.target.closest('button[data-color]');if(!b)return;let i=+b.dataset.color,cost=20*Math.pow(1.85,s.levels[i])*Math.pow(1+s.asc*.08,1);if(s.score>=cost){s.score-=cost;s.levels[i]++;s.mults[i]*=1.12+Math.min(.08,s.levels[i]*.002);log(names[i]+'の倍率を強化！');render()}
+});
 $('ascendBtn').onclick=()=>{let gain=1+Math.sqrt(Math.max(0,product()-1))*.08;if(product()<8){log('昇格条件未達：全色倍率の積が8以上必要！');return}if(!confirm('昇格しますか？ 現在の進行状況がリセットされます。'))return;s.prestige*=gain;s.asc++;resetRun();log('♻️ Ascension成功！ Prestige ×'+s.prestige.toFixed(2));render()};
 $('prestigeBtn').onclick=()=>{if(s.asc<10)return;if(!confirm('Prestigeを実行？ 昇格回数と進行状況がリセットされ、恒久倍率が大幅UPします。'))return;s.prestige*=1.75;s.asc=0;resetRun();log('🌟 PRESTIGE！ 恒久倍率が上昇！');render()};
-function tick(){if(!spinning){chargeTick();let rate=.12+s.speed*.035;for(let i=0;i<10;i++){s.progress[i]+=rate;if(s.progress[i]>=100){s.progress[i]-=100;let gain=product()*s.prestige;s.score+=gain;log(names[i]+'ゲージ満タン！ +'+fmt(gain))}}render()}}
+function tick(){if(!spinning){chargeTick();let i=s.activeColor;let rate=.6+s.speed*.06;s.progress[i]+=rate;if(s.progress[i]>=100){s.progress[i]-=100;let gain=product()*s.prestige;s.score+=gain;log(names[i]+'ゲージ満タン！ +'+fmt(gain));s.activeColor=(s.activeColor+1)%s.unlockedCount}render()}}
 setInterval(tick,100);addEventListener('resize',()=>{let c=$('particles');c.width=innerWidth;c.height=innerHeight});render();log('ゲーム開始！ スロットを回して倍率を育てよう。');
 })();
 </script>

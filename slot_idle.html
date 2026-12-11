@@ -1,742 +1,121 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>REVOLUTION SLOT IDLE</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COLOR SLOT — Incremental</title>
 <style>
-  :root {
-    --bg: #08080e;
-    --panel: #11111b;
-    --border: #28283e;
-    --text: #f0f0f8;
-    --dim: #8080a0;
-  }
-  * { box-sizing: border-box; user-select: none; }
-  body {
-    margin: 0;
-    padding: 14px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Segoe UI', system-ui, monospace;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
-  }
-  .app {
-    width: 100%;
-    max-width: 1120px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* 1. Top Formula Bar (2.0 x 1.0 x 1.0 x ...) */
-  .top-header {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 18px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.6);
-  }
-  .score-row {
-    display: flex;
-    align-items: baseline;
-    gap: 16px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .score-val {
-    font-size: 36px;
-    font-weight: 900;
-    color: #fff;
-    text-shadow: 0 0 14px rgba(255,255,255,0.3);
-  }
-  .income-val {
-    font-size: 14px;
-    color: #00f0ff;
-    font-weight: bold;
-  }
-  .formula-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-    background: #07070c;
-    border: 1px solid #1e1e30;
-    padding: 10px 14px;
-    border-radius: 8px;
-    width: 100%;
-    font-size: 16px;
-    font-weight: 900;
-  }
-  .f-item {
-    padding: 3px 8px;
-    border-radius: 5px;
-    background: rgba(255,255,255,0.04);
-    transition: transform 0.15s, background 0.15s;
-  }
-  .f-item.pop {
-    transform: scale(1.22);
-    background: rgba(255,255,255,0.2);
-  }
-  .f-op { color: var(--dim); font-size: 13px; }
-
-  /* 2. Main Split Layout (Left: Big Slot / Right: Red, Orange, Yellow...) */
-  .main-split {
-    display: grid;
-    grid-template-columns: 360px 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-  @media (max-width: 860px) {
-    .main-split { grid-template-columns: 1fr; }
-  }
-
-  /* Left: Main Slot Box */
-  .slot-panel {
-    background: var(--panel);
-    border: 2px solid #444466;
-    border-radius: 12px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    position: sticky;
-    top: 14px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.5);
-  }
-  .slot-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-weight: 900;
-    font-size: 16px;
-    color: #ffd700;
-  }
-  .reel-frame {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    background: #06060a;
-    border: 3px solid #2a2a42;
-    border-radius: 10px;
-    padding: 14px 10px;
-  }
-  .reel-cell {
-    height: 82px;
-    background: #12121e;
-    border: 1px solid #28283d;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 44px;
-    transition: transform 0.1s;
-  }
-  .spin-bar-wrap {
-    width: 100%;
-    height: 10px;
-    background: #08080e;
-    border-radius: 5px;
-    overflow: hidden;
-    border: 1px solid #222235;
-  }
-  .spin-bar-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #ff007f, #ffd700);
-  }
-  .slot-result-box {
-    background: #0a0a12;
-    border: 1px solid #222236;
-    border-radius: 8px;
-    padding: 10px;
-    min-height: 54px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    font-size: 13px;
-    font-weight: bold;
-  }
-  .slot-upg-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .payout-table {
-    background: #090910;
-    border: 1px solid #1e1e2e;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 11px;
-    color: #bbb;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .payout-row {
-    display: flex;
-    justify-content: space-between;
-  }
-
-  /* Right: Colors List (Red, Orange, Yellow...) */
-  .colors-panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .colors-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid #202033;
-  }
-  .color-row {
-    background: #0b0b12;
-    border: 1px solid #222234;
-    border-left-width: 6px;
-    border-radius: 8px;
-    padding: 10px 12px;
-    display: grid;
-    grid-template-columns: 120px 1fr 140px 95px;
-    align-items: center;
-    gap: 10px;
-  }
-  @media (max-width: 600px) {
-    .color-row { grid-template-columns: 1fr 1fr; }
-    .c-prog-wrap { grid-column: 1 / -1; }
-  }
-  .c-name { font-weight: 900; font-size: 14px; }
-  .c-sub { font-size: 11px; color: var(--dim); }
-  .c-prog-wrap { display: flex; flex-direction: column; gap: 4px; }
-  .c-prog-info { display: flex; justify-content: space-between; font-size: 11px; color: #aaa; }
-  .c-track {
-    width: 100%;
-    height: 10px;
-    background: #050508;
-    border-radius: 5px;
-    overflow: hidden;
-    border: 1px solid #1e1e2c;
-  }
-  .c-fill { height: 100%; width: 0%; }
-
-  button {
-    background: #1c1c2e;
-    color: var(--text);
-    border: 1px solid #383854;
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.06s, background 0.15s;
-  }
-  button:hover:not(:disabled) { background: #282840; border-color: #666699; }
-  button:active:not(:disabled) { transform: scale(0.96); }
-  button:disabled { opacity: 0.35; cursor: not-allowed; }
-  .btn-prestige {
-    background: linear-gradient(135deg, #2b5876, #4e4376);
-    border-color: #7f7fd5;
-    color: #fff;
-  }
-  .btn-asc {
-    background: #1f1a10;
-    border-color: #d4af37;
-    color: #ffd700;
-  }
-  .flash-win {
-    animation: winFlash 0.35s ease-out;
-  }
-  @keyframes winFlash {
-    0% { border-color: #ffd700; box-shadow: 0 0 25px rgba(255, 215, 0, 0.6); }
-    100% { border-color: #444466; }
-  }
+:root{color-scheme:dark;--bg:#090b18;--panel:#14182b;--line:#343b60;--gold:#ffe16b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25234b 0,#0b1022 48%,#070914 100%);color:#f5f6ff;font-family:system-ui,"Noto Sans JP",sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;padding:14px 20px;background:#0b0e1beF;border-bottom:1px solid #343957;backdrop-filter:blur(12px)}
+h1{margin:0 0 8px;font-size:clamp(20px,3vw,30px);letter-spacing:.08em;color:#fff;text-shadow:0 0 16px #9d70ff}
+.scoreline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.score{font-size:clamp(25px,5vw,42px);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:0 0 18px #ffb52e}
+.multbar{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-weight:800}.mult{padding:4px 7px;border-radius:7px;background:#ffffff12;border:1px solid #ffffff30;font-size:12px}.times{color:#9da5c8}
+main{max-width:1250px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1fr);gap:18px}
+.panel{background:linear-gradient(145deg,#191e35ed,#101426ed);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 35px #0006}
+h2{margin:0 0 14px;font-size:18px}.slotbox{border:2px solid #737ca8;border-radius:16px;padding:18px;background:linear-gradient(135deg,#090d1b,#24294b);box-shadow:inset 0 0 25px #0009;transition:.15s}
+.reelrow{display:flex;justify-content:center;gap:10px}.reel{width:min(26vw,105px);height:100px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(#f4f5ff,#aeb6d7);color:#171a2a;font-size:48px;font-weight:900;box-shadow:inset 0 0 0 4px #fff8,0 7px 0 #4b5274;overflow:hidden}
+.reel.spinning{animation:pulse .12s linear infinite}.slotbox.reach{border-color:#ff344e;box-shadow:0 0 20px #ff1c4d,inset 0 0 20px #ff1c4d55}.slotbox.jackpot{animation:rainbow .5s linear infinite}
+@keyframes pulse{50%{filter:blur(2px);transform:translateY(2px)}}@keyframes rainbow{0%{border-color:red}20%{border-color:orange}40%{border-color:yellow}60%{border-color:lime}80%{border-color:#4af}100%{border-color:#d4f}}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;color:#11172a;background:linear-gradient(135deg,#ffe889,#ffad3d);cursor:pointer;box-shadow:0 4px 0 #a96b27;transition:.1s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:0 1px 0 #a96b27}button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.muted{color:#aab1d1;font-size:12px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.stat{background:#ffffff0c;border:1px solid #ffffff1b;border-radius:10px;padding:8px 10px;font-size:13px}
+.upgrades{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.upgrade{background:#ffffff0b;border:1px solid #343b60;border-radius:12px;padding:10px}.upgrade button{width:100%;margin-top:8px}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}.color-card{background:#ffffff0a;border:1px solid #ffffff20;border-radius:12px;padding:10px;min-width:0}.color-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}.bar{height:12px;border-radius:20px;background:#050711;margin:8px 0;overflow:hidden;border:1px solid #ffffff22}.fill{height:100%;width:0%;border-radius:20px;box-shadow:0 0 12px currentColor;transition:width .1s linear}.color-card button{width:100%;padding:7px;font-size:12px}.small{font-size:11px;color:#b4bbd9}
+.bottom{max-width:1250px;margin:0 auto 24px;padding:0 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.log{height:140px;overflow:auto;font-size:12px;color:#cbd1ee;line-height:1.7}.log div{border-bottom:1px solid #ffffff0d;padding:2px 0}
+#overlay{position:fixed;inset:0;pointer-events:none;z-index:9;background:transparent}#flash{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0}#particles{position:fixed;inset:0;z-index:10;pointer-events:none}
+body.shake{animation:shake .38s linear}@keyframes shake{0%,100%{transform:translate(0)}15%{transform:translate(-8px,5px)}30%{transform:translate(7px,-6px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(8px,5px)}75%{transform:translate(-5px,3px)}}
+#flash.go{animation:flash .8s ease-out}@keyframes flash{0%{opacity:.95;background:#fff}20%{opacity:.7;background:linear-gradient(45deg,red,#ff0,#0f0,#0ff,#90f)}100%{opacity:0}}
+footer{text-align:center;color:#7780a5;font-size:11px;padding:0 10px 24px}
+@media(max-width:760px){main,.bottom{grid-template-columns:1fr}header{position:relative}.colors{grid-template-columns:1fr 1fr}.reel{height:82px;font-size:40px}}
 </style>
 </head>
 <body>
-
-<div class="app">
-  <!-- 1. Top Formula Bar -->
-  <div class="top-header">
-    <div class="score-row">
-      <span class="score-val" id="scoreText">10</span>
-      <span class="income-val" id="incomeText">基本獲得: +1.00 /周 | プレステージ倍率: x1.00</span>
-    </div>
-    <div class="formula-bar" id="formulaBar"></div>
-  </div>
-
-  <!-- 2. Left: Slot / Right: Colors -->
-  <div class="main-split">
-    <!-- Left: Main Slot -->
-    <div class="slot-panel" id="slotPanel">
-      <div class="slot-title">
-        <span>🎰 SLOT MACHINE</span>
-        <span style="font-size:12px; color:#00f0ff;" id="slotSpeedText">1.00 回転/秒</span>
-      </div>
-
-      <div class="reel-frame">
-        <div class="reel-cell" id="reel0">🍒</div>
-        <div class="reel-cell" id="reel1">🍋</div>
-        <div class="reel-cell" id="reel2">🔔</div>
-      </div>
-
-      <div class="spin-bar-wrap">
-        <div class="spin-bar-fill" id="slotBar"></div>
-      </div>
-
-      <div class="slot-result-box" id="slotResultBox">
-        <span style="color:#888;">絵柄が揃うと掛け算の倍率が変化！</span>
-      </div>
-
-      <div class="slot-upg-grid">
-        <button id="btnSlotSpeed" onclick="buySlotSpeed()">
-          回転速度 Lv.1<br><span style="color:#00f0ff;" id="costSlotSpeed">Cost: 25</span>
-        </button>
-        <button id="btnSlotLuck" onclick="buySlotLuck()">
-          揃いやすさ Lv.1<br><span style="color:#00f0ff;" id="costSlotLuck">Cost: 50</span>
-        </button>
-      </div>
-
-      <div class="payout-table">
-        <div style="font-weight:bold; color:#fff; margin-bottom:2px;">出た目による倍率変化ルール</div>
-        <div class="payout-row"><span>🍒🍒🍒</span><span>ランダムな色の倍率 <b>×1.25</b></span></div>
-        <div class="payout-row"><span>🍋🍋🍋</span><span>ランダムな色の倍率 <b>×1.50</b></span></div>
-        <div class="payout-row"><span>🔔🔔🔔</span><span>一番低い色の倍率 <b>×2.00</b></span></div>
-        <div class="payout-row"><span>💎💎💎</span><span><b>全色</b>の倍率を <b>×1.30</b></span></div>
-        <div class="payout-row"><span>7️⃣7️⃣7️⃣</span><span><b>全色</b>の倍率を <b>×2.00</b> (大当たり!)</span></div>
-      </div>
-    </div>
-
-    <!-- Right: Colors (Red, Orange, Yellow...) -->
-    <div class="colors-panel">
-      <div class="colors-toolbar">
-        <span style="font-weight:900; font-size:14px;">🌈 レボリューションカラー (赤・オレンジ・黄...)</span>
-        <div style="display:flex; gap:6px;">
-          <button id="btnBuyMode" onclick="toggleBuyMode()">購入: +1</button>
-          <button class="btn-prestige" id="btnPrestige" onclick="doPrestige()" disabled>プレステージ (100K)</button>
-        </div>
-      </div>
-      <div id="colorsList" style="display:flex; flex-direction:column; gap:8px;"></div>
-    </div>
-  </div>
+<header>
+<h1>✦ COLOR SLOT INCREMENTAL ✦</h1>
+<div class="scoreline"><span>現在のスコア</span><span class="score" id="score">0</span><span class="muted" id="prestigeLabel">Prestige ×1.00</span></div>
+<div class="multbar" id="multbar"></div>
+</header>
+<main>
+<section class="panel">
+<h2>🎰 メインスロット</h2>
+<div class="slotbox" id="slotbox"><div class="reelrow"><div class="reel" id="r0">🍒</div><div class="reel" id="r1">7️⃣</div><div class="reel" id="r2">💎</div></div></div>
+<div class="stats"><div class="stat">回転まで <b id="chargeText">0%</b><div class="bar" style="width:110px"><div class="fill" id="chargeFill" style="background:#ffe16b"></div></div></div><div class="stat">回転速度 Lv.<b id="speedLv">0</b></div><div class="stat">揃いやすさ Lv.<b id="luckLv">0</b></div></div>
+<div class="controls"><button id="spinBtn">今すぐ回す</button><button id="soundBtn">🔊 サウンド ON</button></div>
+<div class="upgrades">
+<div class="upgrade"><b>⚡ 回転速度強化</b><div class="small">自動回転のチャージ速度UP</div><div>コスト: <b id="speedCost">25</b></div><button id="speedBuy">強化する</button></div>
+<div class="upgrade"><b>🍀 揃いやすさ強化</b><div class="small">3つ揃う確率が少しUP</div><div>コスト: <b id="luckCost">50</b></div><button id="luckBuy">強化する</button></div>
 </div>
-
+<p class="muted">※ 3つ揃いのみ有効。💀が3つ揃うと最も高い色の倍率が半減！</p>
+</section>
+<section class="panel">
+<h2>🌈 カラーマルチプライヤー</h2>
+<p class="muted">各ゲージが満タンになると、全色倍率の積 × Prestige 分のスコアを獲得します。</p>
+<div class="colors" id="colors"></div>
+</section>
+</main>
+<div class="bottom">
+<section class="panel"><h2>♻️ Ascension / Prestige</h2><p>色倍率を育ててから昇格すると、恒久的なプレステージ倍率を獲得。スコアと通常強化はリセットされます。</p><div class="stat">Ascension 獲得見込み: <b id="gainPreview">×1.00</b></div><div class="controls"><button id="ascendBtn">昇格する</button><button id="prestigeBtn">Prestige（昇格10回で解放）</button></div><p class="muted" id="ascendInfo">昇格するとスコア・色レベル・スロット強化がリセットされます。</p></section>
+<section class="panel"><h2>📜 ゲームログ</h2><div class="log" id="log"></div></section>
+</div>
+<div id="flash"></div><canvas id="particles"></canvas>
+<footer>COLOR SLOT INCREMENTAL — ブラウザ内に自動保存されます</footer>
 <script>
-const COLORS = [
-  { name: 'RED',       jp: '赤',       hex: '#ff3b3b', baseSpeed: 0.7,   baseCost: 10,    scale: 1.35 },
-  { name: 'ORANGE',    jp: 'オレンジ', hex: '#ff8c1a', baseSpeed: 0.45,  baseCost: 100,   scale: 1.40 },
-  { name: 'YELLOW',    jp: '黄',       hex: '#ffd700', baseSpeed: 0.30,  baseCost: 2000,  scale: 1.45 },
-  { name: 'GREEN',     jp: '緑',       hex: '#2ecc71', baseSpeed: 0.20,  baseCost: 6e4,   scale: 1.50 },
-  { name: 'TURQUOISE', jp: '青緑',     hex: '#1abc9c', baseSpeed: 0.13,  baseCost: 3e6,   scale: 1.55 },
-  { name: 'CYAN',      jp: '水色',     hex: '#00e5ff', baseSpeed: 0.085, baseCost: 2e8,   scale: 1.60 },
-  { name: 'BLUE',      jp: '青',       hex: '#3b82f6', baseSpeed: 0.055, baseCost: 3e10,  scale: 1.65 },
-  { name: 'PURPLE',    jp: '紫',       hex: '#a855f7', baseSpeed: 0.036, baseCost: 1e13,  scale: 1.70 },
-  { name: 'PINK',      jp: 'ピンク',   hex: '#ec4899', baseSpeed: 0.024, baseCost: 8e15,  scale: 1.75 },
-  { name: 'WHITE',     jp: '白',       hex: '#ffffff', baseSpeed: 0.015, baseCost: 1e19,  scale: 1.80 }
-];
-
-const SYMBOLS = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
-
-let buyMode = 1;
-
-let state = {
-  score: 10,
-  pMult: 1,
-  slot: {
-    progress: 0,
-    speedLv: 1,
-    luckLv: 1,
-    reels: ['🍒', '🍋', '🔔']
-  },
-  colors: COLORS.map((c, i) => ({
-    id: i,
-    unlocked: i === 0,
-    level: i === 0 ? 1 : 0,
-    ascension: 0,
-    mult: 1.0,
-    progress: 0
-  }))
-};
-
-function fmt(n) {
-  if (n < 1000) return n.toFixed(n < 10 ? 2 : (n < 100 ? 1 : 0));
-  if (n < 1e33) {
-    const suf = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'];
-    const t = Math.floor(Math.log10(n) / 3);
-    return (n / Math.pow(10, t * 3)).toFixed(2) + suf[t];
-  }
-  return n.toExponential(2).replace('+', '');
+(()=>{
+const names=['赤','オレンジ','黄','緑','青緑','水色','青','紫','ピンク','白'];
+const colors=['#ff3b55','#ff8b2c','#ffe34b','#52e06e','#20c9a8','#42dfff','#4388ff','#a66aff','#ff68c7','#ffffff'];
+const icons=['🍒','🍋','🍇','🔔','⭐','7️⃣','💎','💀'];
+let s={score:0,mults:Array(10).fill(1),levels:Array(10).fill(0),progress:Array(10).fill(0),speed:0,luck:0,asc:0,prestige:1,spins:0,charge:0,sound:true};
+let spinning=false,audio=null;
+const $=id=>document.getElementById(id),fmt=n=>n>=1e9?n.toExponential(2):n.toLocaleString('en-US',{maximumFractionDigits:2});
+function save(){try{localStorage.setItem('colorslot-save',JSON.stringify(s))}catch(e){}}
+try{const old=JSON.parse(localStorage.getItem('colorslot-save'));if(old)s={...s,...old}}catch(e){}
+function log(t){const d=document.createElement('div');d.textContent='› '+t;$('log').prepend(d)}
+function product(){return s.mults.reduce((a,b)=>a*b,1)}
+function multUI(){$('multbar').innerHTML=s.mults.map((m,i)=>`<span class="mult" style="border-color:${colors[i]}88;color:${colors[i]}">${m.toFixed(2)}</span>${i<9?'<span class="times">×</span>':''}`).join('')}
+function render(){
+$('score').textContent=fmt(s.score);$('prestigeLabel').textContent='Prestige ×'+s.prestige.toFixed(2);$('speedLv').textContent=s.speed;$('luckLv').textContent=s.luck;
+$('chargeText').textContent=Math.floor(s.charge)+'%';$('chargeFill').style.width=s.charge+'%';
+$('speedCost').textContent=fmt(25*Math.pow(2.35,s.speed));$('luckCost').textContent=fmt(50*Math.pow(2.6,s.luck));
+$('speedBuy').disabled=s.score<25*Math.pow(2.35,s.speed);$('luckBuy').disabled=s.score<50*Math.pow(2.6,s.luck);
+$('gainPreview').textContent='×'+(1+Math.sqrt(Math.max(0,product()-1))*0.08).toFixed(2);
+$('ascendInfo').textContent=`昇格回数 ${s.asc}回。次の昇格でスコア・色レベル・スロット強化をリセット。`;
+$('prestigeBtn').disabled=s.asc<10;
+$('colors').innerHTML=names.map((n,i)=>{let cost=20*Math.pow(1.85,s.levels[i])*Math.pow(1+s.asc*.08,1);return `<div class="color-card"><div class="color-head"><span style="color:${colors[i]}">${n} ${['🔴','🟠','🟡','🟢','🟦','💠','🔵','🟣','💗','⚪'][i]}</span><span>×${s.mults[i].toFixed(2)}</span></div><div class="bar"><div class="fill" style="width:${s.progress[i]}%;background:${colors[i]};color:${colors[i]}"></div></div><div class="small">Lv.${s.levels[i]} / 次のコスト ${fmt(cost)}</div><button data-color="${i}" ${s.score<cost?'disabled':''}>倍率を強化</button></div>`}).join('');
+multUI();save();
 }
-
-function getTotalMult() {
-  let prod = 1;
-  for (const c of state.colors) prod *= c.mult;
-  return prod * state.pMult;
+function tone(freq,dur=0.08,type='sine',vol=.04){if(!s.sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function fanfare(){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.07),i*100))}
+function chargeTick(){let rate=.35+s.speed*.18;s.charge+=rate;if(s.charge>=100){s.charge=0;spin()}render()}
+function rollSymbol(){let weights=[18,17,15,13,12,9,5,Math.max(1,2.5-s.luck*.08)];let total=weights.reduce((a,b)=>a+b,0);let r=Math.random()*total;for(let i=0;i<weights.length;i++){r-=weights[i];if(r<=0)return icons[i]}return icons[0]}
+function spin(){
+if(spinning)return;spinning=true;$('spinBtn').disabled=true;$('slotbox').classList.remove('reach','jackpot');
+let results=[rollSymbol(),rollSymbol(),rollSymbol()];
+let duration=850;let els=[0,1,2].map(i=>$('r'+i));els.forEach(e=>e.classList.add('spinning'));
+let reach=results[0]===results[1];if(reach){$('slotbox').classList.add('reach');tone(880,.25,'sawtooth',.05);log('リーチ！ 最後のリールに注目…')}
+els.forEach((el,i)=>{let delay=duration+i*420+(reach&&i===2?550:0);let timer=setInterval(()=>{el.textContent=rollSymbol();tone(160+Math.random()*100,.025,'square',.012)},55);setTimeout(()=>{clearInterval(timer);el.textContent=results[i];el.classList.remove('spinning');tone(330+i*110,.12,'triangle',.04);if(i===2)finish(results)},delay)});
 }
-
-function getColorLaps(i) {
-  const c = state.colors[i];
-  if (!c.unlocked || c.level === 0) return 0;
-  return COLORS[i].baseSpeed * (1 + (c.level - 1) * 0.2);
+function finish(r){
+s.spins++;let all=r.every(x=>x===r[0]);
+if(all){
+if(r[0]==='💀'){let idx=s.mults.indexOf(Math.max(...s.mults));s.mults[idx]=Math.max(1,s.mults[idx]*.5);log('💀💀💀 デバフ！ '+names[idx]+' の倍率が半減！');tone(90,.6,'sawtooth',.1)}
+else{let idx=icons.indexOf(r[0]);let target=idx%10;s.mults[target]*=1.35+s.luck*.012;log('🎉 '+r.join(' ')+' 大当たり！ '+names[target]+' の倍率UP！');jackpot()}
+}else log('ハズレ… 3つ揃いを狙え！');
+spinning=false;$('spinBtn').disabled=false;$('slotbox').classList.remove('reach');render();
 }
-
-function getSlotLaps() {
-  return 0.6 + (state.slot.speedLv - 1) * 0.35;
-}
-
-function getSlotSpeedCost() {
-  return Math.floor(25 * Math.pow(1.6, state.slot.speedLv - 1));
-}
-
-function getSlotLuckCost() {
-  return Math.floor(50 * Math.pow(2.1, state.slot.luckLv - 1));
-}
-
-function getColorCost(i, lv) {
-  return COLORS[i].baseCost * Math.pow(COLORS[i].scale, lv);
-}
-
-function getBulkColor(i) {
-  const c = state.colors[i];
-  if (buyMode === 1) return { count: 1, cost: getColorCost(i, c.level) };
-  let count = 0, total = 0, lv = c.level;
-  const max = buyMode === 10 ? 10 : 500;
-  while (count < max) {
-    const next = getColorCost(i, lv);
-    if (count > 0 && total + next > state.score) break;
-    total += next;
-    lv++;
-    count++;
-    if (buyMode === 'MAX' && total > state.score) {
-      if (count > 1) { total -= next; count--; }
-      break;
-    }
-  }
-  return { count: Math.max(1, count), cost: total };
-}
-
-function popFormulaChip(idx) {
-  const el = document.getElementById(`f-chip-${idx}`);
-  if (!el) return;
-  el.classList.remove('pop');
-  void el.offsetWidth;
-  el.classList.add('pop');
-}
-
-function spinMainSlot() {
-  // Luck increases weight of rarer symbols slightly and forces higher match chance
-  const luckBonus = (state.slot.luckLv - 1) * 0.04;
-  const weights = [
-    Math.max(15, 42 - state.slot.luckLv * 2),
-    30,
-    16 + state.slot.luckLv * 1.2,
-    8 + state.slot.luckLv * 1.0,
-    4 + state.slot.luckLv * 0.8
-  ];
-
-  function pick() {
-    const sum = weights.reduce((a, b) => a + b, 0);
-    let r = Math.random() * sum;
-    for (let i = 0; i < SYMBOLS.length; i++) {
-      if (r < weights[i]) return SYMBOLS[i];
-      r -= weights[i];
-    }
-    return SYMBOLS[0];
-  }
-
-  let r1 = pick(), r2 = pick(), r3 = pick();
-  // Small pity/luck boost to align reels
-  if (Math.random() < Math.min(0.45, luckBonus)) {
-    r2 = r1;
-    if (Math.random() < 0.5) r3 = r1;
-  }
-
-  state.slot.reels = [r1, r2, r3];
-  document.getElementById('reel0').textContent = r1;
-  document.getElementById('reel1').textContent = r2;
-  document.getElementById('reel2').textContent = r3;
-
-  const unlockedColors = state.colors.filter(c => c.unlocked);
-  const resBox = document.getElementById('slotResultBox');
-  const panel = document.getElementById('slotPanel');
-
-  if (r1 === r2 && r2 === r3) {
-    panel.classList.remove('flash-win');
-    void panel.offsetWidth;
-    panel.classList.add('flash-win');
-
-    if (r1 === '🍒') {
-      const target = unlockedColors[Math.floor(Math.random() * unlockedColors.length)];
-      target.mult *= 1.25;
-      popFormulaChip(target.id);
-      resBox.innerHTML = `<span style="color:${COLORS[target.id].hex};">🍒揃い！ ${COLORS[target.id].jp}の倍率 ×1.25！</span>`;
-    } else if (r1 === '🍋') {
-      const target = unlockedColors[Math.floor(Math.random() * unlockedColors.length)];
-      target.mult *= 1.50;
-      popFormulaChip(target.id);
-      resBox.innerHTML = `<span style="color:${COLORS[target.id].hex};">🍋揃い！ ${COLORS[target.id].jp}の倍率 ×1.50！</span>`;
-    } else if (r1 === '🔔') {
-      const lowest = unlockedColors.reduce((a, b) => a.mult < b.mult ? a : b);
-      lowest.mult *= 2.00;
-      popFormulaChip(lowest.id);
-      resBox.innerHTML = `<span style="color:${COLORS[lowest.id].hex};">🔔揃い！ 最低倍率(${COLORS[lowest.id].jp}) ×2.00！</span>`;
-    } else if (r1 === '💎') {
-      unlockedColors.forEach(c => { c.mult *= 1.30; popFormulaChip(c.id); });
-      resBox.innerHTML = `<span style="color:#00f0ff;">💎揃い！ 解放中の全色倍率 ×1.30！</span>`;
-    } else if (r1 === '7️⃣') {
-      unlockedColors.forEach(c => { c.mult *= 2.00; popFormulaChip(c.id); });
-      resBox.innerHTML = `<span style="color:#ff007f; font-size:15px;">7️⃣7️⃣7️⃣ JACKPOT！ 全色倍率 ×2.00！！</span>`;
-    }
-  } else if (r1 === r2 || r2 === r3 || r1 === r3) {
-    const target = unlockedColors[Math.floor(Math.random() * unlockedColors.length)];
-    target.mult *= 1.05;
-    popFormulaChip(target.id);
-    resBox.innerHTML = `<span style="color:#ccc;">2つ揃い！ ${COLORS[target.id].jp}の倍率 ×1.05</span>`;
-  } else {
-    resBox.innerHTML = `<span style="color:#666;">ハズレ (倍率変化なし)</span>`;
-  }
-}
-
-function buySlotSpeed() {
-  const cost = getSlotSpeedCost();
-  if (state.score >= cost) {
-    state.score -= cost;
-    state.slot.speedLv++;
-    updateUI();
-  }
-}
-
-function buySlotLuck() {
-  const cost = getSlotLuckCost();
-  if (state.score >= cost) {
-    state.score -= cost;
-    state.slot.luckLv++;
-    updateUI();
-  }
-}
-
-function buyColor(i) {
-  const c = state.colors[i];
-  if (!c.unlocked) return;
-  const { count, cost } = getBulkColor(i);
-  if (state.score >= cost) {
-    state.score -= cost;
-    c.level += count;
-    if (c.level >= 5 && i + 1 < state.colors.length) {
-      state.colors[i + 1].unlocked = true;
-    }
-    renderColors();
-    updateUI();
-  }
-}
-
-function ascendColor(i) {
-  const c = state.colors[i];
-  const req = 50 + c.ascension * 25;
-  if (c.level >= req) {
-    c.ascension++;
-    c.level = 5;
-    renderColors();
-    updateUI();
-  }
-}
-
-function getPrestigeGain() {
-  if (state.score < 1e5) return 0;
-  return Math.pow(2, Math.log10(state.score) - 4);
-}
-
-function doPrestige() {
-  const gain = getPrestigeGain();
-  if (gain <= 0) return;
-  state.pMult += gain;
-  state.score = 10;
-  state.colors = COLORS.map((c, i) => ({
-    id: i,
-    unlocked: i === 0,
-    level: i === 0 ? 1 : 0,
-    ascension: 0,
-    mult: 1.0,
-    progress: 0
-  }));
-  renderAll();
-}
-
-function toggleBuyMode() {
-  buyMode = buyMode === 1 ? 10 : (buyMode === 10 ? 'MAX' : 1);
-  document.getElementById('btnBuyMode').textContent = `購入: ${buyMode === 'MAX' ? 'MAX' : '+' + buyMode}`;
-  updateUI();
-}
-
-function renderFormula() {
-  const bar = document.getElementById('formulaBar');
-  bar.innerHTML = state.colors.map((c, i) => {
-    const col = COLORS[i];
-    const op = i < state.colors.length - 1 ? `<span class="f-op">×</span>` : '';
-    return `<span class="f-item" id="f-chip-${i}" style="color:${col.hex};">${fmt(c.mult)}</span>${op}`;
-  }).join('');
-}
-
-function renderColors() {
-  const list = document.getElementById('colorsList');
-  list.innerHTML = '';
-  state.colors.forEach((c, i) => {
-    const col = COLORS[i];
-    const reqAsc = 50 + c.ascension * 25;
-    const row = document.createElement('div');
-    row.className = 'color-row';
-    row.style.borderLeftColor = col.hex;
-
-    if (!c.unlocked) {
-      row.style.opacity = '0.4';
-      row.innerHTML = `
-        <div>
-          <div class="c-name" style="color:${col.hex}">${col.jp}</div>
-          <div class="c-sub">前の色 Lv.5 で解放</div>
-        </div>
-        <div style="grid-column: 2 / -1; font-size:12px; color:#666;">LOCKED</div>
-      `;
-      list.appendChild(row);
-      return;
-    }
-
-    row.innerHTML = `
-      <div>
-        <div class="c-name" style="color:${col.hex}">${col.jp} <span style="color:#fff; font-size:12px;">Lv.${c.level}</span></div>
-        <div class="c-sub">Asc: ${c.ascension} | <b style="color:${col.hex}">×${fmt(c.mult)}</b></div>
-      </div>
-      <div class="c-prog-wrap">
-        <div class="c-prog-info">
-          <span id="c-laps-${i}">0.00 周/秒</span>
-          <span id="c-gain-${i}">+0.00 /周</span>
-        </div>
-        <div class="c-track">
-          <div class="c-fill" id="c-bar-${i}" style="background:${col.hex};"></div>
-        </div>
-      </div>
-      <button id="c-upg-${i}" onclick="buyColor(${i})">
-        <span id="c-upg-lbl-${i}">Lv UP</span><br>
-        <span id="c-upg-cost-${i}" style="color:#00f0ff; font-size:11px;">Cost: 10</span>
-      </button>
-      <button class="btn-asc" id="c-asc-${i}" onclick="ascendColor(${i})" ${c.level < reqAsc ? 'disabled' : ''}>
-        昇格 Lv.${reqAsc}<br><span style="font-size:10px;">成長x5</span>
-      </button>
-    `;
-    list.appendChild(row);
-  });
-}
-
-function renderAll() {
-  renderFormula();
-  renderColors();
-  updateUI();
-}
-
-function updateUI() {
-  const totalMult = getTotalMult();
-  document.getElementById('scoreText').textContent = fmt(state.score);
-  document.getElementById('incomeText').textContent = `1周あたり獲得: +${fmt(totalMult)} | プレステージ倍率: ×${fmt(state.pMult)}`;
-
-  state.colors.forEach((c, i) => {
-    const chip = document.getElementById(`f-chip-${i}`);
-    if (chip) chip.textContent = fmt(c.mult);
-  });
-
-  // Slot UI
-  document.getElementById('slotSpeedText').textContent = `${getSlotLaps().toFixed(2)} 回転/秒`;
-  const spdCost = getSlotSpeedCost();
-  const lckCost = getSlotLuckCost();
-  const btnSpd = document.getElementById('btnSlotSpeed');
-  const btnLck = document.getElementById('btnSlotLuck');
-  btnSpd.innerHTML = `回転速度 Lv.${state.slot.speedLv}<br><span style="color:#00f0ff;">Cost: ${fmt(spdCost)}</span>`;
-  btnLck.innerHTML = `揃いやすさ Lv.${state.slot.luckLv}<br><span style="color:#00f0ff;">Cost: ${fmt(lckCost)}</span>`;
-  btnSpd.disabled = state.score < spdCost;
-  btnLck.disabled = state.score < lckCost;
-
-  // Prestige UI
-  const pGain = getPrestigeGain();
-  const btnP = document.getElementById('btnPrestige');
-  if (pGain > 0) {
-    btnP.textContent = `プレステージ (+×${fmt(pGain)})`;
-    btnP.disabled = false;
-  } else {
-    btnP.textContent = `プレステージ (100K)`;
-    btnP.disabled = true;
-  }
-
-  // Color rows UI
-  state.colors.forEach((c, i) => {
-    if (!c.unlocked) return;
-    const laps = getColorLaps(i);
-    const lapsEl = document.getElementById(`c-laps-${i}`);
-    const gainEl = document.getElementById(`c-gain-${i}`);
-    if (lapsEl) lapsEl.textContent = `${laps.toFixed(2)} 周/秒`;
-    if (gainEl) gainEl.textContent = `+${fmt(totalMult)} /周`;
-
-    const { count, cost } = getBulkColor(i);
-    const upgBtn = document.getElementById(`c-upg-${i}`);
-    if (upgBtn) {
-      upgBtn.disabled = state.score < cost;
-      document.getElementById(`c-upg-lbl-${i}`).textContent = c.level === 0 ? '解放 (+1)' : `強化 (+${count})`;
-      document.getElementById(`c-upg-cost-${i}`).textContent = `Cost: ${fmt(cost)}`;
-    }
-  });
-}
-
-let lastTime = performance.now();
-function loop(now) {
-  const dt = Math.min(0.2, (now - lastTime) / 1000);
-  lastTime = now;
-
-  // 1. Main Slot spin
-  const sLaps = getSlotLaps();
-  state.slot.progress += sLaps * dt;
-  if (state.slot.progress >= 1) {
-    const spins = Math.min(5, Math.floor(state.slot.progress));
-    state.slot.progress -= Math.floor(state.slot.progress);
-    for (let k = 0; k < spins; k++) spinMainSlot();
-  }
-  const slotBar = document.getElementById('slotBar');
-  if (slotBar) slotBar.style.width = sLaps > 12 ? '100%' : `${(state.slot.progress * 100).toFixed(1)}%`;
-
-  // 2. Colors revolutions
-  state.colors.forEach((c, i) => {
-    if (!c.unlocked || c.level === 0) return;
-    const laps = getColorLaps(i);
-    c.progress += laps * dt;
-    if (c.progress >= 1) {
-      const done = Math.floor(c.progress);
-      c.progress -= done;
-      const ascBonus = Math.pow(5, c.ascension);
-      c.mult += 0.005 * ascBonus * done;
-      state.score += getTotalMult() * done;
-    }
-    const bar = document.getElementById(`c-bar-${i}`);
-    if (bar) bar.style.width = laps > 15 ? '100%' : `${(c.progress * 100).toFixed(1)}%`;
-  });
-
-  updateUI();
-  requestAnimationFrame(loop);
-}
-
-renderAll();
-requestAnimationFrame(loop);
+function jackpot(){$('slotbox').classList.add('jackpot');document.body.classList.add('shake');$('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');fanfare();confetti();setTimeout(()=>{$('slotbox').classList.remove('jackpot');document.body.classList.remove('shake')},650)}
+function confetti(){let c=$('particles'),ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let p=Array.from({length:100},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height,v:2+Math.random()*6,a:Math.random()*6.28,e:['🎉','✨','💎','⭐','🌈'][Math.floor(Math.random()*5)],size:14+Math.random()*18}));let frames=0;function draw(){ctx.clearRect(0,0,c.width,c.height);p.forEach(o=>{o.y+=o.v;o.x+=Math.sin(o.y/25);ctx.font=o.size+'px serif';ctx.fillText(o.e,o.x,o.y)});if(++frames<100)requestAnimationFrame(draw);else ctx.clearRect(0,0,c.width,c.height)}draw()}
+function resetRun(){s.score=0;s.mults=Array(10).fill(1);s.levels=Array(10).fill(0);s.progress=Array(10).fill(0);s.speed=0;s.luck=0;s.charge=0}
+$('speedBuy').onclick=()=>{let c=25*Math.pow(2.35,s.speed);if(s.score>=c){s.score-=c;s.speed++;log('回転速度を強化！');render()}};
+$('luckBuy').onclick=()=>{let c=50*Math.pow(2.6,s.luck);if(s.score>=c){s.score-=c;s.luck++;log('揃いやすさを強化！');render()}};
+$('spinBtn').onclick=()=>{if(!spinning)spin()};
+$('soundBtn').onclick=()=>{s.sound=!s.sound;$('soundBtn').textContent=s.sound?'🔊 サウンド ON':'🔇 サウンド OFF';if(s.sound)tone(660)};
+$('colors').addEventListener('click',e=>{let b=e.target.closest('button[data-color]');if(!b)return;let i=+b.dataset.color,cost=20*Math.pow(1.85,s.levels[i])*Math.pow(1+s.asc*.08,1);if(s.score>=cost){s.score-=cost;s.levels[i]++;s.mults[i]*=1.12+Math.min(.08,s.levels[i]*.002);log(names[i]+'の倍率を強化！');render()}});
+$('ascendBtn').onclick=()=>{let gain=1+Math.sqrt(Math.max(0,product()-1))*.08;if(product()<8){log('昇格条件未達：全色倍率の積が8以上必要！');return}if(!confirm('昇格しますか？ 現在の進行状況がリセットされます。'))return;s.prestige*=gain;s.asc++;resetRun();log('♻️ Ascension成功！ Prestige ×'+s.prestige.toFixed(2));render()};
+$('prestigeBtn').onclick=()=>{if(s.asc<10)return;if(!confirm('Prestigeを実行？ 昇格回数と進行状況がリセットされ、恒久倍率が大幅UPします。'))return;s.prestige*=1.75;s.asc=0;resetRun();log('🌟 PRESTIGE！ 恒久倍率が上昇！');render()};
+function tick(){if(!spinning){chargeTick();let rate=.12+s.speed*.035;for(let i=0;i<10;i++){s.progress[i]+=rate;if(s.progress[i]>=100){s.progress[i]-=100;let gain=product()*s.prestige;s.score+=gain;log(names[i]+'ゲージ満タン！ +'+fmt(gain))}}render()}}
+setInterval(tick,100);addEventListener('resize',()=>{let c=$('particles');c.width=innerWidth;c.height=innerHeight});render();log('ゲーム開始！ スロットを回して倍率を育てよう。');
+})();
 </script>
 </body>
 </html>

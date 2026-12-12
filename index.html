@@ -157,11 +157,16 @@
   #gcBox.mini #gcGrid { position: absolute; width: 2px; height: 2px; opacity: .01; overflow: hidden; pointer-events: none; flex: none; }   /* 音は、そのまま流れる */
   #gcBox.mini #gcFx, #gcBox.mini .gcx { display: none !important; }
   #gcBox.mini #gcBar { padding: 8px 10px; }
+  .gct { cursor: pointer; }
+  .gct.sharing video { object-fit: contain; background: #000; }
+  .gct.sharing { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .gct.sharing .gcn::after { content: " 🖥"; }
   #gcBox.viewing .gct:not(.shown) { display: none; }
   #gcBox.viewing .gct.shown video { object-fit: contain; background: #000; }
   #gcBox.viewing .gct.shown .gcn { display: none; }
   #remoteVideo.shared { object-fit: contain; background: #000; }
   .noshare #gcShare, .noshare #callShare { display: none !important; }   /* 画面共有に対応していない端末では、「写真・動画を共有」を使う */
+  #videoBox.mini, #gcBox.mini { touch-action: none; cursor: grab; }
   #videoBox.mini { inset: auto 10px calc(10px + env(safe-area-inset-bottom, 0px)) auto; width: min(42vw, 220px); aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 16px #0008; cursor: pointer; }
   #videoBox.mini #selfWin, #videoBox.mini #selfTab { display: none !important; }
   #shareBar { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 4000; display: flex; gap: 10px; align-items: center; background: #e5484d; color: #fff; padding: 6px 8px 6px 14px; border-radius: 999px; box-shadow: 0 4px 16px #0006; font-size: 13px; white-space: nowrap; }
@@ -231,7 +236,8 @@
   .fx-marq > span { display: inline-block; padding-left: 100%; animation: fxMarq 6s linear infinite; }
   @keyframes fxMarq { to { transform: translateX(-100%); } }
   .fx-roll { cursor: pointer; padding: 0 .35em; border: 1px dashed var(--accent); border-radius: .3em; font-variant-numeric: tabular-nums; }
-  .fx-roll.fx-done { cursor: default; border-style: solid; }
+  .fx-roll.fx-done { cursor: pointer; border-style: solid; }
+  .fx-roll.fx-done:not(.fx-hit)::after { content: " ↻"; opacity: .45; font-size: .8em; }
   .fx-hit { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .fx-scratch { overflow: hidden; border-radius: .2em; }
   .fx-live { font-variant-numeric: tabular-nums; }
@@ -249,6 +255,18 @@
   .fxAuroraC { animation: fxAuroraC 3s ease-in-out infinite; } @keyframes fxAuroraC { 0%, 100% { color: var(--a); } 50% { color: var(--b); } }
   .fxShineC { animation: fxShineC 2.2s linear infinite; } @keyframes fxShineC { 0%, 40%, 100% { color: var(--sh); } 20% { color: #fff; text-shadow: 0 0 6px #fff; } }
   .fxVhs { animation: fxVhs .3s steps(2) infinite; } @keyframes fxVhs { 0%, 100% { text-shadow: 2px 0 #f0f, -2px 0 #0ff; } 50% { text-shadow: -2px 0 #f0f, 2px 0 #0ff; } }
+  .fx-lkw { display: block; margin: 4px 0; }
+  .lk { display: flex; gap: 10px; align-items: stretch; text-decoration: none; color: inherit; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; overflow: hidden; background: var(--panel); max-width: 340px; box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: transform .15s, box-shadow .15s; }
+  .lk:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+  .lkimg { position: relative; width: 96px; min-height: 96px; flex: none; background: linear-gradient(135deg, var(--g1, #888), var(--g2, #444)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 36px; font-weight: 700; overflow: hidden; }
+  .lkimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .lkplay { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; padding-left: 3px; }
+  .lkbody { padding: 8px 10px 8px 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
+  .lks { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lkt { font-weight: 700; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lkd { font-size: 12px; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lkd:empty { display: none; }
+  .lku { font-size: 11px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
   #fmtBar button { min-width: 34px; padding: 2px 8px; }
   #peerState { max-height: 1.8em; overflow: hidden; }
@@ -519,7 +537,7 @@
 <dialog id="fxDlg">
   <div id="fxTop"><b>文字の効果</b><button type="button" id="fxClose">閉じる</button></div>
   <p class="seen">文字を選んでから押すと、その文字に付きます。選ばずに押すと、これから打つ文字に付きます。^ で効果が終わります。つなげて使えます: /b/r/big x2 本文^^^ ・ 一覧は、横にも縦にもスクロールできます ・ どのコマンドも、あとに数や色を付けられます(強さ・速さ・太さなど。効かない組み合わせは、付けても変化しません)</p>
-  <p class="seen">タップで止まるもの(/dice /roulette りんご みかん^ /slot /gacha)は、だれかがタップすると止まって、止めた結果がみんなに同じに出ます。送るときに結果に置き換わるもの: /coin ・ /omikuji ・ /janken ・ /rand 1 10 ・ /pick りんご みかん ・ /time ・ /date ・ /now ・ /shrug ・ /tableflip ・ /unflip ・ /kao。自分用のセット: /def 警告 /b/r/shake 5 で保存 → /@警告 本文^ で使えます(/undef 名前 で消す、/presets で一覧)。\/ と書くと、スラッシュをそのまま出せます。</p>
+  <p class="seen">タップで止まるもの(/dice /roulette りんご みかん^ /slot /gacha)は、だれかがタップすると止まって、止めた結果がみんなに同じに出ます(止まったあとに、もう1回タップすると、また回ります)。リンクは /link https://… でカードに(中に書いた文字が、題名になります)。送るときに結果に置き換わるもの: /coin ・ /omikuji ・ /janken ・ /rand 1 10 ・ /pick りんご みかん ・ /time ・ /date ・ /now ・ /shrug ・ /tableflip ・ /unflip ・ /kao。自分用のセット: /def 警告 /b/r/shake 5 で保存 → /@警告 本文^ で使えます(/undef 名前 で消す、/presets で一覧)。\/ と書くと、スラッシュをそのまま出せます。</p>
   <div id="fxGrid"></div>
 </dialog>
 
@@ -584,7 +602,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-w";
+const APP_VERSION = "11/27-y";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1154,7 +1172,7 @@ document.addEventListener("selectstart", (e) => {   // ボタンまわりの長�
 // ===== 文字の効果(すべて、文字として扱う。<b> などのHTMLは、そのまま文字で出る) =====
 // 例: /b/r/big x2 本文^^^   /wave 波打つ^   /grad ff0000 0000ff 虹色^   /spoil ネタバレ^   (^ で、内側の効果が終わる。^ が無ければ最後まで)
 const FXCOL = {"red": "#e5484d", "blue": "#3b82f6", "green": "#22a06b", "yellow": "#eab308", "orange": "#f97316", "pink": "#ec4899", "purple": "#8b5cf6", "black": "#111111", "white": "#ffffff", "gray": "#8a8f98", "cyan": "#06b6d4", "brown": "#92400e", "赤": "#e5484d", "青": "#3b82f6", "緑": "#22a06b", "黄": "#eab308", "橙": "#f97316", "桃": "#ec4899", "紫": "#8b5cf6", "黒": "#111111", "白": "#ffffff", "灰": "#8a8f98"};
-const FXS = {"b": ["N", "x"], "i": ["N", "x"], "u": ["N", "x"], "s": ["N", "x"], "over": ["N", "x"], "mono": ["x"], "sup": ["x"], "sub": ["x"], "flip": ["x"], "upside": ["x"], "spoil": ["x"], "r": ["x"], "color": ["c", "x"], "bg": ["c", "x"], "grad": ["cn", "cn", "cn", "x"], "glow": ["cn", "cn", "x"], "neon": ["cn", "cn", "x"], "outline": ["cn", "cn", "x"], "shadow": ["cn", "cn", "x"], "big": ["n", "x"], "small": ["n", "x"], "wide": ["n", "x"], "rot": ["n", "x"], "shake": ["n", "n", "x"], "wave": ["n", "n", "x"], "bounce": ["n", "n", "x"], "blink": ["n", "x"], "pulse": ["n", "n", "x"], "spin": ["n", "x"], "glitch": ["n", "x"], "fade": ["n", "n", "x"], "rainbow": ["n", "x"], "type": ["n", "x"], "shout": ["n", "x"], "whisper": ["x"], "ghost": ["n", "x"], "box": ["cn", "cn", "x"], "wavy": ["c", "x"], "dot": ["c", "x"], "vertical": ["x"], "caps": ["x"], "lower": ["x"], "blur": ["n", "x"], "skew": ["n", "x"], "tall": ["n", "x"], "fat": ["n", "x"], "up": ["n", "x"], "swing": ["n", "n", "x"], "float": ["n", "n", "x"], "jelly": ["n", "x"], "pop": ["n", "x"], "slide": ["n", "x"], "flicker": ["n", "x"], "flash": ["cn", "cn", "cn", "x"], "love": ["x"], "fire": ["x"], "ice": ["x"], "gold": ["x"], "stamp": ["x"], "code": ["x"], "note": ["x"], "rgb": ["n", "x"], "deep": ["cn", "cn", "x"], "rev": ["x"], "kata": ["x"], "hira": ["x"], "zen": ["x"], "han": ["x"], "mock": ["x"], "inv": ["x"], "spaced": ["x"], "info": ["x"], "warn": ["x"], "ok": ["x"], "err": ["x"], "quote": ["x"], "title": ["c", "x"], "countdown": ["n", "x"], "marker": ["c", "x"], "stripe": ["cn", "cn", "x"], "dotbg": ["c", "x"], "checker": ["c", "c", "x"], "dash": ["cn", "cn", "x"], "double": ["cn", "cn", "x"], "round": ["c", "x"], "serif": ["x"], "gothic": ["x"], "maru": ["x"], "hand": ["x"], "comic": ["x"], "fan": ["n", "x"], "stair": ["n", "x"], "zigzag": ["n", "x"], "scatter": ["n", "x"], "drop": ["n", "x"], "rise": ["n", "x"], "zoomin": ["n", "x"], "spinin": ["n", "x"], "blurin": ["n", "x"], "tada": ["n", "x"], "wobble": ["n", "x"], "heartbeat": ["n", "x"], "breath": ["n", "x"], "aurora": ["cn", "cn", "cn", "x"], "shine": ["cn", "cn", "x"], "crt": ["x"], "vhs": ["x"], "hologram": ["x"], "marquee": ["n", "n", "x"], "wrap": ["t", "x"], "ruby": ["t", "x"], "clock": ["x"], "ago": ["x"], "stopwatch": ["x"], "scratch": ["c", "x"], "dice": ["n", "x"], "roulette": ["t", "t", "t", "t", "t", "t", "x"], "slot": ["x"], "gacha": ["x"], "uwu": ["x"], "nyan": ["x"], "stutter": ["x"], "happy": ["x"], "sad": ["x"], "angry": ["x"], "sleepy": ["x"], "excited": ["x"], "cool": ["x"], "magic": ["x"], "storm": ["x"], "vaporwave": ["x"], "graffiti": ["x"], "pow": ["x"], "sparkle": ["x"], "danger": ["x"], "boss": ["x"], "ghosty": ["x"], "candy": ["x"], "sunset": ["x"], "ocean": ["x"], "forest": ["x"], "toxic": ["x"], "blood": ["x"], "royal": ["x"], "hacker": ["x"], "neonsign": ["x"]};   // 効果の名前: [引数の種類]。n=数 c=色 cn=どちらでも N=数(あとに空白などが続くとき) t=文字 x=読み捨て
+const FXS = {"b": ["N", "x"], "i": ["N", "x"], "u": ["N", "x"], "s": ["N", "x"], "over": ["N", "x"], "mono": ["x"], "sup": ["x"], "sub": ["x"], "flip": ["x"], "upside": ["x"], "spoil": ["x"], "r": ["x"], "color": ["c", "x"], "bg": ["c", "x"], "grad": ["cn", "cn", "cn", "x"], "glow": ["cn", "cn", "x"], "neon": ["cn", "cn", "x"], "outline": ["cn", "cn", "x"], "shadow": ["cn", "cn", "x"], "big": ["n", "x"], "small": ["n", "x"], "wide": ["n", "x"], "rot": ["n", "x"], "shake": ["n", "n", "x"], "wave": ["n", "n", "x"], "bounce": ["n", "n", "x"], "blink": ["n", "x"], "pulse": ["n", "n", "x"], "spin": ["n", "x"], "glitch": ["n", "x"], "fade": ["n", "n", "x"], "rainbow": ["n", "x"], "type": ["n", "x"], "shout": ["n", "x"], "whisper": ["x"], "ghost": ["n", "x"], "box": ["cn", "cn", "x"], "wavy": ["c", "x"], "dot": ["c", "x"], "vertical": ["x"], "caps": ["x"], "lower": ["x"], "blur": ["n", "x"], "skew": ["n", "x"], "tall": ["n", "x"], "fat": ["n", "x"], "up": ["n", "x"], "swing": ["n", "n", "x"], "float": ["n", "n", "x"], "jelly": ["n", "x"], "pop": ["n", "x"], "slide": ["n", "x"], "flicker": ["n", "x"], "flash": ["cn", "cn", "cn", "x"], "love": ["x"], "fire": ["x"], "ice": ["x"], "gold": ["x"], "stamp": ["x"], "code": ["x"], "note": ["x"], "rgb": ["n", "x"], "deep": ["cn", "cn", "x"], "rev": ["x"], "kata": ["x"], "hira": ["x"], "zen": ["x"], "han": ["x"], "mock": ["x"], "inv": ["x"], "spaced": ["x"], "info": ["x"], "warn": ["x"], "ok": ["x"], "err": ["x"], "quote": ["x"], "title": ["c", "x"], "countdown": ["n", "x"], "marker": ["c", "x"], "stripe": ["cn", "cn", "x"], "dotbg": ["c", "x"], "checker": ["c", "c", "x"], "dash": ["cn", "cn", "x"], "double": ["cn", "cn", "x"], "round": ["c", "x"], "serif": ["x"], "gothic": ["x"], "maru": ["x"], "hand": ["x"], "comic": ["x"], "fan": ["n", "x"], "stair": ["n", "x"], "zigzag": ["n", "x"], "scatter": ["n", "x"], "drop": ["n", "x"], "rise": ["n", "x"], "zoomin": ["n", "x"], "spinin": ["n", "x"], "blurin": ["n", "x"], "tada": ["n", "x"], "wobble": ["n", "x"], "heartbeat": ["n", "x"], "breath": ["n", "x"], "aurora": ["cn", "cn", "cn", "x"], "shine": ["cn", "cn", "x"], "crt": ["x"], "vhs": ["x"], "hologram": ["x"], "marquee": ["n", "n", "x"], "wrap": ["t", "x"], "ruby": ["t", "x"], "clock": ["x"], "ago": ["x"], "stopwatch": ["x"], "scratch": ["c", "x"], "dice": ["n", "x"], "roulette": ["t", "t", "t", "t", "t", "t", "x"], "slot": ["x"], "gacha": ["x"], "uwu": ["x"], "nyan": ["x"], "stutter": ["x"], "happy": ["x"], "sad": ["x"], "angry": ["x"], "sleepy": ["x"], "excited": ["x"], "cool": ["x"], "magic": ["x"], "storm": ["x"], "vaporwave": ["x"], "graffiti": ["x"], "pow": ["x"], "sparkle": ["x"], "danger": ["x"], "boss": ["x"], "ghosty": ["x"], "candy": ["x"], "sunset": ["x"], "ocean": ["x"], "forest": ["x"], "toxic": ["x"], "blood": ["x"], "royal": ["x"], "hacker": ["x"], "neonsign": ["x"], "link": ["u", "x"]};   // 効果の名前: [引数の種類]。n=数 c=色 cn=どちらでも N=数(あとに空白などが続くとき) t=文字 x=読み捨て
 const MACROS = {"happy": "/orange/bounce 1.5", "sad": "/blue/fade 0.5 0.6/small 1.2", "angry": "/r/b/shake 4/big 1.3", "sleepy": "/gray/fade 0.4/small 1.3", "excited": "/orange/wave 4 2/b", "cool": "/ice/b/wide 2", "magic": "/rainbow 8/glow ffffff 6/float", "storm": "/gray/shake 6 3/flash ffffff 444444 3", "vaporwave": "/grad ff71ce 01cdfe/b/wide 2", "graffiti": "/outline ff00aa 2/rot -6/b/big 1.3", "pow": "/yellow/outline 000000 2/rot -5/shake 2/big 1.6/b", "sparkle": "/glow ffd400 6/pulse 2", "danger": "/box ff0000 2/r/b/blink 2", "boss": "/gold/big 1.6/shake 1 0.6", "ghosty": "/ghost 0.4/float 0.5", "candy": "/grad ff9a9e fecfef/b/wave 1 0.5", "sunset": "/grad ff512f f09819/b", "ocean": "/grad 2193b0 6dd5ed/b/wave 1 0.5", "forest": "/grad 134e5e 71b280/b", "toxic": "/glow 39ff14 8/mono/flicker 2", "blood": "/r/b/fade 0.8 0.5/shadow 000000 2", "royal": "/purple/b/glow ffd400 3", "hacker": "/crt/type 3", "neonsign": "/neon 39ff14/b/flicker 1"};   // ムード: 効果をまとめたもの(^ 1つで、全部閉じる)
 const FXTOK = /^[ \t]+([#0-9a-zA-Z.%赤青緑黄橙桃紫黒白灰-]+)/;
 const fxCol = (t) => FXCOL[t] || (/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(t) ? "#" + t.replace("#", "") : null);
@@ -1184,6 +1202,13 @@ function fxParse(src, j, jp, orig) {
   let k = j + m[0].length; const args = [];
   for (const K of spec) {
     const rest = src.slice(k, k + 40);
+    if (K === "u") {   // リンク(http / https だけ)
+      const um = /^[ \t]+(https?:\/\/[^\s^]{1,300})/.exec(src.slice(k, k + 340)); if (!um) break;
+      const st = k + um[0].length - um[1].length, raw = (orig ? orig.slice(st, st + um[1].length) : um[1]).replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+      let ok = false; try { const x = new URL(raw); ok = /^https?:$/.test(x.protocol) && !x.username && !x.password; } catch (e) {}
+      if (!ok) break;
+      args.push({ k: "u", v: raw }); k += um[0].length; continue;
+    }
     if (K === "t") {   // 文字そのまま(ふりがな・かざり・ルーレットの選択肢)
       const tm = /^[ \t]+([^\s\/^]{1,24})(?=[\s\/^]|$)/.exec(rest); if (!tm) break;
       const st = k + tm[0].length - tm[1].length;
@@ -1261,16 +1286,26 @@ function rollPaint(e, value) {   // 回っているとき(valueなし)は、ラ�
   if (done && hit && e._end && e._end.length) { e.textContent = ""; e.append(...e._end); e.classList.add("fx-hit"); return; }   // 当たり(ダイスの1・スロットのそろい)なら、中に書いた文章を出す
   e.textContent = txt;
 }
+var rollAt = {};
+async function rollRestart(mid) {   // 止まったあとに、もう1回タップ → みんなの画面で、また回り始める
+  if (rollVals[mid] === undefined || Date.now() - (rollAt[mid] || 0) < 800) return;   // 止めた直後の連打は、無視
+  const { error } = await sb.rpc("roll_reset", { mid });
+  if (error) { $("status").textContent = "やり直せませんでした: " + error.message; return; }
+  delete rollVals[mid]; renderMsgs();
+}
 async function rollTap(mid, e) {   // タップで止める: サーバーが目を決める(最初に止めた人の結果が、全員に出る)
   if (rollVals[mid] !== undefined || e._busy) return;
   e._busy = true;
   const { data, error } = await sb.rpc("roll_stop", { mid, sides: +e.dataset.sides });
   e._busy = false;
   if (error) { $("status").textContent = "止められませんでした: " + error.message; return; }
-  rollVals[mid] = data; renderMsgs();
+  rollVals[mid] = data; rollAt[mid] = Date.now(); renderMsgs();
 }
 async function loadRolls() { const { data } = await sb.from("rolls").select("msg_id,value").limit(1000); (data || []).forEach((r) => { rollVals[r.msg_id] = r.value; }); renderMsgs(); }
-function onRoll(p) { if (p.eventType !== "DELETE" && p.new) { rollVals[p.new.msg_id] = p.new.value; renderMsgs(); } }
+function onRoll(p) {
+  if (p.eventType === "DELETE") { if (p.old && p.old.msg_id) { delete rollVals[p.old.msg_id]; renderMsgs(); } return; }   // やり直し
+  if (p.new) { rollVals[p.new.msg_id] = p.new.value; rollAt[p.new.msg_id] = Date.now(); renderMsgs(); }
+}
 function initScratch(el, cover, tries = 0) {   // こすって、削る(タップでは開かない)
   const r = el.getBoundingClientRect();
   if (!r.width || !r.height) { if (tries < 10) setTimeout(() => initScratch(el, cover, tries + 1), 300); return; }
@@ -1297,6 +1332,58 @@ function initScratch(el, cover, tries = 0) {   // こすって、削る(タッ�
 }
 setInterval(() => { document.querySelectorAll(".fx-cd:not(.fx-done)").forEach(cdTick); document.querySelectorAll(".fx-live").forEach(liveTick); }, 1000);
 setInterval(() => document.querySelectorAll(".fx-roll:not(.fx-done)").forEach((e) => rollPaint(e)), 90);
+// ===== /link https://… : リンクを、カードで出す(タイトル・説明・画像は、サーバーの関数 linkpreview が集める。無くても、カードは出る) =====
+const linkCache = new Map();
+const linkHost = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
+function linkYt(u) {   // YouTubeは、サーバーなしでも、サムネイルが出せる
+  try {
+    const x = new URL(u), h = x.hostname.replace(/^www\.|^m\./, "");
+    if (h === "youtu.be") return x.pathname.slice(1, 12);
+    if (h === "youtube.com") { if (x.pathname === "/watch") return x.searchParams.get("v"); const m = /^\/(shorts|embed|live)\/([\w-]{6,})/.exec(x.pathname); return m ? m[2] : null; }
+  } catch (e) {}
+  return null;
+}
+function linkMeta(url) {
+  if (linkCache.has(url)) return linkCache.get(url);
+  let st = null; try { st = JSON.parse(localStorage.getItem("lk:" + url)); } catch (e) {}
+  const p = st && Date.now() - st.t < 7 * 864e5 ? Promise.resolve(st.v)
+    : sb.functions.invoke("linkpreview", { body: { url } }).then(({ data, error }) => {
+      if (error || !data || data.error) return null;
+      try {
+        localStorage.setItem("lk:" + url, JSON.stringify({ t: Date.now(), v: data }));
+        const idx = JSON.parse(localStorage.getItem("lk-idx") || "[]").filter((x) => x !== url); idx.push(url);
+        while (idx.length > 60) localStorage.removeItem("lk:" + idx.shift());   // 古いものは、消していく
+        localStorage.setItem("lk-idx", JSON.stringify(idx));
+      } catch (e) {}
+      return data;
+    }).catch(() => null);
+  linkCache.set(url, p);
+  return p;
+}
+function linkCard(url, titleOv) {
+  const a = document.createElement("a"); a.className = "lk"; a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer nofollow";
+  const host = linkHost(url), yt = linkYt(url); let hue = 0; for (const c of host) hue = (hue * 31 + c.charCodeAt(0)) % 360;
+  const img = document.createElement("div"); img.className = "lkimg"; img.style.setProperty("--g1", "hsl(" + hue + " 70% 55%)"); img.style.setProperty("--g2", "hsl(" + (hue + 40) % 360 + " 70% 38%)"); img.textContent = (host[0] || "?").toUpperCase();
+  const body = document.createElement("div"); body.className = "lkbody";
+  const mk = (cls, txt) => { const d = document.createElement("div"); d.className = cls; d.textContent = txt; body.append(d); return d; };
+  const site = mk("lks", host), title = mk("lkt", titleOv || host), desc = mk("lkd", ""), u = mk("lku", "🔗 " + url.replace(/^https?:\/\//, ""));
+  const setImg = (src, play) => {
+    const im = new Image(); im.alt = ""; im.referrerPolicy = "no-referrer"; im.loading = "lazy";
+    im.onload = () => { img.textContent = ""; img.append(im); if (play) { const p = document.createElement("span"); p.className = "lkplay"; p.textContent = "▶"; img.append(p); } };
+    im.src = src;
+  };
+  if (yt) setImg("https://i.ytimg.com/vi/" + yt + "/hqdefault.jpg", true);
+  else if (/\.(png|jpe?g|gif|webp|avif)(\?|#|$)/i.test(url)) setImg(url);
+  linkMeta(url).then((m) => {
+    if (!m) return;
+    if (m.site) site.textContent = m.site;
+    if (!titleOv && m.title) title.textContent = m.title;
+    if (m.description) desc.textContent = m.description;
+    if (!yt && m.image && /^https?:/.test(m.image)) setImg(m.image);
+  });
+  a.append(img, body);
+  return a;
+}
 function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 文字の大きさの倍率, post: 閉じたあとの仕上げ }
   const st = el.style, cl = el.classList;
   const cs = a.filter((t) => t.k === "c").map((t) => fxCol(t.v)), ns = a.filter((t) => t.k === "n").map((t) => t.v);   // 色の引数 / 数の引数(順番どおり)
@@ -1416,10 +1503,11 @@ function fxApply(name, a, el, sc) {   // 効果を、要素に付ける。{ sc: 
       const sides = name === "dice" ? Math.round(num(0, 6, 2, 1000)) : name === "roulette" ? w.length : name === "slot" ? 216 : 100;
       cl.add("fx-roll", "fx-blk"); el.dataset.kind = name; el.dataset.sides = String(sides); el._words = w;
       const mid = fmtCtx && fmtCtx.id, val = mid ? rollVals[mid] : undefined;
-      post = (e) => { e._end = [...e.childNodes]; e.textContent = ""; if (val !== undefined) { e.classList.add("fx-done"); rollPaint(e, val); } else { rollPaint(e); if (mid) e.addEventListener("click", (ev) => { ev.stopPropagation(); rollTap(mid, e); }); } };
+      post = (e) => { e._end = [...e.childNodes]; e.textContent = ""; if (val !== undefined) { e.classList.add("fx-done"); rollPaint(e, val); e.title = "タップで、もう1回"; if (mid) e.addEventListener("click", (ev) => { ev.stopPropagation(); rollRestart(mid); }); } else { rollPaint(e); if (mid) e.addEventListener("click", (ev) => { ev.stopPropagation(); rollTap(mid, e); }); } };
       break;
     }
     case "uwu": case "nyan": case "stutter": post = (e) => mapText(e, TX[name]); break;
+    case "link": { const lu = a.find((t) => t.k === "u"); if (lu) { cl.add("fx-lkw"); post = (e) => { const ttl = e.textContent.trim(); e.textContent = ""; e.append(linkCard(lu.v, ttl)); }; } break; }   // リンクをカードで(中に書いた文字は、題名になる)
     default: if (FXCOL[name]) st.color = FXCOL[name];   // 色名のコマンド
   }
   return { sc, post };
@@ -1548,7 +1636,7 @@ $("text").addEventListener("click", slashSuggest);
 $("text").addEventListener("blur", () => setTimeout(() => { $("slashSug").style.display = "none"; }, 200));
 
 // ✨の一覧: 押すと、選んだ文字に付く(選ばないと、これから打つ文字に付く)
-const FXEX = {"color": "ff00ff", "bg": "ffe14d", "grad": "ff0000 0000ff", "glow": "ffd400", "neon": "ff2bd6", "big": "x2", "small": "x2", "wide": "3", "rot": "15", "shake": "4px", "wave": "2", "bounce": "2", "rainbow": "5", "type": "2", "spin": "1", "blink": "1", "pulse": "1", "fade": "1", "box": "ff0000 2", "blur": "2", "skew": "15", "tall": "2", "fat": "1.5", "up": "1", "swing": "1 20", "float": "1 1", "jelly": "1", "pop": "1", "slide": "1", "flicker": "1", "flash": "ff0000 0000ff 1", "rgb": "3", "deep": "888888 4", "countdown": "30", "title": "3b82f6", "marker": "ffe14d", "stripe": "fff3a3 ffe14d", "dotbg": "f7a1c4", "checker": "ffffff dddddd", "dash": "ff0000 2", "double": "3b82f6", "round": "3b82f6", "fan": "6", "stair": "0.25", "zigzag": "0.3", "scatter": "1", "drop": "1", "rise": "1", "zoomin": "1", "spinin": "1", "blurin": "1", "tada": "1", "wobble": "1", "heartbeat": "1", "breath": "1", "aurora": "ff5ec4 5ec4ff", "shine": "3b82f6", "marquee": "1 6", "wrap": "✨", "ruby": "よみ", "scratch": "5b5f66", "dice": "6", "roulette": "あたり はずれ 大当たり", "coin": "", "rand": "1 10", "pick": "りんご みかん ぶどう"}, FXGROUPS = [["装飾", ["b", "i", "u", "s", "over", "mono", "sup", "sub", "box", "wavy", "dot", "vertical", "caps", "lower", "blur", "skew", "tall", "fat", "up", "marker", "stripe", "dotbg", "checker", "dash", "double", "round"]], ["色・光", ["r", "color", "bg", "grad", "glow", "neon", "outline", "shadow", "aurora", "shine", "deep", "rgb", "red", "blue", "green", "pink", "orange", "purple"]], ["大きさ・形", ["big", "small", "wide", "rot", "flip", "upside", "fan", "stair", "zigzag", "scatter"]], ["書体", ["serif", "gothic", "maru", "hand", "comic", "mono"]], ["動き", ["shake", "wave", "bounce", "blink", "pulse", "spin", "glitch", "fade", "rainbow", "type", "swing", "float", "jelly", "pop", "slide", "flicker", "flash"]], ["登場", ["drop", "rise", "zoomin", "spinin", "blurin", "tada", "wobble", "heartbeat", "breath"]], ["ムード(まとめ)", ["happy", "sad", "angry", "sleepy", "excited", "cool", "magic", "storm", "vaporwave", "graffiti", "pow", "sparkle", "danger", "boss", "ghosty", "candy", "sunset", "ocean", "forest", "toxic", "blood", "royal", "hacker", "neonsign", "love", "fire", "ice", "gold", "stamp", "code", "note"]], ["画面効果", ["crt", "vhs", "hologram", "marquee", "scratch", "spoil", "ghost", "shout", "whisper"]], ["タップで止まる", ["dice", "roulette", "slot", "gacha"]], ["表示", ["info", "warn", "ok", "err", "quote", "title", "countdown", "clock", "ago", "stopwatch", "ruby", "wrap"]], ["文字の変換", ["rev", "kata", "hira", "zen", "han", "mock", "inv", "spaced", "uwu", "nyan", "stutter"]], ["送ると結果が出る", ["coin", "omikuji", "janken", "rand", "pick", "time", "date", "now", "shrug", "tableflip", "unflip", "kao"]]];
+const FXEX = {"color": "ff00ff", "bg": "ffe14d", "grad": "ff0000 0000ff", "glow": "ffd400", "neon": "ff2bd6", "big": "x2", "small": "x2", "wide": "3", "rot": "15", "shake": "4px", "wave": "2", "bounce": "2", "rainbow": "5", "type": "2", "spin": "1", "blink": "1", "pulse": "1", "fade": "1", "box": "ff0000 2", "blur": "2", "skew": "15", "tall": "2", "fat": "1.5", "up": "1", "swing": "1 20", "float": "1 1", "jelly": "1", "pop": "1", "slide": "1", "flicker": "1", "flash": "ff0000 0000ff 1", "rgb": "3", "deep": "888888 4", "countdown": "30", "title": "3b82f6", "marker": "ffe14d", "stripe": "fff3a3 ffe14d", "dotbg": "f7a1c4", "checker": "ffffff dddddd", "dash": "ff0000 2", "double": "3b82f6", "round": "3b82f6", "fan": "6", "stair": "0.25", "zigzag": "0.3", "scatter": "1", "drop": "1", "rise": "1", "zoomin": "1", "spinin": "1", "blurin": "1", "tada": "1", "wobble": "1", "heartbeat": "1", "breath": "1", "aurora": "ff5ec4 5ec4ff", "shine": "3b82f6", "marquee": "1 6", "wrap": "✨", "ruby": "よみ", "scratch": "5b5f66", "dice": "6", "roulette": "あたり はずれ 大当たり", "coin": "", "rand": "1 10", "pick": "りんご みかん ぶどう", "link": "https://example.com"}, FXGROUPS = [["装飾", ["b", "i", "u", "s", "over", "mono", "sup", "sub", "box", "wavy", "dot", "vertical", "caps", "lower", "blur", "skew", "tall", "fat", "up", "marker", "stripe", "dotbg", "checker", "dash", "double", "round"]], ["色・光", ["r", "color", "bg", "grad", "glow", "neon", "outline", "shadow", "aurora", "shine", "deep", "rgb", "red", "blue", "green", "pink", "orange", "purple"]], ["大きさ・形", ["big", "small", "wide", "rot", "flip", "upside", "fan", "stair", "zigzag", "scatter"]], ["書体", ["serif", "gothic", "maru", "hand", "comic", "mono"]], ["動き", ["shake", "wave", "bounce", "blink", "pulse", "spin", "glitch", "fade", "rainbow", "type", "swing", "float", "jelly", "pop", "slide", "flicker", "flash"]], ["登場", ["drop", "rise", "zoomin", "spinin", "blurin", "tada", "wobble", "heartbeat", "breath"]], ["ムード(まとめ)", ["happy", "sad", "angry", "sleepy", "excited", "cool", "magic", "storm", "vaporwave", "graffiti", "pow", "sparkle", "danger", "boss", "ghosty", "candy", "sunset", "ocean", "forest", "toxic", "blood", "royal", "hacker", "neonsign", "love", "fire", "ice", "gold", "stamp", "code", "note"]], ["画面効果", ["crt", "vhs", "hologram", "marquee", "scratch", "spoil", "ghost", "shout", "whisper"]], ["タップで止まる", ["dice", "roulette", "slot", "gacha"]], ["表示", ["link", "info", "warn", "ok", "err", "quote", "title", "countdown", "clock", "ago", "stopwatch", "ruby", "wrap"]], ["文字の変換", ["rev", "kata", "hira", "zen", "han", "mock", "inv", "spaced", "uwu", "nyan", "stutter"]], ["送ると結果が出る", ["coin", "omikuji", "janken", "rand", "pick", "time", "date", "now", "shrug", "tableflip", "unflip", "kao"]]];
 const FXINS = { coin: "", omikuji: "", janken: "", rand: "1 10", pick: "りんご みかん ぶどう", time: "", date: "", now: "", shrug: "", tableflip: "", unflip: "", kao: "" };   // 送ると結果になるもの(入力欄に、そのまま入る)
 function insertAtCursor(s) {
   const t = $("text"), a = t.selectionStart, b = t.selectionEnd; t.value = t.value.slice(0, a) + s + t.value.slice(b);
@@ -1664,6 +1752,7 @@ function gcTile(name, stream, self) {
   const nm = document.createElement("span"); nm.className = "gcn"; nm.textContent = self ? "自分" : disp(name);
   t.append(av, v, nm);
   if (stream) { v.srcObject = stream; if (stream.getVideoTracks().length) t.classList.add("hasv"); }
+  t.addEventListener("click", () => { if (gc && !$("gcBox").classList.contains("mini")) gcFocus(t); });   // タップで、その人だけ大きく
   return t;
 }
 function gcTrack(r) {   // どの部屋に、だれがいるかを覚えておく(ボタンを押したとき、部屋があれば入るため)
@@ -1995,17 +2084,45 @@ async function gcShareStop() {
 }
 $("gcShare").addEventListener("click", () => gcShare("screen"));
 $("gcShareFile").addEventListener("click", () => gcShare("file"));
-function gcShareView() {   // だれかが画面共有しているとき: その画面だけを、いっぱいに出す(相手の画面に、画面がそのまま映っているように)
+function gcShareView() {   // 共有している人の枠は、全体が見えるようにする(ほかの人の枠は、そのまま)
   if (!gc) return;
-  const who = Object.values(gc.peers).find((p) => p.sharing);
-  [...$("gcGrid").children].forEach((t) => t.classList.toggle("shown", !!who && t === who.tile));
-  $("gcBox").classList.toggle("viewing", !!who);
+  Object.values(gc.peers).forEach((p) => p.tile.classList.toggle("sharing", !!p.sharing));
+  gcFocusRefresh();
+}
+function gcFocus(tile) { if (!gc) return; gc.focus = gc.focus === tile ? null : tile; gcFocusRefresh(); }   // 枠をタップ → その人だけ大きく / もう1回で、元に戻る
+function gcFocusRefresh() {
+  if (!gc) return;
+  const f = gc.focus && gc.focus.isConnected ? gc.focus : null; gc.focus = f;
+  [...$("gcGrid").children].forEach((t) => t.classList.toggle("shown", !!f && t === f));
+  $("gcBox").classList.toggle("viewing", !!f);
   gcLayout();
 }
+function dragMini(el) {   // 最小化した窓を、つかんで動かす(動かさずに押したときだけ、元に戻る)
+  let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
+  el.addEventListener("pointerdown", (e) => {
+    if (!el.classList.contains("mini") || e.target.closest("button, input, a")) return;
+    down = true; moved = false; const r = el.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    moved = true;
+    el.style.left = Math.min(Math.max(0, ox + dx), innerWidth - el.offsetWidth) + "px"; el.style.top = Math.min(Math.max(0, oy + dy), innerHeight - el.offsetHeight) + "px";
+    el.style.right = "auto"; el.style.bottom = "auto";
+  });
+  const end = () => { if (!down) return; down = false; if (moved) { el._drag = true; setTimeout(() => { el._drag = false; }, 0); } };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+}
+const resetPos = (el) => { el.style.left = el.style.top = el.style.right = el.style.bottom = ""; };   // もとの大きさに戻すとき、動かした位置を消す
 function gcMini(on) {   // 小さくしても、音声はそのまま
-  $("gcBox").classList.toggle("mini", !!on); $("gcMin").textContent = on ? "⤢ 戻る" : "⤡ 最小化"; gcLayout();
+  $("gcBox").classList.toggle("mini", !!on); $("gcMin").textContent = on ? "⤢ 戻る" : "⤡ 最小化";
+  if (!on) resetPos($("gcBox"));
+  gcLayout();
 }
 $("gcMin").addEventListener("click", () => gcMini(!$("gcBox").classList.contains("mini")));
+dragMini($("gcBox"));
 $("gcEnd").addEventListener("click", gcLeave);
 addEventListener("pagehide", () => { if (gc) gcLeave(); });
 $("gcMic").addEventListener("click", () => { const t = gc && gc.stream.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $("gcMic").textContent = t.enabled ? "🎤" : "🔇"; });
@@ -3603,9 +3720,11 @@ $("callGrip").addEventListener("dblclick", () => { try { localStorage.removeItem
 function callMiniSet(on) {   // ビデオ通話の映像を、画面の隅の小さな窓にする(タップで戻る)
   $("videoBox").classList.toggle("mini", !!on);
   $("callMini").textContent = on ? "⤢ 戻す" : "⤡ 最小化";
+  if (!on) resetPos($("videoBox"));
 }
 $("callMini").addEventListener("click", () => { const on = !$("videoBox").classList.contains("mini"); callMiniSet(on); if (on && callSt) openChat(callSt.peer); });
-$("videoBox").addEventListener("click", () => { if ($("videoBox").classList.contains("mini")) callMiniSet(false); });
+dragMini($("videoBox"));
+$("videoBox").addEventListener("click", () => { if ($("videoBox")._drag) return; if ($("videoBox").classList.contains("mini")) callMiniSet(false); });
 $("callMin").addEventListener("click", () => {
   const r = $("callBar").getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;

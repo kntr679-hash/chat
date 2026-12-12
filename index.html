@@ -602,7 +602,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-y";
+const APP_VERSION = "11/27-z";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1332,8 +1332,9 @@ function initScratch(el, cover, tries = 0) {   // こすって、削る(タッ�
 }
 setInterval(() => { document.querySelectorAll(".fx-cd:not(.fx-done)").forEach(cdTick); document.querySelectorAll(".fx-live").forEach(liveTick); }, 1000);
 setInterval(() => document.querySelectorAll(".fx-roll:not(.fx-done)").forEach((e) => rollPaint(e)), 90);
-// ===== /link https://… : リンクを、カードで出す(タイトル・説明・画像は、サーバーの関数 linkpreview が集める。無くても、カードは出る) =====
+// ===== /link https://… : リンクを、カードで出す(タイトル・説明・画像は、プッシュ通知と同じサーバーの関数が集める。無くても、カードは出る) =====
 const linkCache = new Map();
+const LINK_FN = "dynamic-processor";   // プッシュ通知の関数と、同じ関数(関数のURLの末尾の名前)
 const linkHost = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
 function linkYt(u) {   // YouTubeは、サーバーなしでも、サムネイルが出せる
   try {
@@ -1347,7 +1348,7 @@ function linkMeta(url) {
   if (linkCache.has(url)) return linkCache.get(url);
   let st = null; try { st = JSON.parse(localStorage.getItem("lk:" + url)); } catch (e) {}
   const p = st && Date.now() - st.t < 7 * 864e5 ? Promise.resolve(st.v)
-    : sb.functions.invoke("linkpreview", { body: { url } }).then(({ data, error }) => {
+    : sb.functions.invoke(LINK_FN, { body: { action: "linkpreview", url } }).then(({ data, error }) => {
       if (error || !data || data.error) return null;
       try {
         localStorage.setItem("lk:" + url, JSON.stringify({ t: Date.now(), v: data }));

@@ -267,6 +267,8 @@
   .lkd { font-size: 12px; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .lkd:empty { display: none; }
   .lku { font-size: 11px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  img.lz:not([src]) { display: block; min-width: 96px; min-height: 96px; background: var(--line); border-radius: 8px; }
+  .vph { display: block; width: min(240px, 100%); padding: 18px 14px; border: 1px dashed var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; font-size: 13px; }
   #fmtBar { display: flex; gap: 6px; padding: 4px 12px 0; }
   #fmtBar button { min-width: 34px; padding: 2px 8px; }
   #peerState { max-height: 1.8em; overflow: hidden; }
@@ -602,7 +604,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/27-z";
+const APP_VERSION = "11/28-a";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1697,10 +1699,13 @@ function stkPaint() {
     const im = new Image(); im.alt = "スタンプ"; im.src = s.url; b.append(im);
     b.addEventListener("click", async () => {
       if (stkEditing) { await sb.from("stickers").delete().eq("id", s.id); stickers.splice(stickers.indexOf(s), 1); stkPaint(); return; }
+      if (!sendGate()) return;   // 連打は、少し待つ
+      const skey = "S|" + s.url;
+      if (dupBlocked(skey)) { $("status").textContent = "同じスタンプは、続けて3回以上は送れません"; return; }
       $("stkDlg").close();
-      const f = { body: "", files: [{ url: s.url, name: "スタンプ", type: "image/png", sticker: true }] };
+      const f = { body: "", files: [{ url: s.url, name: "スタンプ", type: /\.webp$/i.test(s.url) ? "image/webp" : "image/png", sticker: true }] };
       if (replyTo) f.reply_to = replyTo.id;
-      try { await send(f); setReply(null); } catch (e) { $("status").textContent = "送れませんでした: " + (e.message || e); }
+      try { await send(f); markSent(skey); setReply(null); } catch (e) { $("status").textContent = (/^NG:/.test(e.message || "") ? e.message.slice(3) : "送れませんでした: " + (e.message || e)); }
     });
     g.append(b);
   }
@@ -1709,12 +1714,12 @@ async function stkMake(file) {   // 写真を、長いほう256pxの透明対応
   const url = URL.createObjectURL(file), im = new Image();
   try {
     await new Promise((ok, ng) => { im.onload = ok; im.onerror = ng; im.src = url; });
-    const k = Math.min(1, 256 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
+    const k = Math.min(1, 192 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
     cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
     cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-    const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
-    const up = await uploadOne({ name: "sticker.png", blob, type: "image/png", size: blob.size });
-    const { data, error } = await sb.from("stickers").insert({ owner: me, url: up.url }).select().single();
+    const blob = await new Promise((r) => cv.toBlob(r, STK_MIME, 0.85));
+    const surl = await putFile("stickers", blob, blob.type || STK_MIME, "s");   // 同じ絵なら、同じURL(だれが作っても、1つだけ)
+    const { data, error } = await sb.from("stickers").insert({ owner: me, url: surl }).select().single();
     if (error) throw error;
     stickers.unshift(data); stkPaint();
   } finally { URL.revokeObjectURL(url); }
@@ -2356,6 +2361,10 @@ function setReply(m) { replyTo = m || null; pickReply = false; paintReply(); if 
 $("replyBtn").addEventListener("click", () => { if (!current) return; pickReply = !pickReply; if (pickReply) replyTo = null; paintReply(); });
 $("replyCancel").addEventListener("click", () => setReply(null));
 
+const lazyObs = typeof IntersectionObserver === "function" ? new IntersectionObserver((es) => {
+  for (const e of es) if (e.isIntersecting) { const im = e.target; lazyObs.unobserve(im); if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); } }
+}, { rootMargin: "120px" }) : null;
+function lazyImg(im, src) { if (!lazyObs) { im.src = src; return; } im.dataset.src = src; im.classList.add("lz"); lazyObs.observe(im); }
 function row(m) {
   const mine = m.from_name === me;
   const r = document.createElement("div");
@@ -2381,19 +2390,27 @@ function row(m) {
   for (const f of fl) {
     if (isImg(f.type)) {
       const im = document.createElement("img");
-      im.loading = "lazy"; im.alt = f.name || "画像"; im.src = f.url;
+      im.alt = f.name || "画像";
+      if (f.w && f.h) { im.style.width = Math.min(f.w, 260) + "px"; im.style.aspectRatio = f.w + " / " + f.h; }   // 読み込む前から、場所を確保(スクロールがずれない)
+      lazyImg(im, f.thumb || f.url);   // 画面に出たときだけ読み込む(小さいサムネイルがあれば、それを)
       if (f.sticker) { im.className = "stk"; b.classList.add("stkmsg"); }
       im.addEventListener("load", () => { const box = $("msgs"); if (box._stick) box.scrollTop = box.scrollHeight; });
-      im.addEventListener("click", () => { if (!selecting) window.open(f.url, "_blank"); });
+      im.addEventListener("click", () => { if (!selecting) window.open(f.url, "_blank"); });   // 押したときだけ、大きい画像
       b.append(im);
     } else if (f.voice || /^audio\//.test(f.type || "")) {   // ボイスメッセージ
       const au = document.createElement("audio");
       au.src = f.url; au.controls = true; au.preload = "metadata"; au.className = "au";
       b.append(au);
     } else if (isVid(f.type)) {
-      const v = document.createElement("video");
-      v.src = f.url; v.controls = true; v.playsInline = true; v.preload = "metadata"; v.className = "mv";
-      b.append(v);
+      const ph = document.createElement("button");   // 動画は、タップするまで、読み込まない(通信量を使わない)
+      ph.type = "button"; ph.className = "vph"; ph.textContent = "▶ 動画を読み込む" + (f.size ? "(" + fmtSize(f.size) + ")" : "");
+      ph.addEventListener("click", (ev) => {
+        ev.stopPropagation(); if (selecting) return;
+        const v = document.createElement("video");
+        v.src = f.url; v.controls = true; v.playsInline = true; v.preload = "auto"; v.className = "mv";
+        ph.replaceWith(v); v.play().catch(() => {});
+      });
+      b.append(ph);
     } else {
       const a = document.createElement("a");
       a.className = "fc"; a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer";   // download属性を付けない → PDFなどは、プレビューで開く
@@ -2459,7 +2476,7 @@ function swipe(el, t, wd = W, dir = -1) {   // dir: -1 = 左へ(自分のメッ�
   let sx = null, x = 0, base = 0, moved = false;
   const set = (v, anim) => { t.style.transition = anim ? "" : "none"; t.style.transform = v ? `translateX(${v}px)` : ""; x = v; };
   el.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, .rxc, .fx-spoil, .fx-roll, .fx-scratch")) return;   // リンク・リアクションのタップはスワイプにしない
+    if (e.target.closest("a, .rxc, .fx-spoil, .fx-roll, .fx-scratch, .vph")) return;   // リンク・リアクションのタップはスワイプにしない
     if (openEl && openEl !== el) openEl.close();
     sx = e.clientX; base = x; moved = false; el.setPointerCapture(e.pointerId);
   });
@@ -2503,7 +2520,7 @@ async function deleteMany(ids) {
     data.forEach((r) => done.add(r.id));
   }
   const paths = targets.filter((m) => done.has(m.id)).flatMap(filePaths);
-  if (paths.length) sb.storage.from(BUCKET).remove(paths);
+  // 保存したファイルは、消さない(同じファイルを、ほかのメッセージやスタンプも使っているため)
   for (const k in logs) logs[k] = logs[k].filter((m) => !done.has(m.id));
   if (done.size < targets.length) $("status").textContent = (targets.length - done.size) + "件は消せませんでした";
   renderMsgs(); renderList();
@@ -2548,7 +2565,6 @@ async function remove(m) {
   const { error } = await sb.from("messages").delete().eq("id", m.id);
   if (error) return err(error);
   const ps = filePaths(m);
-  if (ps.length) sb.storage.from(BUCKET).remove(ps);
   for (const k in logs) logs[k] = logs[k].filter((x) => x.id !== m.id);
   renderMsgs(); renderList();
 }
@@ -2559,6 +2575,16 @@ async function send(fields) {
   add(data); renderMsgs(true); renderList();
 }
 
+var sendGap = 500, lastSendAt = 0, recentSent = {};
+function sendGate() {   // 送信クールダウン: 500ms。待っている間に、また送ろうとしたら、1秒まで長くなる。しばらく送らなければ、500msに戻る
+  const now = Date.now(), wait = sendGap - (now - lastSendAt);
+  if (wait > 0) { sendGap = 1000; $("status").textContent = "少し待ってね(" + (Math.ceil(wait / 100) / 10) + "秒)"; return false; }
+  if (now - lastSendAt > 4000) sendGap = 500;
+  lastSendAt = now;
+  return true;
+}
+function dupBlocked(key) { const r = recentSent[current] || []; return r.length >= 2 && r[0] === key && r[1] === key; }   // 同じものを、続けて3回目は、送れない
+function markSent(key) { const r = recentSent[current] || (recentSent[current] = []); r.unshift(key); r.length = Math.min(r.length, 2); }
 $("send").addEventListener("submit", async (e) => {
   e.preventDefault();
   let text = $("text").value.trim();
@@ -2568,6 +2594,7 @@ $("send").addEventListener("submit", async (e) => {
   if (lc) { setText(""); $("status").textContent = lc; return; }   // /def など
   text = expandSlash(text);   // /dice /coin /@名前 などを、結果に置き換える
   if (pendingFiles.some((p) => p.busy)) { $("status").textContent = "ファイルの準備中です。少し待ってね"; return; }
+  if (!editingId && !sendGate()) return;
   showNg("");
   setText("");
   clearTimeout(typingTimer); typingSeq++; sendTyping("");
@@ -2583,7 +2610,9 @@ $("send").addEventListener("submit", async (e) => {
       const fields = { body: text };
       if (replyTo) fields.reply_to = replyTo.id;
       if (list.length) { $("status").textContent = "ファイルを送信中…"; fields.files = await Promise.all(list.map(uploadOne)); }
-      await send(fields);
+      const key = text + "|" + (fields.files ? fields.files.map((x) => x.url).join(",") : "");
+      if (dupBlocked(key)) throw new Error("NG:同じメッセージは、続けて3回以上は送れません");
+      await send(fields); markSent(key);
       setReply(null);
       clearAttach();
       if (list.length) $("status").textContent = "接続済み";
@@ -2634,20 +2663,21 @@ $("text").addEventListener("input", () => {
 });
 
 // 画像: 長辺1280pxに縮めてJPEGにしてから送る
-async function shrink(f) {
+async function shrink(f) {   // 長辺1280pxの本体と、480pxのサムネイル(チャットには、サムネイルだけ出す)
   const bmp = await createImageBitmap(f);
-  const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  const g = c.getContext("2d");
-  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-  g.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.82));
+  const mk = async (max, q) => {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    return { w: c.width, h: c.height, blob: await new Promise((ok) => c.toBlob(ok, IMG_MIME, q)) };
+  };
+  const full = await mk(1280, 0.8), th = await mk(480, 0.7);
+  return { blob: full.blob, w: full.w, h: full.h, thumb: th.blob && th.blob.size < full.blob.size * 0.85 ? th.blob : null };
 }
 $("attach").addEventListener("click", () => $("file").click());
 // ===== 添付: 画像・動画・そのほかのファイル(pdf, sb3 など)。1つのメッセージに、何個でも(最大10個) =====
 const pendingFiles = [];
-const MAX_FILES = 10, MAX_BYTES = 50e6;
+const MAX_FILES = 10, MAX_BYTES = 20e6;   // 通信量を減らすため、1つ20MBまで
 function clearAttach() {
   pendingFiles.forEach((p) => p.url && URL.revokeObjectURL(p.url));
   pendingFiles.length = 0;
@@ -2681,8 +2711,10 @@ async function compressVideo(file, p, onP) {
     const v = document.createElement("video");
     v.src = url; v.playsInline = true; v.preload = "auto";
     await new Promise((ok, ng) => { v.onloadedmetadata = ok; v.onerror = () => ng(new Error("動画を読み込めません")); setTimeout(() => ng(new Error("動画を読み込めません")), 8000); });
-    if (!isFinite(v.duration) || v.duration > 180 || !v.videoWidth) throw new Error("圧縮できない動画です(3分まで)");
-    const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+    if (!isFinite(v.duration) || !v.videoWidth) throw new Error("圧縮できない動画です");
+    if (v.duration > 30.5) throw new Error("動画は30秒までです(いまは" + Math.round(v.duration) + "秒)");
+    const fps = Math.round(clampN(300 / v.duration, 10, 30));   // 10秒以下 = 30FPS、30秒 = 10FPS。長いほど、コマを減らす(60FPSの動画も、ここで下げる)
+    const k = Math.min(1, 480 / Math.max(v.videoWidth, v.videoHeight));
     const w = Math.max(2, Math.round((v.videoWidth * k) / 2) * 2), h = Math.max(2, Math.round((v.videoHeight * k) / 2) * 2);
     const cv = document.createElement("canvas");
     cv.width = w; cv.height = h;
@@ -2691,9 +2723,9 @@ async function compressVideo(file, p, onP) {
     try { await ac.resume(); } catch (e) {}
     const dest = ac.createMediaStreamDestination();
     ac.createMediaElementSource(v).connect(dest);   // 音声だけを取り出す(スピーカーには出さない)
-    const stream = new MediaStream([...cv.captureStream(24).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const stream = new MediaStream([...cv.captureStream(fps).getVideoTracks(), ...dest.stream.getAudioTracks()]);
     const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
-    rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 800000, audioBitsPerSecond: 64000 } : {});
+    rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 600000, audioBitsPerSecond: 48000 } : {});
     const chunks = [];
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     const finished = new Promise((ok) => { rec.onstop = ok; });
@@ -2706,7 +2738,7 @@ async function compressVideo(file, p, onP) {
       const now = performance.now();
       if (v.currentTime !== lastT) { lastT = v.currentTime; last = now; } else if (now - last > 8000) stalled = true;
       if (now - lastUi > 500) { lastUi = now; onP(Math.min(1, v.currentTime / v.duration)); }
-    }, 42);
+    }, Math.max(16, Math.round(1000 / fps)));
     try { await v.play(); } catch (e) { v.muted = true; await v.play(); }   // 音が出せないときは、音なしで
     await finished;
     if (p.cancel || stalled) throw new Error(p.cancel ? "取り消しました" : "圧縮できませんでした");
@@ -2725,28 +2757,41 @@ async function addFiles(list) {
     pendingFiles.push(p);
     renderAttach();
     try {
-      if (kind === "image" && !/gif|svg/.test(f.type)) { p.blob = await shrink(f); p.type = "image/jpeg"; p.name = p.name.replace(/\.[^.]+$/, "") + ".jpg"; }
-      else if (kind === "video" && f.size > 8e6) {
+      if (kind === "image" && !/gif|svg/.test(f.type)) { const s = await shrink(f); p.blob = s.blob; p.thumb = s.thumb; p.w = s.w; p.h = s.h; p.type = s.blob.type || IMG_MIME; p.name = p.name.replace(/\.[^.]+$/, "") + "." + (EXT[p.type] || "jpg"); }
+      else if (kind === "video") {   // 動画は、30秒まで。長いほど、コマ数(FPS)を減らして、小さくする
         p.blob = await compressVideo(f, p, (x) => { p.msg = "圧縮中 " + Math.round(x * 100) + "%"; renderAttach(); });
         p.type = p.blob.type || "video/webm";
         p.name = p.name.replace(/\.[^.]+$/, "") + (/mp4/.test(p.type) ? ".mp4" : ".webm");
       } else p.blob = f;
-      if (p.blob.size > MAX_BYTES) throw new Error("大きすぎます(50MBまで)");
+      if (p.blob.size > MAX_BYTES) throw new Error("大きすぎます(20MBまで)");
       p.size = p.blob.size; p.url = URL.createObjectURL(p.blob); p.busy = false;
     } catch (e) {
       if (p.cancel) { renderAttach(); continue; }
-      if (kind === "video" && f.size <= MAX_BYTES) { p.blob = f; p.type = f.type; p.size = f.size; p.url = URL.createObjectURL(f); p.busy = false; }   // 圧縮できないときは、そのまま送る
+      if (kind === "video" && f.size <= 15e6 && !/30秒/.test(e.message || "")) { p.blob = f; p.type = f.type; p.size = f.size; p.url = URL.createObjectURL(f); p.busy = false; }   // 圧縮できないときは、そのまま送る
       else { pendingFiles.splice(pendingFiles.indexOf(p), 1); $("status").textContent = p.name + ": " + e.message; }
     }
     renderAttach();
   }
 }
+// ===== 保存: 中身が同じなら、同じ名前(=同じURL)で1回だけ保存 / キャッシュは1年(同じものを、取りに行かない) =====
+const EXT = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "video/webm": "webm", "video/mp4": "mp4", "audio/mp4": "m4a", "audio/webm": "webm", "audio/ogg": "ogg" };
+const WEBP_OK = (() => { try { return document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"); } catch (e) { return false; } })();   // SafariはWebPで保存できないので、その端末だけJPEG
+const IMG_MIME = WEBP_OK ? "image/webp" : "image/jpeg", STK_MIME = WEBP_OK ? "image/webp" : "image/png";
+async function sha(blob) {
+  const d = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+  return [...new Uint8Array(d)].slice(0, 20).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function putFile(dir, blob, type, name) {   // 同じ中身が、もう保存されていれば、アップロードしない
+  const ext = EXT[type] || (String(name).match(/\.(\w{1,8})$/) || [])[1] || "bin";
+  const path = dir + "/" + (await sha(blob)) + "." + ext;
+  const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: type, cacheControl: "31536000", upsert: false });
+  if (up.error && !/exist|duplicate|409/i.test(String(up.error.message || "") + String(up.error.statusCode || ""))) throw up.error;
+  return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
 async function uploadOne(p) {
-  const safe = p.name.replace(/[^\w.\-]+/g, "_").slice(-60);
-  const path = "files/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "-" + safe;
-  const up = await sb.storage.from(BUCKET).upload(path, p.blob, { contentType: p.type });
-  if (up.error) throw up.error;
-  return { url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, name: p.name, type: p.type, size: p.size };
+  const o = { url: await putFile("files", p.blob, p.type, p.name), name: p.name, type: p.type, size: p.size };
+  if (p.thumb) { o.thumb = await putFile("files", p.thumb, p.thumb.type || p.type, "t"); o.w = p.w; o.h = p.h; }   // チャットには、小さい画像(サムネイル)を出す
+  return o;
 }
 $("file").addEventListener("change", (e) => {
   const fs = [...e.target.files];
@@ -3919,13 +3964,10 @@ $("photoIn").addEventListener("change", async (e) => {
   try {
     const bmp = await createImageBitmap(f), s = Math.min(bmp.width, bmp.height);
     const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    c.getContext("2d").drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 256, 256);
-    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
-    const path = "avatars/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
-    const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
-    if (up.error) throw up.error;
-    await saveIcon(sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
+    c.width = c.height = 192;
+    c.getContext("2d").drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 192, 192);
+    const blob = await new Promise((ok) => c.toBlob(ok, IMG_MIME, 0.85));
+    await saveIcon(await putFile("avatars", blob, blob.type || IMG_MIME, "a"));
     $("iconDlg").close();
   } catch (e2) { err(e2); }
 });

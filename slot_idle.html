@@ -3,130 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>COLOR SLOT — Incremental</title>
+<title>COLOR SLOT: OVERDRIVE</title>
 <style>
-:root{color-scheme:dark;--bg:#090b18;--panel:#14182b;--line:#343b60;--gold:#ffe16b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25234b 0,#0b1022 48%,#070914 100%);color:#f5f6ff;font-family:system-ui,"Noto Sans JP",sans-serif;min-height:100vh}
-header{position:sticky;top:0;z-index:5;padding:14px 20px;background:#0b0e1beF;border-bottom:1px solid #343957;backdrop-filter:blur(12px)}
-h1{margin:0 0 8px;font-size:clamp(20px,3vw,30px);letter-spacing:.08em;color:#fff;text-shadow:0 0 16px #9d70ff}
-.scoreline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.score{font-size:clamp(25px,5vw,42px);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:0 0 18px #ffb52e}
-.multbar{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-weight:800}.mult{padding:4px 7px;border-radius:7px;background:#ffffff12;border:1px solid #ffffff30;font-size:12px}.times{color:#9da5c8}
-main{max-width:1250px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1fr);gap:18px}
-.panel{background:linear-gradient(145deg,#191e35ed,#101426ed);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 35px #0006}
-h2{margin:0 0 14px;font-size:18px}.slotbox{border:2px solid #737ca8;border-radius:16px;padding:18px;background:linear-gradient(135deg,#090d1b,#24294b);box-shadow:inset 0 0 25px #0009;transition:.15s}
-.reelrow{display:flex;justify-content:center;gap:10px}.reel{width:min(26vw,105px);height:100px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(#f4f5ff,#aeb6d7);color:#171a2a;font-size:48px;font-weight:900;box-shadow:inset 0 0 0 4px #fff8,0 7px 0 #4b5274;overflow:hidden}
-.reel.spinning{animation:pulse .12s linear infinite}.slotbox.reach{border-color:#ff344e;box-shadow:0 0 20px #ff1c4d,inset 0 0 20px #ff1c4d55}.slotbox.jackpot{animation:rainbow .5s linear infinite}
-@keyframes pulse{50%{filter:blur(2px);transform:translateY(2px)}}@keyframes rainbow{0%{border-color:red}20%{border-color:orange}40%{border-color:yellow}60%{border-color:lime}80%{border-color:#4af}100%{border-color:#d4f}}
-button{border:0;border-radius:10px;padding:10px 14px;font-weight:800;color:#11172a;background:linear-gradient(135deg,#ffe889,#ffad3d);cursor:pointer;box-shadow:0 4px 0 #a96b27;transition:.1s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:0 1px 0 #a96b27}button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.muted{color:#aab1d1;font-size:12px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.stat{background:#ffffff0c;border:1px solid #ffffff1b;border-radius:10px;padding:8px 10px;font-size:13px}
-.upgrades{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.upgrade{background:#ffffff0b;border:1px solid #343b60;border-radius:12px;padding:10px}.upgrade button{width:100%;margin-top:8px}
-.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}.color-card{background:#ffffff0a;border:1px solid #ffffff20;border-radius:12px;padding:10px;min-width:0}.color-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}.bar{height:12px;border-radius:20px;background:#050711;margin:8px 0;overflow:hidden;border:1px solid #ffffff22}.fill{height:100%;width:0%;border-radius:20px;box-shadow:0 0 12px currentColor;transition:width .1s linear}.color-card button{width:100%;padding:7px;font-size:12px}.small{font-size:11px;color:#b4bbd9}
-.bottom{max-width:1250px;margin:0 auto 24px;padding:0 18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.log{height:140px;overflow:auto;font-size:12px;color:#cbd1ee;line-height:1.7}.log div{border-bottom:1px solid #ffffff0d;padding:2px 0}
-#overlay{position:fixed;inset:0;pointer-events:none;z-index:9;background:transparent}#flash{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0}#particles{position:fixed;inset:0;z-index:10;pointer-events:none}
-body.shake{animation:shake .38s linear}@keyframes shake{0%,100%{transform:translate(0)}15%{transform:translate(-8px,5px)}30%{transform:translate(7px,-6px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(8px,5px)}75%{transform:translate(-5px,3px)}}
-#flash.go{animation:flash .8s ease-out}@keyframes flash{0%{opacity:.95;background:#fff}20%{opacity:.7;background:linear-gradient(45deg,red,#ff0,#0f0,#0ff,#90f)}100%{opacity:0}}
-footer{text-align:center;color:#7780a5;font-size:11px;padding:0 10px 24px}
-@media(max-width:760px){main,.bottom{grid-template-columns:1fr}header{position:relative}.colors{grid-template-columns:1fr 1fr}.reel{height:82px;font-size:40px}}
+:root{--bg:#090b14;--panel:#141a2b;--panel2:#1b2340;--line:#303b60;--text:#eef2ff;--muted:#a5b0d0;--accent:#7c5cff;--good:#58e0a0;--bad:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20264a 0,#090b14 55%);color:var(--text);font:14px/1.5 system-ui,"Yu Gothic",sans-serif}
+header{padding:22px 16px 14px;text-align:center;border-bottom:1px solid #28304d;background:#0b0e1bdc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+h1{margin:0;font-size:clamp(22px,4vw,34px);letter-spacing:.08em}h1 span{color:#a68cff}.sub{color:var(--muted);font-size:12px}
+main{max-width:1200px;margin:auto;padding:16px}.topstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.panel,.stat,.slot{background:linear-gradient(145deg,#1a2138,#101626);border:1px solid var(--line);border-radius:14px;padding:13px;box-shadow:0 8px 28px #0003}
+.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:clamp(17px,2.6vw,25px);overflow-wrap:anywhere}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tabs button,.btn{border:1px solid #46527c;background:#202944;color:var(--text);padding:9px 13px;border-radius:9px;cursor:pointer;font-weight:650}.tabs button.active,.btn.primary{background:linear-gradient(120deg,#704cff,#a04cff);border-color:#a58cff}.btn:disabled{opacity:.4;cursor:not-allowed}
+.page{display:none}.page.active{display:block}.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:11px}
+.slot{border-top:3px solid var(--c)}.slothead{display:flex;justify-content:space-between;align-items:center;font-weight:800}.level{color:var(--muted);font-size:12px}
+.reels{display:flex;gap:8px;justify-content:center;margin:12px 0}.reel{background:#080c17;border:1px solid #3b456a;border-radius:10px;width:62px;height:62px;display:grid;place-items:center;font-size:28px;box-shadow:inset 0 0 15px #0008}.reel.spin{animation:pulse .22s infinite alternate}@keyframes pulse{to{transform:translateY(-2px);filter:brightness(1.4)}}
+.gauge{height:9px;background:#090d18;border-radius:9px;overflow:hidden;margin:8px 0}.gauge>i{display:block;height:100%;width:0;background:var(--c);transition:width .2s}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.small{font-size:12px}.slot .btn{padding:6px 9px;font-size:12px}.slotstats{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.upgrades{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.upgrade{background:#151d32;border:1px solid var(--line);border-radius:12px;padding:12px}.upgrade h3{margin:0 0 5px}.upgrade p{margin:4px 0 10px;color:var(--muted);font-size:12px}
+select,input{background:#0b1020;color:var(--text);border:1px solid #46527c;border-radius:7px;padding:7px}.notice{padding:12px;border-radius:10px;background:#252044;border:1px solid #5a4b9b;margin-bottom:12px}.log{max-height:260px;overflow:auto;font-size:12px;color:var(--muted)}.log div{padding:5px;border-bottom:1px solid #28304d}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.ach{border:1px solid var(--line);border-radius:10px;padding:10px;background:#121a2b}.ach.done{border-color:#49b98a;background:#11271f}.ach small{color:var(--muted)}
+footer{color:var(--muted);text-align:center;padding:24px;font-size:11px}
+@media(max-width:650px){.topstats{grid-template-columns:repeat(2,1fr)}header{position:static}main{padding:10px}}
 </style>
 </head>
 <body>
-<header>
-<h1>✦ COLOR SLOT INCREMENTAL ✦</h1>
-<div class="scoreline"><span>現在のスコア</span><span class="score" id="score">0</span><span class="muted" id="prestigeLabel">Prestige ×1.00</span></div>
-<div class="multbar" id="multbar"></div>
-</header>
+<header><h1>COLOR SLOT: <span>OVERDRIVE</span></h1><div class="sub">10 COLORS • AUTO SLOT • INCREMENTAL</div></header>
 <main>
-<section class="panel">
-<h2>🎰 メインスロット</h2>
-<div class="slotbox" id="slotbox"><div class="reelrow"><div class="reel" id="r0">🍒</div><div class="reel" id="r1">7️⃣</div><div class="reel" id="r2">💎</div></div></div>
-<div class="stats"><div class="stat">回転まで <b id="chargeText">0%</b><div class="bar" style="width:110px"><div class="fill" id="chargeFill" style="background:#ffe16b"></div></div></div><div class="stat">回転速度 Lv.<b id="speedLv">0</b></div><div class="stat">揃いやすさ Lv.<b id="luckLv">0</b></div></div>
-<div class="controls"><button id="spinBtn">今すぐ回す</button><button id="soundBtn">🔊 サウンド ON</button></div>
-<div class="upgrades">
-<div class="upgrade"><b>⚡ 回転速度強化</b><div class="small">自動回転のチャージ速度UP</div><div>コスト: <b id="speedCost">25</b></div><button id="speedBuy">強化する</button></div>
-<div class="upgrade"><b>🍀 揃いやすさ強化</b><div class="small">3つ揃う確率が少しUP</div><div>コスト: <b id="luckCost">50</b></div><button id="luckBuy">強化する</button></div>
-</div>
-<p class="muted">※ 3つ揃いのみ有効。💀が3つ揃うと解放済みで最も高い色の倍率が半減！</p>
+<div class="notice" id="welcome"><b>はじめての人へ</b><br>これは、スロットを回して数字をどんどん大きくするゲームだよ。そろったら報酬ゲット！まずは赤いスロットを見てみよう。操作しなくても自動で回るよ。<button class="btn" style="float:right" onclick="this.parentElement.remove()">OK</button><div style="clear:both"></div></div>
+<section class="topstats">
+<div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
+<div class="stat"><small>TOTAL MULTIPLIER</small><strong id="mult">1x</strong></div>
+<div class="stat"><small>ASCENSION POWER</small><strong id="ap">0</strong></div>
+<div class="stat"><small>PRESTIGE POINTS</small><strong id="pp">0</strong></div>
 </section>
-<section class="panel">
-<h2>🌈 カラーマルチプライヤー</h2>
-<p class="muted">解放した色が1色ずつ順番に進行。ゲージ満タンで全色倍率の積 × Prestige 分のスコアを獲得します。次の色はスコアで解放！</p>
-<div class="colors" id="colors"></div>
-</section>
-</main>
-<div class="bottom">
-<section class="panel"><h2>♻️ Ascension / Prestige</h2><p>色倍率を育ててから昇格すると、恒久的なプレステージ倍率を獲得。スコアと通常強化はリセットされます。</p><div class="stat">Ascension 獲得見込み: <b id="gainPreview">×1.00</b></div><div class="controls"><button id="ascendBtn">昇格する</button><button id="prestigeBtn">Prestige（昇格10回で解放）</button></div><p class="muted" id="ascendInfo">昇格するとスコア・色レベル・スロット強化がリセットされます。</p></section>
-<section class="panel"><h2>📜 ゲームログ</h2><div class="log" id="log"></div></section>
-</div>
-<div id="flash"></div><canvas id="particles"></canvas>
-<footer>COLOR SLOT INCREMENTAL — ブラウザ内に自動保存されます</footer>
+<div class="row between"><div class="row"><span class="muted small">購入数</span><select id="buyMode"><option value="1">BUY 1</option><option value="10">BUY 10</option><option value="100">BUY 100</option><option value="max">BUY MAX</option></select></div><div class="small muted">プレイ時間: <span id="playtime">0s</span></div></div>
+<nav class="tabs">
+<button class="active" data-page="game">GAME</button><button data-page="upgrades">UPGRADES</button><button data-page="reset">ASCENSION / PROMOTION / PRESTIGE</button><button data-page="achievements">ACHIEVEMENTS</button><button data-page="stats">STATISTICS</button><button data-page="settings">SETTINGS</button>
+</nav>
+<section class="page active" id="game"><div class="slots" id="slots"></div><div class="panel" style="margin-top:12px"><b>RECENT LOG</b><div class="log" id="log"></div></div></section>
+<section class="page" id="upgrades"><h2>UPGRADES</h2><div class="upgrades" id="upgradeList"></div></section>
+<section class="page" id="reset"><h2>ASCENSION</h2><div class="panel"><p>進行状況をリセットして、Ascension Power (AP) を獲得。APは永続強化に使える。</p><div>獲得予定: <b id="apGain">0</b> AP</div><button class="btn primary" id="ascend">ASCEND</button></div><h2>PROMOTION</h2><div class="panel"><p>APを使ってスロットそのものを強化する。強化はリセット後も残る。</p><div id="promotionList" class="upgrades"></div></div><h2>PRESTIGE</h2><div class="panel"><p>さらに大きなリセット。Prestige Points (PP) で強力な永続ボーナスを得る。</p><div>獲得予定: <b id="ppGain">0</b> PP</div><button class="btn primary" id="prestige">PRESTIGE</button><div id="prestigeList" class="upgrades" style="margin-top:10px"></div></div></section>
+<section class="page" id="achievements"><h2>ACHIEVEMENTS</h2><p class="muted">達成すると永続ボーナスを獲得。Infinity以降の実績・機能は今後のアップデート。</p><div id="achievementSummary"></div><div class="achgrid" id="achievementList"></div></section>
+<section class="page" id="stats"><h2>STATISTICS</h2><div class="upgrades" id="statsList"></div><h3>COLOR STATS</h3><div class="panel" id="colorStats"></div><button class="btn" id="resetStats">統計だけリセット</button></section>
+<section class="page" id="settings"><h2>SETTINGS</h2><div class="panel"><p><label><input type="checkbox" id="sound" checked> サウンド</label></p><p><label><input type="checkbox" id="effects" checked> エフェクト</label></p><p><label><input type="checkbox" id="lowPower"> 低負荷モード</label></p><p><label><input type="checkbox" id="achNotify" checked> 実績通知</label></p><p>アニメーション速度 <select id="animSpeed"><option value="1">標準</option><option value="0.5">ゆっくり</option><option value="2">高速</option></select></p><button class="btn" id="export">セーブを書き出す</button> <label class="btn">セーブを読み込む<input id="import" type="file" accept="application/json" hidden></label><button class="btn" id="resetGame">ゲームを最初から</button><p class="muted small">セーブはこのブラウザに自動保存されるよ。</p></div><h3>HELP</h3><div class="panel">各色のスロットは独立して自動回転。3つそろうと報酬とゲージが増える。レベルアップやアップグレードで効率を上げよう。ASCENSIONはAP、PROMOTIONはAPを使った永続強化、PRESTIGEはPPを得る大きなリセット。</div></section>
+</main><footer>COLOR SLOT: OVERDRIVE • v1.0.0 • Infinity / Research / Automation are planned for a future update.</footer>
 <script>
 (()=>{
-const names=['赤','オレンジ','黄','緑','青緑','水色','青','紫','ピンク','白'];
-const colors=['#ff3b55','#ff8b2c','#ffe34b','#52e06e','#20c9a8','#42dfff','#4388ff','#a66aff','#ff68c7','#ffffff'];
-const icons=['🍒','🍋','🍇','🔔','⭐','7️⃣','💎','💀'];
-let s={score:0,mults:Array(10).fill(1),levels:Array(10).fill(0),progress:Array(10).fill(0),unlockedCount:1,activeColor:0,speed:0,luck:0,asc:0,prestige:1,spins:0,charge:0,sound:true};
-let spinning=false,audio=null;
-const $=id=>document.getElementById(id),fmt=n=>n>=1e9?n.toExponential(2):n.toLocaleString('en-US',{maximumFractionDigits:2});
-function save(){try{localStorage.setItem('colorslot-save',JSON.stringify(s))}catch(e){}}
-try{const old=JSON.parse(localStorage.getItem('colorslot-save'));if(old)s={...s,...old}}catch(e){}
-s.unlockedCount=Math.max(1,Math.min(10,Number(s.unlockedCount)||1));
-s.activeColor=Math.max(0,Math.min(s.unlockedCount-1,Number(s.activeColor)||0));
-function log(t){const d=document.createElement('div');d.textContent='› '+t;$('log').prepend(d)}
-function product(){return s.mults.reduce((a,b)=>a*b,1)}
-function multUI(){$('multbar').innerHTML=s.mults.map((m,i)=>`<span class="mult" style="border-color:${colors[i]}88;color:${colors[i]}">${i<s.unlockedCount?'×'+m.toFixed(2):'🔒'}</span>${i<9?'<span class="times">×</span>':''}`).join('')}
-function render(){
-$('score').textContent=fmt(s.score);$('prestigeLabel').textContent='Prestige ×'+s.prestige.toFixed(2);$('speedLv').textContent=s.speed;$('luckLv').textContent=s.luck;
-$('chargeText').textContent=Math.floor(s.charge)+'%';$('chargeFill').style.width=s.charge+'%';
-$('speedCost').textContent=fmt(25*Math.pow(2.35,s.speed));$('luckCost').textContent=fmt(50*Math.pow(2.6,s.luck));
-$('speedBuy').disabled=s.score<25*Math.pow(2.35,s.speed);$('luckBuy').disabled=s.score<50*Math.pow(2.6,s.luck);
-$('gainPreview').textContent='×'+(1+Math.sqrt(Math.max(0,product()-1))*0.08).toFixed(2);
-$('ascendInfo').textContent=`昇格回数 ${s.asc}回。次の昇格でスコア・色レベル・スロット強化をリセット。`;
-$('prestigeBtn').disabled=s.asc<10;
-$('colors').innerHTML=names.map((n,i)=>{
-let emoji=['🔴','🟠','🟡','🟢','🟦','💠','🔵','🟣','💗','⚪'][i];
-if(i>=s.unlockedCount){let unlockCost=30*Math.pow(3,i-1);return `<div class="color-card" style="opacity:.72"><div class="color-head"><span>🔒 ${n} ${emoji}</span><span>未解放</span></div><div class="bar"><div class="fill" style="width:0%;background:${colors[i]}"></div></div><div class="small">解放コスト: ${fmt(unlockCost)} スコア</div><button data-unlock="${i}" ${s.score<unlockCost?'disabled':''}>この色を解放</button></div>`}
-let cost=20*Math.pow(1.85,s.levels[i])*Math.pow(1+s.asc*.08,1);
-let active=i===s.activeColor;
-return `<div class="color-card" style="${active?'border-color:'+colors[i]+';box-shadow:0 0 14px '+colors[i]+'44':''}"><div class="color-head"><span style="color:${colors[i]}">${active?'▶ ':''}${n} ${emoji}</span><span>×${s.mults[i].toFixed(2)}</span></div><div class="bar"><div class="fill" style="width:${s.progress[i]}%;background:${colors[i]};color:${colors[i]}"></div></div><div class="small">${active?'稼働中・この色だけ進行':'待機中'} / Lv.${s.levels[i]} / 強化 ${fmt(cost)}</div><button data-color="${i}" ${s.score<cost?'disabled':''}>倍率を強化</button></div>`}).join('');
-multUI();save();
-}
-function tone(freq,dur=0.08,type='sine',vol=.04){if(!s.sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
-function fanfare(){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.07),i*100))}
-function chargeTick(){let rate=1.0+s.speed*.35;s.charge+=rate;if(s.charge>=100){s.charge=0;spin()}render()}
-function rollSymbol(){let weights=[18,17,15,13,12,9,5,Math.max(1,2.5-s.luck*.08)];let total=weights.reduce((a,b)=>a+b,0);let r=Math.random()*total;for(let i=0;i<weights.length;i++){r-=weights[i];if(r<=0)return icons[i]}return icons[0]}
-function spin(){
-if(spinning)return;spinning=true;$('spinBtn').disabled=true;$('slotbox').classList.remove('reach','jackpot');
-let results=[rollSymbol(),rollSymbol(),rollSymbol()];
-let duration=420;let els=[0,1,2].map(i=>$('r'+i));els.forEach(e=>e.classList.add('spinning'));
-let reach=results[0]===results[1];if(reach){$('slotbox').classList.add('reach');tone(880,.25,'sawtooth',.05);log('リーチ！ 最後のリールに注目…')}
-els.forEach((el,i)=>{let delay=duration+i*220+(reach&&i===2?350:0);let timer=setInterval(()=>{el.textContent=rollSymbol();tone(160+Math.random()*100,.025,'square',.012)},35);setTimeout(()=>{clearInterval(timer);el.textContent=results[i];el.classList.remove('spinning');tone(330+i*110,.12,'triangle',.04);if(i===2)finish(results)},delay)});
-}
-function finish(r){
-s.spins++;let all=r.every(x=>x===r[0]);
-if(all){
-if(r[0]==='💀'){let idx=s.mults.slice(0,s.unlockedCount).indexOf(Math.max(...s.mults.slice(0,s.unlockedCount)));s.mults[idx]=Math.max(1,s.mults[idx]*.5);log('💀💀💀 デバフ！ '+names[idx]+' の倍率が半減！');tone(90,.6,'sawtooth',.1)}
-else{let target=Math.floor(Math.random()*s.unlockedCount);s.mults[target]*=1.35+s.luck*.012;log('🎉 '+r.join(' ')+' 大当たり！ '+names[target]+' の倍率UP！');jackpot()}
-}else log('ハズレ… 3つ揃いを狙え！');
-spinning=false;$('spinBtn').disabled=false;$('slotbox').classList.remove('reach');render();
-}
-function jackpot(){$('slotbox').classList.add('jackpot');document.body.classList.add('shake');$('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');fanfare();confetti();setTimeout(()=>{$('slotbox').classList.remove('jackpot');document.body.classList.remove('shake')},650)}
-function confetti(){let c=$('particles'),ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let p=Array.from({length:100},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height,v:2+Math.random()*6,a:Math.random()*6.28,e:['🎉','✨','💎','⭐','🌈'][Math.floor(Math.random()*5)],size:14+Math.random()*18}));let frames=0;function draw(){ctx.clearRect(0,0,c.width,c.height);p.forEach(o=>{o.y+=o.v;o.x+=Math.sin(o.y/25);ctx.font=o.size+'px serif';ctx.fillText(o.e,o.x,o.y)});if(++frames<100)requestAnimationFrame(draw);else ctx.clearRect(0,0,c.width,c.height)}draw()}
-function resetRun(){s.score=0;s.mults=Array(10).fill(1);s.levels=Array(10).fill(0);s.progress=Array(10).fill(0);s.speed=0;s.luck=0;s.charge=0}
-$('speedBuy').onclick=()=>{let c=25*Math.pow(2.35,s.speed);if(s.score>=c){s.score-=c;s.speed++;log('回転速度を強化！');render()}};
-$('luckBuy').onclick=()=>{let c=50*Math.pow(2.6,s.luck);if(s.score>=c){s.score-=c;s.luck++;log('揃いやすさを強化！');render()}};
-$('spinBtn').onclick=()=>{if(!spinning)spin()};
-$('soundBtn').onclick=()=>{s.sound=!s.sound;$('soundBtn').textContent=s.sound?'🔊 サウンド ON':'🔇 サウンド OFF';if(s.sound)tone(660)};
-$('colors').addEventListener('click',e=>{
-let unlock=e.target.closest('button[data-unlock]');
-if(unlock){let i=+unlock.dataset.unlock;if(i===s.unlockedCount){let cost=30*Math.pow(3,i-1);if(s.score>=cost){s.score-=cost;s.unlockedCount++;log('🌈 '+names[i]+'色を解放！');render()}}return}
-let b=e.target.closest('button[data-color]');if(!b)return;let i=+b.dataset.color,cost=20*Math.pow(1.85,s.levels[i])*Math.pow(1+s.asc*.08,1);if(s.score>=cost){s.score-=cost;s.levels[i]++;s.mults[i]*=1.12+Math.min(.08,s.levels[i]*.002);log(names[i]+'の倍率を強化！');render()}
-});
-$('ascendBtn').onclick=()=>{let gain=1+Math.sqrt(Math.max(0,product()-1))*.08;if(product()<8){log('昇格条件未達：全色倍率の積が8以上必要！');return}if(!confirm('昇格しますか？ 現在の進行状況がリセットされます。'))return;s.prestige*=gain;s.asc++;resetRun();log('♻️ Ascension成功！ Prestige ×'+s.prestige.toFixed(2));render()};
-$('prestigeBtn').onclick=()=>{if(s.asc<10)return;if(!confirm('Prestigeを実行？ 昇格回数と進行状況がリセットされ、恒久倍率が大幅UPします。'))return;s.prestige*=1.75;s.asc=0;resetRun();log('🌟 PRESTIGE！ 恒久倍率が上昇！');render()};
-function tick(){if(!spinning){chargeTick();let i=s.activeColor;let rate=.6+s.speed*.06;s.progress[i]+=rate;if(s.progress[i]>=100){s.progress[i]-=100;let gain=product()*s.prestige;s.score+=gain;log(names[i]+'ゲージ満タン！ +'+fmt(gain));s.activeColor=(s.activeColor+1)%s.unlockedCount}render()}}
-setInterval(tick,100);addEventListener('resize',()=>{let c=$('particles');c.width=innerWidth;c.height=innerHeight});render();log('ゲーム開始！ スロットを回して倍率を育てよう。');
+const COLORS=[['RED','#ff5267','🔴'],['ORANGE','#ff9d42','🟠'],['YELLOW','#f6d84a','🟡'],['GREEN','#4cdb83','🟢'],['TEAL','#35d4bd','🔷'],['CYAN','#43cfff','💠'],['BLUE','#548bff','🔵'],['PURPLE','#a875ff','🟣'],['PINK','#ff78c5','💗'],['WHITE','#e9efff','⚪']];
+const SYMBOLS=['🍒','🍋','🍇','⭐','💎','🌈','⚡','💀'];
+const defaultState=()=>({score:0,ap:0,pp:0,global:{speed:0,luck:0,reward:0},colors:COLORS.map((c,i)=>({level:i===0?1:0,xp:0,unlocked:i===0,spins:0,hits:0,jackpots:0,up:{speed:0,luck:0,reward:0}})),prom:{engine:0,lucky:0,offline:0},prest:{mult:0,rare:0,offline:0},stats:{spins:0,hits:0,jackpots:0,best:0,play:0},ach:{},log:[],last:Date.now(),created:Date.now(),bonusUntil:0,bonus:1,settings:{sound:true,effects:true,lowPower:false,achNotify:true,animSpeed:1}});
+let s;try{s=JSON.parse(localStorage.getItem('cso_save_v1'))||defaultState()}catch{s=defaultState()}
+if(!s.colors||s.colors.length!==10)s=defaultState();
+let sessionStart=Date.now(),lastTick=Date.now(),tickCount=0;
+const $=id=>document.getElementById(id),fmt=n=>{if(!isFinite(n))return'1e999999';if(Math.abs(n)<1000)return Number(n.toFixed(2)).toString();let e=Math.floor(Math.log10(Math.abs(n)));return (n/Math.pow(10,e)).toPrecision(6).replace(/\.?0+e/,'e')+'e'+e};
+const save=()=>{s.last=Date.now();try{localStorage.setItem('cso_save_v1',JSON.stringify(s))}catch{}};
+const log=t=>{s.log.unshift(new Date().toLocaleTimeString()+'  '+t);s.log=s.log.slice(0,35);$('log').innerHTML=s.log.map(x=>'<div>'+x+'</div>').join('')};
+const totalMult=()=>Math.pow(1.12,s.global.reward)*Math.pow(1.25,s.prest.mult)*Math.pow(1.08,s.prom.engine)*Math.pow(1.05,s.achCount||0);
+const cost=(base,lvl)=>Math.floor(base*Math.pow(1.65,lvl));
+const gainAP=()=>Math.floor(Math.sqrt(Math.max(0,s.score/1e5)));
+const gainPP=()=>Math.floor(Math.sqrt(Math.max(0,s.score/1e9)));
+function renderSlots(){ $('slots').innerHTML=COLORS.map((c,i)=>{let x=s.colors[i];return `<article class="slot" style="--c:${c[1]}"><div class="slothead"><span>${c[2]} ${c[0]}</span><span class="level">${x.unlocked?'LV.'+x.level:'LOCKED'}</span></div><div class="reels" id="reels${i}"><div class="reel">❔</div><div class="reel">❔</div><div class="reel">❔</div></div><div class="gauge"><i id="g${i}" style="width:${Math.min(100,x.xp/Math.max(1,x.level*10)*100)}%"></i></div><div class="row between small"><span>XP <b id="xp${i}">${fmt(x.xp)}</b> / ${fmt(x.level*10)}</span><span>×<b id="cm${i}">${fmt(Math.pow(1.15,x.level-1))}</b></span></div><div class="slotstats"><span>SPINS <b id="sp${i}">${fmt(x.spins)}</b></span><span>HIT <b id="hit${i}">${x.spins?((x.hits/x.spins)*100).toFixed(1):'0.0'}%</b></span></div><div class="row" style="margin-top:8px"><button class="btn" onclick="window.buyColor(${i},'speed')">SPEED ${x.up.speed}</button><button class="btn" onclick="window.buyColor(${i},'luck')">LUCK ${x.up.luck}</button><button class="btn" onclick="window.buyColor(${i},'reward')">REWARD ${x.up.reward}</button></div><div class="small muted">確率: 通常 1/8 • RAINBOW 1/80 • DIAMOND 1/120 • OVERDRIVE 1/150 • SKULL 1/100</div></article>`}).join('')}
+window.buyColor=(i,k)=>{let x=s.colors[i];if(!x.unlocked)return;let n=buyCount(cost(15+ i*3,x.up[k]),x.up[k]);let price=0;for(let j=0;j<n;j++)price+=cost(15+i*3,x.up[k]+j);if(s.score<price)return; s.score-=price;x.up[k]+=n;render();save()};
+function buyCount(c,l){let mode=$('buyMode').value;if(mode!=='max')return +mode;let n=0,p=s.score;while(n<10000){let v=cost(c,l+n);if(p<v)break;p-=v;n++}return n}
+const allUp=[['speed','GLOBAL SPEED','全スロットの回転速度アップ',20],['luck','GLOBAL LUCK','レアシンボルが出やすくなる',35],['reward','GLOBAL REWARD','報酬倍率アップ',50]];
+function renderUpgrades(){$('upgradeList').innerHTML=allUp.map(([k,n,d,b])=>{let l=s.global[k],c=cost(b,l),count=buyCount(c,l),price=0;for(let j=0;j<count;j++)price+=cost(b,l+j);return `<div class="upgrade"><h3>${n} Lv.${l}</h3><p>${d}</p><div class="row between"><b>${fmt(price)} SCORE</b><button class="btn" onclick="window.buyGlobal('${k}',${b})">BUY</button></div></div>`}).join('')}
+window.buyGlobal=(k,b)=>{let l=s.global[k],n=buyCount(cost(b,l),l),p=0;for(let j=0;j<n;j++)p+=cost(b,l+j);if(s.score>=p&&n){s.score-=p;s.global[k]+=n;render();save()}};
+function renderResets(){$('apGain').textContent=fmt(gainAP());$('ppGain').textContent=fmt(gainPP());$('promotionList').innerHTML=[['engine','Spin Engine','全体報酬倍率 +8% / Lv',5],['lucky','Lucky Core','レアシンボル率アップ',8],['offline','Offline Core','オフライン報酬効率アップ',10]].map(([k,n,d,b])=>`<div class="upgrade"><h3>${n} Lv.${s.prom[k]}</h3><p>${d}</p><b>${fmt(b*Math.pow(2,s.prom[k]))} AP</b> <button class="btn" onclick="window.buyProm('${k}',${b})">BUY</button></div>`).join('');$('prestigeList').innerHTML=[['mult','Prestige Multiplier','全体倍率 +25% / Lv',1],['rare','Rare Fortune','レアシンボル率アップ',2],['offline','Offline Master','オフライン効率アップ',3]].map(([k,n,d,b])=>`<div class="upgrade"><h3>${n} Lv.${s.prest[k]}</h3><p>${d}</p><b>${b*Math.pow(2,s.prest[k])} PP</b> <button class="btn" onclick="window.buyPrest('${k}',${b})">BUY</button></div>`).join('')}
+window.buyProm=(k,b)=>{let p=b*Math.pow(2,s.prom[k]);if(s.ap>=p){s.ap-=p;s.prom[k]++;render();save()}};
+window.buyPrest=(k,b)=>{let p=b*Math.pow(2,s.prest[k]);if(s.pp>=p){s.pp-=p;s.prest[k]++;render();save()}};
+const ACH=[['first','First Spin','初めてスロットを回す',()=>s.stats.spins>=1],['hit','First Hit','初めて3つそろえる',()=>s.stats.hits>=1],['jackpot','First Jackpot','初めてジャックポット',()=>s.stats.jackpots>=1],['spins10','10 Spins','合計10回回す',()=>s.stats.spins>=10],['spins100','100 Spins','合計100回回す',()=>s.stats.spins>=100],['spins1k','Slot Addict','合計1,000回回す',()=>s.stats.spins>=1000],['score1k','A Thousand','スコア1e3',()=>s.score>=1e3],['score1m','Millionaire','スコア1e6',()=>s.score>=1e6],['score1b','Billionaire','スコア1e9',()=>s.score>=1e9],['color5','Color Starter','5色を解放',()=>s.colors.filter(x=>x.unlocked).length>=5],['allcolors','Perfect Ten','10色すべて解放',()=>s.colors.every(x=>x.unlocked)],['lv10','Level 10','いずれかの色をLv.10',()=>s.colors.some(x=>x.level>=10)],['lv100','Level 100','いずれかの色をLv.100',()=>s.colors.some(x=>x.level>=100)],['rainbow','Rainbow Fever','RAINBOWを引く',()=>s.stats.rainbows>0],['diamond','Diamond Hands','DIAMONDを引く',()=>s.stats.diamonds>0],['skull','Skull Collector','SKULLを引く',()=>s.stats.skulls>0],['asc','First Ascension','初めてASCENSION',()=>s.stats.ascensions>0],['prom','First Promotion','PROMOTIONを購入',()=>Object.values(s.prom).some(x=>x>0)],['prest','First Prestige','初めてPRESTIGE',()=>s.stats.prestiges>0],['backwards','Backwards','RED Lv.1〜WHITE Lv.10',()=>s.colors.every((x,i)=>x.level>=i+1)],['play','One Hour','プレイ時間1時間',()=>s.stats.play>=3600]];
+function checkAch(){for(let [id,name,desc,cond] of ACH){if(!s.ach[id]&&cond()){s.ach[id]=true;s.achCount=(s.achCount||0)+1;log('ACHIEVEMENT UNLOCKED: '+name);if(s.settings.achNotify)alert('ACHIEVEMENT UNLOCKED\\n'+name)}}}
+function renderAch(){$('achievementSummary').textContent=Object.keys(s.ach).filter(k=>s.ach[k]).length+' / '+ACH.length+' COMPLETE';$('achievementList').innerHTML=ACH.map(([id,n,d])=>`<div class="ach ${s.ach[id]?'done':''}"><b>${s.ach[id]?'✓ ':'🔒 '}${n}</b><br><small>${d}</small></div>`).join('')}
+function renderStats(){$('statsList').innerHTML=[['Total spins',s.stats.spins],['Total hits',s.stats.hits],['Jackpots',s.stats.jackpots],['Best score',fmt(s.stats.best)],['Total playtime',Math.floor(s.stats.play)+'s'],['Unlocked achievements',Object.keys(s.ach).filter(k=>s.ach[k]).length]].map(([a,b])=>`<div class="upgrade"><small>${a}</small><h3>${b}</h3></div>`).join('');$('colorStats').innerHTML=COLORS.map((c,i)=>`${c[0]}: ${s.colors[i].spins} spins / ${s.colors[i].hits} hits / ${s.colors[i].spins?(100*s.colors[i].hits/s.colors[i].spins).toFixed(1):0}%<br>`).join('')}
+function render(){ $('score').textContent=fmt(s.score);$('ap').textContent=fmt(s.ap);$('pp').textContent=fmt(s.pp);$('mult').textContent=fmt(totalMult())+'x';s.colors.forEach((x,i)=>{let g=$('g'+i);if(g)g.style.width=Math.min(100,x.xp/Math.max(1,x.level*10)*100)+'%';let e=$('xp'+i);if(e)e.textContent=fmt(x.xp);e=$('cm'+i);if(e)e.textContent=fmt(Math.pow(1.15,Math.max(0,x.level-1)));e=$('sp'+i);if(e)e.textContent=fmt(x.spins);e=$('hit'+i);if(e)e.textContent=x.spins?(100*x.hits/x.spins).toFixed(1)+'%':'0.0%'});renderUpgrades();renderResets();renderAch();renderStats();$('playtime').textContent=Math.floor((s.stats.play+(Date.now()-sessionStart)/1000))+'s'}
+function symbol(){let r=Math.random();if(r<.012)return'🌈';if(r<.021)return'💎';if(r<.028)return'⚡';if(r<.038)return'💀';return SYMBOLS[Math.floor(Math.random()*4)]}
+function spin(i){let x=s.colors[i];if(!x.unlocked)return;let reels=[symbol(),symbol(),symbol()];let luck=(s.global.luck+x.up.luck+s.prom.lucky+s.prest.rare)*.002;if(Math.random()<luck)reels=[reels[0],reels[0],reels[0]];if(Math.random()<.045)reels=[reels[0],reels[0],reels[0]];let el=$('reels'+i);if(el)el.innerHTML=reels.map(a=>`<div class="reel">${a}</div>`).join('');x.spins++;s.stats.spins++;let match=reels.every(a=>a===reels[0]);let reward=0;if(match){x.hits++;s.stats.hits++;let base=(1+Math.pow(1.15,x.level-1))*Math.pow(1.12,x.up.reward)*totalMult();if(reels[0]==='🌈'){base*=100;s.stats.rainbows=(s.stats.rainbows||0)+1;log('🌈 RAINBOW! '+COLORS[i][0])}else if(reels[0]==='💎'){base*=40;s.stats.diamonds=(s.stats.diamonds||0)+1;log('💎 DIAMOND!')}else if(reels[0]==='⚡'){s.bonus=3;s.bonusUntil=Date.now()+15000;log('⚡ OVERDRIVE BONUS!')}else if(reels[0]==='💀'){s.stats.skulls=(s.stats.skulls||0)+1;let j=s.colors.reduce((a,b,k)=>b.unlocked&&b.level>s.colors[a].level?k:a,0);s.colors[j].level=Math.max(1,Math.floor(s.colors[j].level*.5));log('💀 SKULL! '+COLORS[j][0]+' level halved')}else{base*=3;s.stats.jackpots++;x.jackpots++;log('🎰 JACKPOT! '+COLORS[i][0])}reward=base*(Date.now()<s.bonusUntil?s.bonus:1);s.score+=reward;x.xp+=Math.max(1,base);if(x.xp>=x.level*10){x.xp-=x.level*10;x.level++;log(COLORS[i][0]+' LEVEL UP! Lv.'+x.level)}s.stats.best=Math.max(s.stats.best,s.score)}if(i<9&&!s.colors[i+1].unlocked&&s.score>=Math.pow(30, i+1)){s.colors[i+1].unlocked=true;log('UNLOCKED: '+COLORS[i+1][0])}checkAch()}
+function tick(){let now=Date.now(),dt=Math.min(5,(now-lastTick)/1000);lastTick=now;s.stats.play+=dt;let interval=1200/Math.pow(1.18,s.global.speed+s.prom.engine);s.colors.forEach((x,i)=>{if(!x.unlocked)return;let speed=interval/Math.pow(1.16,x.up.speed);if(!x._next)x._next=now+Math.random()*speed;if(now>=x._next){spin(i);x._next=now+speed*(.8+Math.random()*.4)}});if(now-sessionStart>1000){$('playtime').textContent=Math.floor(s.stats.play+(now-sessionStart)/1000)+'s'}render();if(++tickCount%5===0)save()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page))});
+$('ascend').onclick=()=>{let a=gainAP();if(a<1||!confirm('進行状況をリセットして '+fmt(a)+' AP を獲得しますか？'))return;s.ap+=a;s.score=0;s.global={speed:0,luck:0,reward:0};s.colors=COLORS.map((c,i)=>({level:i===0?1:0,xp:0,unlocked:i===0,spins:0,hits:0,jackpots:0,up:{speed:0,luck:0,reward:0}}));s.stats.ascensions=(s.stats.ascensions||0)+1;log('ASCENSION! +'+a+' AP');renderSlots();render();save()};
+$('prestige').onclick=()=>{let p=gainPP();if(p<1||!confirm('大きくリセットして '+fmt(p)+' PP を獲得しますか？'))return;s.pp+=p;s.ap=0;s.score=0;s.global={speed:0,luck:0,reward:0};s.prom={engine:0,lucky:0,offline:0};s.colors=COLORS.map((c,i)=>({level:i===0?1:0,xp:0,unlocked:i===0,spins:0,hits:0,jackpots:0,up:{speed:0,luck:0,reward:0}}));s.stats.prestiges=(s.stats.prestiges||0)+1;log('PRESTIGE! +'+p+' PP');renderSlots();render();save()};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(s)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='color-slot-overdrive-save.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(!v.colors||v.colors.length!==10)throw 0;s=v;save();location.reload()}catch{alert('セーブデータを読み込めませんでした')}};
+$('resetStats').onclick=()=>{if(confirm('統計だけリセットしますか？')){s.stats={spins:0,hits:0,jackpots:0,best:s.score,play:0};s.colors.forEach(x=>{x.spins=0;x.hits=0;x.jackpots=0});render();save()}};
+$('resetGame').onclick=()=>{if(confirm('本当に最初からやり直しますか？セーブは消えます。')){localStorage.removeItem('cso_save_v1');location.reload()}};
+['sound','effects','lowPower','achNotify'].forEach(k=>$(k).onchange=()=>{s.settings[k]=$(k).checked;save()});$('animSpeed').onchange=()=>{s.settings.animSpeed=+$('animSpeed').value;save()};
+function offline(){let secs=Math.min(8*3600,Math.max(0,(Date.now()-s.last)/1000));if(secs<30)return;let spins=secs/1.2*Math.max(1,s.colors.filter(x=>x.unlocked).length)*.35;let reward=spins*.08*totalMult()*(1+s.prom.offline*.15+s.prest.offline*.25);s.score+=reward;log('OFFLINE: '+Math.floor(secs/60)+' min / +'+fmt(reward)+' SCORE');}
+offline();renderSlots();render();log('SYSTEM ONLINE');setInterval(tick,200);
 })();
 </script>
-</body>
-</html>
+</body></html>

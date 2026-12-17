@@ -136,8 +136,10 @@
   img.stk { width: 120px; max-width: 60%; height: auto; }
   .stkmsg { background: transparent !important; border: 0 !important; box-shadow: none !important; }
   #gcBox { position: fixed; inset: 0; z-index: 3000; background: #000; display: flex; flex-direction: column; }
-  #gcGrid { flex: 1; display: grid; gap: 2px; min-height: 0; }
-  .gct { position: relative; background: #1b1f1e; overflow: hidden; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+  #gcGrid { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 6px; min-height: 0; margin: 0 auto; }
+  #gcBox.viewing #gcGrid { width: 100% !important; }
+  #gcBox.viewing .gct.shown { width: 100% !important; height: 100% !important; }
+  .gct { flex: none; border-radius: 8px; position: relative; background: #1b1f1e; overflow: hidden; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
   .gct video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }   /* 見えなくても、描画はしておく(Safariは、描画しない映像を、流さないことがある) */
   .gct.hasv video { opacity: 1; }
   .gct.hasv .gca { display: none; }
@@ -604,7 +606,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/28-a";
+const APP_VERSION = "11/28-b";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1739,11 +1741,26 @@ const gcRooms = {};   // グループ → いま通話している部屋 { id, k
 let gc = null, gcInv = null;   // gc = { id, key, video, stream, peers: { 名前: { pc, tile } }, t0, poll }
 const gcOthers = (key) => (groups[key] ? groups[key].members : []).filter((x) => x !== me);
 function gcBtns() { const v = current && !callSt && !gc ? "" : "none"; $("callBtn").style.display = v; $("vcallBtn").style.display = v; gcPaintJoin(); }
-function gcLayout() {   // 2人=2等分、n人=n等分(縦の画面は縦に、横の画面は横に並べる)
-  const g = $("gcGrid"), n = $("gcBox").classList.contains("viewing") ? 1 : Math.max(1, g.children.length), portrait = innerHeight >= innerWidth;
-  const big = n <= 3 ? n : Math.ceil(Math.sqrt(n)), small = Math.ceil(n / big);
-  g.style.gridTemplateColumns = "repeat(" + (portrait ? small : big) + ", 1fr)";
-  g.style.gridTemplateRows = "repeat(" + (portrait ? big : small) + ", 1fr)";
+function gcBestGrid(n, W, H, gap = 6) {   // 縦・横の数を全部ためして、1つあたりの四角が、いちばん大きくなるものを選ぶ(向きは関係なし。四角の縦横比は、3:4〜16:9の間で、いちばん広く使える形。すき間があってもいい)
+  const LO = 3 / 4, HI = 16 / 9;
+  let best = null;
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols), cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (rows - 1)) / rows;
+    if (cw <= 0 || ch <= 0) continue;
+    let w = cw, h = ch;
+    if (cw / ch > HI) w = ch * HI; else if (cw / ch < LO) h = cw / LO;   // 細長くなりすぎないように、はしを空ける
+    if (!best || w * h > best.w * best.h + 1) best = { cols, rows, w: Math.floor(w), h: Math.floor(h) };
+  }
+  return best || { cols: 1, rows: n, w: 0, h: 0 };
+}
+function gcLayout() {
+  const box = $("gcBox"), g = $("gcGrid");
+  if (box.classList.contains("mini")) return;   // 小さくしているときは、並べない(戻したときに、並べる)
+  const n = box.classList.contains("viewing") ? 1 : Math.max(1, g.children.length), W = box.clientWidth, H = g.clientHeight;
+  if (!W || !H) return;
+  const gap = 6, best = gcBestGrid(n, W, H, gap);
+  g.style.width = best.cols * best.w + (best.cols - 1) * gap + "px";   // 1行に入る数を、ぴったりにする
+  [...g.children].forEach((t) => { t.style.width = best.w + "px"; t.style.height = best.h + "px"; });
 }
 addEventListener("resize", () => { if (gc) gcLayout(); });
 function gcInfo() {
@@ -1836,6 +1853,7 @@ async function gcEnter(id, key, video) {
   $("gcMic").textContent = "🎤"; $("gcCam").textContent = "📷"; $("gcBlur").textContent = "🌫 ぼかし"; $("gcMosaic").textContent = "🔲 モザイク"; $("gcShare").textContent = "🖥 画面共有"; $("gcVoice").textContent = "🤖 ロボット声"; $("gcFx").style.display = "none";
   ["gcFlip", "gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = hasV ? "" : "none"));
   $("gcCam").style.display = ""; $("gcCam").textContent = hasV ? "📷" : "📷 カメラを入れる";
+  gcMini(!hasV);   // 音声だけで入ったときは、全画面にしない(小さいバー。「戻る」で、みんなの枠を見られる)
   gcLayout(); gcInfo(); gcBtns();
   gc.poll = setInterval(gcPoll, 1500); gc.tiles = setInterval(gcSyncTiles, 1000);
   for (const to of gcOthers(key)) sig("g-join", { nick: myNick, key, video: gc.video }, to, id);   // 入った合図
@@ -2143,6 +2161,7 @@ async function gcCamOn() {   // 音声だけで入ったあと、カメラを入
   await gcSwap(t);
   const v = c.self.querySelector("video"); v.srcObject = c.stream; v.style.transform = "scaleX(-1)"; c.self.classList.add("hasv");
   ["gcCam", "gcFlip", "gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = "")); $("gcCam").textContent = "📷";
+  gcMini(false);   // カメラを入れたら、みんなの枠を出す
   gcInfo();
 }
 $("gcJoin").addEventListener("click", async () => {

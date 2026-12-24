@@ -91,11 +91,11 @@ $("chips").onpointerdown = (e) => {   // つかんだ端末 = 子、のせた先
     document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
     g.remove(); if (over) over.classList.remove("over");
     if (!over) return;
-    const child = src.dataset.nick, parent = over.dataset.nick;
-    if (!parent) return msg("親の名前がありません");
-    if (!confirm("「" + child + "」の端末(" + String(src.dataset.uid).slice(0, 6) + ")に、\n「" + parent + "」と統合する提案を送ります。\n親は「" + parent + "」です。よろしいですか?")) return;
-    const r = await sb.rpc("admin_send", { pw, target: src.dataset.uid, k: "merge_suggest", a: parent });
-    msg(r.error ? "送れませんでした: " + r.error.message : "送りました");
+    const child = src.dataset.nick, parent = over.dataset.nick, keepUid = over.dataset.uid, dropUid = src.dataset.uid;
+    if (!confirm("「" + child + "」の端末(" + String(dropUid).slice(0, 6) + ")を、\n「" + parent + "」の端末(" + String(keepUid).slice(0, 6) + ")にまとめます。\n「" + child + "」の会話・フレンド・グループは、全部「" + parent + "」の方へ移ります。よろしいですか?")) return;
+    const r = await sb.rpc("admin_merge", { pw, keep_uid: keepUid, drop_uid: dropUid });
+    if (r.error) { msg("まとめられませんでした: " + r.error.message); return; }
+    msg("まとめました"); load();
   };
   document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
   move(e);

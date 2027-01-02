@@ -624,7 +624,7 @@ const SUPABASE_KEY = "sb_publishable_9B7dmMZ859WHV5BMswweBA_c8OHLSbt";
 const VAPID_PUBLIC = "BHrCgXz9hZBghyfVc4UnivKAfsJgl6QOIn8HlEas5vm3YVJKe2RZa2YvWRS1Ru1-WnW4YKcYamwSwvRaCH0dEcA";   // プッシュ通知用の公開キー
 
 const $ = (id) => document.getElementById(id);
-const APP_VERSION = "11/28-g";
+const APP_VERSION = "11/28-i";
 $("ver").textContent = "版 " + APP_VERSION;
 
 // ホーム画面用のアイコンとmanifestは、別ファイルを使わずページの中で作る
@@ -1869,6 +1869,7 @@ async function gcEnter(id, key, video) {
   gc.self.querySelector("video").style.transform = "scaleX(-1)";   // 内カメだけ鏡のように反転
   $("gcBox").style.display = "flex"; $("gcGrid").textContent = ""; $("gcGrid").append(gc.self);
   $("gcMic").textContent = "🎤"; setBtnText($("gcCam"), "📷"); setBtnText($("gcBlur"), "🌫 ぼかし"); setBtnText($("gcMosaic"), "🔲 モザイク"); setBtnText($("gcShare"), "🖥 画面共有"); setBtnText($("gcImgFx"), "🎨 画像効果"); setBtnText($("gcVoice"), "🎚 音声効果"); $("gcFx").style.display = "none";
+  $("gcMic").style.display = ""; $("gcVoice").style.display = "";   // マイクと音声効果は、映像の有無に関係なく、いつも出す
   ["gcFlip"].forEach((id) => ($(id).style.display = hasV ? "" : "none"));
   ["gcBlur", "gcMosaic"].forEach((id) => ($(id).style.display = hasV && !camSimple() ? "" : "none"));
   $("gcImgFx").style.display = hasV ? "" : "none";
@@ -3416,7 +3417,7 @@ async function endCall(msg, tell = true, kind = "hangup") {
   if (pairs) $("callDbg").textContent = Object.entries(c.cnt || {}).map(([k, v]) => k + (v > 1 ? "×" + v : "")).join(" ") + pairs;
   $("status").textContent = msg || "通話を終了しました";
   $("callText").textContent = msg || "通話を終了しました";
-  ["callAnswer", "callMute", "callVoice", "callCam", "callFlip", "callBlur", "callMosaic", "callShare", "callShareFile", "callMini", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
+  ["callAnswer", "callMute", "callVoice", "callCam", "callFlip", "callBlur", "callMosaic", "callImgFx", "callShare", "callShareFile", "callMini", "callEnd", "callMin"].forEach((id) => ($(id).style.display = "none"));
   $("blurRow").style.display = "none";
   $("callBar").style.width = "";
   $("callX").style.display = "";
